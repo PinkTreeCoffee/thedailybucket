@@ -15,6 +15,8 @@ To add a bucket:
 
 1. Export the session from Rapsodo R-Cloud and save the CSV as `sessions/data/YYYY-MM-DD.csv`.
 2. Add an entry to `sessions/data/sessions.json` with the `date` and `file`.
-3. After the videos are posted, put the YouTube ids in `highlight` and `full`, and the start second of each shot in `times` (one number per shot, in order). Each shot then links to its swing in the full video.
+3. After the videos are posted, put the YouTube ids in `highlight` and `full`, and the start second of each shot in `times` (one number per shot, listed by shot number: shot 1 first, whatever order the shots appear in the video). Each shot then links to its swing in the full video.
+
+The shot table follows the full video's order: up the ladder, and within each club the other swings shortest carry first, with the clearing shot last.
 
 The rungs are set once at the top of the script in `sessions/index.html`. Changing a rung rescores every session.

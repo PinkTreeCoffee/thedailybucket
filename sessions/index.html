@@ -213,18 +213,26 @@ function show(session, result) {
     : 'Clubs cleared. ' + result.total + ' balls used on the ladder.';
 
   el('highlight').innerHTML = session.highlight ? embed(session.highlight) : '<div class="pending">Highlight video coming soon.</div>';
-  el('full').innerHTML = session.full ? embed(session.full) : '<div class="pending">Full bucket video coming soon. Once it is posted, each shot below opens the video at that swing.</div>';
+  el('full').innerHTML = session.full ? embed(session.full) : '<div class="pending">Full bucket video coming soon. Once it is posted, each shot number below opens the video at that swing.</div>';
 
   el('ladder').innerHTML = '<tr><th>Club</th><th>Rung</th><th>Balls</th><th>Cleared at</th><th>Earlier tries</th></tr>' +
     result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? c.rung + ' or under' : c.rung) + '</td><td>' +
       (c.balls || '') + '</td><td>' + (c.cleared ? '<span class="ok">' + c.cleared.carry.toFixed(1) + '</span>' : '<span class="no">not yet</span>') +
-      '</td><td class="dimtxt">' + c.tries.map(t => t.carry.toFixed(1)).join(', ') + '</td></tr>').join('');
+      '</td><td class="dimtxt">' + c.tries.slice().sort((a, b) => a.carry - b.carry).map(t => t.carry.toFixed(1)).join(', ') + '</td></tr>').join('');
 
+  // Same order as the full bucket video: up the ladder, and within each club
+  // the other swings shortest carry first, with the clearing shot last.
+  const rank = Object.fromEntries(LADDER.map((c, i) => [c.id, i]));
+  const ordered = result.shots.slice().sort((a, b) =>
+    ((rank[a.club] ?? 99) - (rank[b.club] ?? 99)) ||
+    ((a.tag === 'cleared') - (b.tag === 'cleared')) ||
+    (a.carry - b.carry));
+  // times lists each shot's start second in the full video, by shot number (shot 1 first).
   const times = session.times || [];
   el('shots').innerHTML = '<tr><th>Shot</th><th>Club</th><th>Carry</th><th>Line</th><th>Result</th></tr>' +
-    result.shots.map((s, i) => {
+    ordered.map(s => {
       const c = BY_ID[s.club];
-      const t = times[i];
+      const t = times[s.n - 1];
       const num = (session.full && t != null)
         ? '<a href="https://www.youtube.com/watch?v=' + session.full + '&t=' + t + 's" target="_blank" rel="noopener">' + s.n + '</a>' : s.n;
       const label = s.tag === 'cleared' ? 'CLEARED' : s.tag === 'miss' ? 'MISS' : s.tag === 'extra' ? 'EXTRA' : '';
