@@ -62,7 +62,6 @@
     .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--line); }
     .tag.cleared { color: var(--white); background: var(--green); border-color: var(--green); }
     .tag.miss { color: var(--miss); }
-    .tag.extra { color: var(--dim); }
     .scroll { overflow-x: auto; border-radius: var(--radius); }
     .video { width: min(320px, 100%); aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; background: var(--green-dark); box-shadow: 0 10px 30px rgba(11, 31, 18, 0.15); }
     .video iframe { width: 100%; height: 100%; border: 0; display: block; }
@@ -106,7 +105,7 @@
 
       <h2>The ladder</h2>
       <div class="scroll"><table id="ladder"></table></div>
-      <p class="rules">A club is cleared when the carry reaches its rung or more. The sand wedge clears at 80 or under. Carry yards with range balls.</p>
+      <p class="rules">A club is cleared when the carry reaches its rung or more. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
 
       <h2>Every shot</h2>
       <div id="full"></div>
@@ -177,15 +176,24 @@ function score(rows) {
     side: Number(r['Side Carry'])
   })).sort((a, b) => a.n - b.n);
 
+  // Each club's best swing that reaches its rung is the CLEARED shot; every other swing is a MISS.
+  // Balls counts the swings it took to first reach the rung.
   const clubs = LADDER.map(c => ({ ...c, balls: 0, cleared: null, tries: [] }));
   const state = Object.fromEntries(clubs.map(c => [c.id, c]));
   for (const s of shots) {
     const c = state[s.club];
     if (!c) { s.tag = ''; continue; }
-    if (c.cleared) { s.tag = 'extra'; continue; }
-    c.balls++;
-    if (clears(c, s.carry)) { c.cleared = s; s.tag = 'cleared'; }
-    else { c.tries.push(s); s.tag = 'miss'; }
+    if (!c.firstClear) c.balls++;
+    if (clears(c, s.carry)) {
+      if (!c.firstClear) c.firstClear = s;
+      if (!c.cleared || s.carry > c.cleared.carry) c.cleared = s;
+    }
+  }
+  for (const s of shots) {
+    const c = state[s.club];
+    if (!c) continue;
+    if (s === c.cleared) s.tag = 'cleared';
+    else { s.tag = 'miss'; c.tries.push(s); }
   }
   const total = clubs.reduce((sum, c) => sum + c.balls, 0);
   const done = clubs.filter(c => c.cleared).length;
@@ -215,7 +223,7 @@ function show(session, result) {
   el('highlight').innerHTML = session.highlight ? embed(session.highlight) : '<div class="pending">Highlight video coming soon.</div>';
   el('full').innerHTML = session.full ? embed(session.full) : '<div class="pending">Full bucket video coming soon. Once it is posted, each shot number below opens the video at that swing.</div>';
 
-  el('ladder').innerHTML = '<tr><th>Club</th><th>Rung</th><th>Balls</th><th>Cleared at</th><th>Earlier tries</th></tr>' +
+  el('ladder').innerHTML = '<tr><th>Club</th><th>Rung</th><th>Balls</th><th>Cleared at</th><th>Misses</th></tr>' +
     result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? c.rung + ' or under' : c.rung) + '</td><td>' +
       (c.balls || '') + '</td><td>' + (c.cleared ? '<span class="ok">' + c.cleared.carry.toFixed(1) + '</span>' : '<span class="no">not yet</span>') +
       '</td><td class="dimtxt">' + c.tries.slice().sort((a, b) => a.carry - b.carry).map(t => t.carry.toFixed(1)).join(', ') + '</td></tr>').join('');
@@ -235,7 +243,7 @@ function show(session, result) {
       const t = times[s.n - 1];
       const num = (session.full && t != null)
         ? '<a href="https://www.youtube.com/watch?v=' + session.full + '&t=' + t + 's" target="_blank" rel="noopener">' + s.n + '</a>' : s.n;
-      const label = s.tag === 'cleared' ? 'CLEARED' : s.tag === 'miss' ? 'MISS' : s.tag === 'extra' ? 'EXTRA' : '';
+      const label = s.tag === 'cleared' ? 'CLEARED' : s.tag === 'miss' ? 'MISS' : '';
       return '<tr><td>' + num + '</td><td class="club" style="text-align:right">' + (c ? c.name : s.club) + '</td><td>' + s.carry.toFixed(1) +
         '</td><td class="dimtxt">' + side(s.side) + '</td><td>' + (label ? '<span class="tag ' + s.tag + '">' + label + '</span>' : '') + '</td></tr>';
     }).join('');
