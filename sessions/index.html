@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sessions | The Daily Bucket</title>
+<meta name="theme-color" content="#0F833C">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="One bucket. Every club. How many balls it takes to clear the ladder, session by session.">
+<style>
+    :root {
+      --green: #0F833C;
+      --green-dark: #0A5E2B;
+      --yellow: #FDDD00;
+      --white: #FFFFFF;
+      --ink: #0B1F12;
+      --mist: #F2F8F3;
+      --line: #DCE9DF;
+      --dim: #5B6F61;
+      --miss: #B4541A;
+      --radius: 18px;
+      --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--mist); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    .wrap { width: min(900px, 100% - 40px); margin: 0 auto; }
+    h1, h2 { line-height: 1.1; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+    h2 { font-size: clamp(24px, 3vw, 30px); margin: 48px 0 14px; }
+
+    header { position: sticky; top: 0; z-index: 10; background: var(--green); border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; width: min(1120px, 100% - 40px); }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--white); text-decoration: none; font-weight: 800; font-size: 18px; }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; }
+    .brand span b { color: var(--yellow); }
+    nav { display: flex; gap: 24px; }
+    nav a { color: var(--white); text-decoration: none; font-weight: 700; opacity: 0.9; }
+    nav a:hover, nav a.here { opacity: 1; color: var(--yellow); }
+    @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } }
+
+    .hero { background: var(--green); color: var(--white); padding: 44px 0 72px; text-align: center; position: relative; overflow: hidden; }
+    .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 44px; background: var(--mist); clip-path: ellipse(70% 100% at 50% 100%); }
+    .eyebrow { margin: 0 0 10px; font-weight: 800; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--yellow); }
+    .hero h1 { font-size: clamp(30px, 5vw, 46px); }
+    .hero .sub { margin: 10px 0 0; opacity: 0.9; font-weight: 600; }
+    .hero .num { font-size: clamp(96px, 22vw, 168px); font-weight: 800; line-height: 1; color: var(--yellow); margin-top: 22px; }
+    .hero .lab { font-size: 15px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 6px; }
+    .hero .note { margin-top: 8px; opacity: 0.9; }
+    .hero select { margin-top: 20px; font: inherit; font-weight: 700; color: var(--ink); background: var(--white); border: 0; border-radius: 999px; padding: 9px 16px; }
+
+    main { padding-bottom: 80px; }
+    table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 30px rgba(11, 31, 18, 0.08); }
+    th, td { padding: 11px 12px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    th { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-weight: 800; }
+    th:first-child, td:first-child { text-align: left; }
+    tr:last-child td { border-bottom: 0; }
+    td a { color: var(--green); font-weight: 800; }
+    .club { font-weight: 800; }
+    .ok { color: var(--green); font-weight: 800; }
+    .no { color: var(--miss); font-weight: 700; }
+    .dimtxt { color: var(--dim); }
+    .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--line); }
+    .tag.cleared { color: var(--white); background: var(--green); border-color: var(--green); }
+    .tag.miss { color: var(--miss); }
+    .scroll { overflow-x: auto; border-radius: var(--radius); }
+    .video { width: min(320px, 100%); aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; background: var(--green-dark); box-shadow: 0 10px 30px rgba(11, 31, 18, 0.15); }
+    .video iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .pending { background: var(--white); border: 2px dashed var(--line); border-radius: var(--radius); padding: 18px; color: var(--dim); font-weight: 600; }
+    .rules { color: var(--dim); font-size: 15px; margin: 12px 0 0; }
+
+    footer { background: var(--green-dark); color: rgba(255, 255, 255, 0.85); padding: 30px 0; font-size: 15px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; width: min(1120px, 100% - 40px); }
+    footer a { color: var(--yellow); text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/images/bucket.png" alt=""><span>The <b>Daily</b> Bucket</span></a>
+      <nav>
+        <a class="here" href="/sessions/">Sessions</a>
+        <a href="/#videos">Videos</a>
+        <a href="/#about">About</a>
+        <a href="/#follow">Follow</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Sessions</p>
+      <h1>One bucket. Every club.</h1>
+      <p class="sub" id="sub">&nbsp;</p>
+      <div class="num" id="num">&nbsp;</div>
+      <div class="lab">Balls to clear the ladder</div>
+      <div class="note" id="note">&nbsp;</div>
+      <select id="pick" aria-label="Choose a session"></select>
+    </div>
+  </section>
+
+  <main>
+    <div class="wrap">
+      <h2>Highlights: the clearing shots</h2>
+      <div id="highlight"></div>
+
+      <h2>The ladder</h2>
+      <div class="scroll"><table id="ladder"></table></div>
+      <p class="rules">A club is cleared when the carry reaches its rung or more. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
+
+      <h2>Every shot</h2>
+      <div id="full"></div>
+      <div class="scroll" style="margin-top: 14px"><table id="shots"></table></div>
+
+      <h2>All sessions</h2>
+      <div class="scroll"><table id="history"></table></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>&copy; <span id="year">2026</span> The Daily Bucket</span>
+      <span>More from me at <a href="https://johnerickson.life" target="_blank" rel="noopener">johnerickson.life</a></span>
+    </div>
+  </footer>
+
+<script>
+// The ladder. Change a rung here and every session is rescored.
+const LADDER = [
+  { id: 'sw', name: 'Sand wedge',     rung: 80,  under: true },
+  { id: 'gw', name: 'Gap wedge',      rung: 90 },
+  { id: 'pw', name: 'Pitching wedge', rung: 100 },
+  { id: '9i', name: '9 iron',         rung: 110 },
+  { id: '8i', name: '8 iron',         rung: 120 },
+  { id: '7i', name: '7 iron',         rung: 130 },
+  { id: '6i', name: '6 iron',         rung: 140 },
+  { id: '5i', name: '5 iron',         rung: 150 },
+  { id: '4i', name: '4 iron',         rung: 160 },
+  { id: '7h', name: '7 hybrid',       rung: 170 },
+  { id: '5w', name: '5 wood',         rung: 180 },
+  { id: '3w', name: '3 wood',         rung: 190 },
+  { id: 'd',  name: 'Driver',         rung: 200 }
+];
+const BY_ID = Object.fromEntries(LADDER.map(c => [c.id, c]));
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [], cell = '', quoted = false;
+  text = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (ch !== '\r') cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  const head = rows.shift();
+  return rows.filter(r => r.length === head.length).map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+}
+
+function clears(club, carry) {
+  const yards = Math.round(carry);
+  return club.under ? yards <= club.rung : yards >= club.rung;
+}
+
+// Scores one session: tags every shot and counts balls to clear each club.
+function score(rows) {
+  const shots = rows.map(r => ({
+    n: Number(r['Shot #']),
+    club: r['Club Type'],
+    carry: Number(r['Carry Distance']),
+    side: Number(r['Side Carry'])
+  })).sort((a, b) => a.n - b.n);
+
+  // Each club's best swing that reaches its rung is the CLEARED shot; every other swing is a MISS.
+  // Balls counts the swings it took to first reach the rung.
+  const clubs = LADDER.map(c => ({ ...c, balls: 0, cleared: null, tries: [] }));
+  const state = Object.fromEntries(clubs.map(c => [c.id, c]));
+  for (const s of shots) {
+    const c = state[s.club];
+    if (!c) { s.tag = ''; continue; }
+    if (!c.firstClear) c.balls++;
+    if (clears(c, s.carry)) {
+      if (!c.firstClear) c.firstClear = s;
+      if (!c.cleared || s.carry > c.cleared.carry) c.cleared = s;
+    }
+  }
+  for (const s of shots) {
+    const c = state[s.club];
+    if (!c) continue;
+    if (s === c.cleared) s.tag = 'cleared';
+    else { s.tag = 'miss'; c.tries.push(s); }
+  }
+  const total = clubs.reduce((sum, c) => sum + c.balls, 0);
+  const done = clubs.filter(c => c.cleared).length;
+  return { shots, clubs, total, done, leftover: shots.length - total };
+}
+
+function side(y) {
+  const r = Math.round(y);
+  return r === 0 ? 'straight' : Math.abs(r) + (r < 0 ? ' left' : ' right');
+}
+function prettyDate(d) {
+  return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+}
+function embed(id) {
+  return '<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1&rel=0' +
+    '" title="The Daily Bucket on YouTube" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>';
+}
+function el(id) { return document.getElementById(id); }
+
+function show(session, result) {
+  el('sub').textContent = prettyDate(session.date) + (session.place ? ' · ' + session.place : '') + ' · ' + result.shots.length + ' balls';
+  el('num').textContent = result.done === LADDER.length ? result.total : result.done + ' of ' + LADDER.length;
+  el('note').textContent = result.done === LADDER.length
+    ? 'A perfect bucket is ' + LADDER.length + '. ' + result.leftover + ' balls left over.'
+    : 'Clubs cleared. ' + result.total + ' balls used on the ladder.';
+
+  el('highlight').innerHTML = session.highlight ? embed(session.highlight) : '<div class="pending">Highlight video coming soon.</div>';
+  el('full').innerHTML = session.full ? embed(session.full) : '<div class="pending">Full bucket video coming soon. Once it is posted, each shot number below opens the video at that swing.</div>';
+
+  el('ladder').innerHTML = '<tr><th>Club</th><th>Rung</th><th>Balls</th><th>Cleared at</th><th>Misses</th></tr>' +
+    result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? c.rung + ' or under' : c.rung) + '</td><td>' +
+      (c.balls || '') + '</td><td>' + (c.cleared ? '<span class="ok">' + c.cleared.carry.toFixed(1) + '</span>' : '<span class="no">not yet</span>') +
+      '</td><td class="dimtxt">' + c.tries.slice().sort((a, b) => a.carry - b.carry).map(t => t.carry.toFixed(1)).join(', ') + '</td></tr>').join('');
+
+  // Same order as the full bucket video: up the ladder, and within each club
+  // the other swings shortest carry first, with the clearing shot last.
+  const rank = Object.fromEntries(LADDER.map((c, i) => [c.id, i]));
+  const ordered = result.shots.slice().sort((a, b) =>
+    ((rank[a.club] ?? 99) - (rank[b.club] ?? 99)) ||
+    ((a.tag === 'cleared') - (b.tag === 'cleared')) ||
+    (a.carry - b.carry));
+  // times lists each shot's start second in the full video, by shot number (shot 1 first).
+  const times = session.times || [];
+  el('shots').innerHTML = '<tr><th>Shot</th><th>Club</th><th>Carry</th><th>Line</th><th>Result</th></tr>' +
+    ordered.map(s => {
+      const c = BY_ID[s.club];
+      const t = times[s.n - 1];
+      const num = (session.full && t != null)
+        ? '<a href="https://www.youtube.com/watch?v=' + session.full + '&t=' + t + 's" target="_blank" rel="noopener">' + s.n + '</a>' : s.n;
+      const label = s.tag === 'cleared' ? 'CLEARED' : s.tag === 'miss' ? 'MISS' : '';
+      return '<tr><td>' + num + '</td><td class="club" style="text-align:right">' + (c ? c.name : s.club) + '</td><td>' + s.carry.toFixed(1) +
+        '</td><td class="dimtxt">' + side(s.side) + '</td><td>' + (label ? '<span class="tag ' + s.tag + '">' + label + '</span>' : '') + '</td></tr>';
+    }).join('');
+}
+
+async function main() {
+  const sessions = await (await fetch('data/sessions.json')).json();
+  sessions.sort((a, b) => b.date.localeCompare(a.date));
+  const results = [];
+  for (const s of sessions) {
+    results.push(score(parseCsv(await (await fetch('data/' + s.file)).text())));
+  }
+  el('pick').innerHTML = sessions.map((s, i) => '<option value="' + i + '">' + s.date + '</option>').join('');
+  el('pick').onchange = e => show(sessions[e.target.value], results[e.target.value]);
+  el('history').innerHTML = '<tr><th>Date</th><th>Balls to clear</th><th>Clubs cleared</th><th>Bucket</th></tr>' +
+    sessions.map((s, i) => '<tr><td>' + s.date + '</td><td class="ok">' + results[i].total + '</td><td>' + results[i].done + ' of ' + LADDER.length +
+      '</td><td>' + results[i].shots.length + '</td></tr>').join('');
+  show(sessions[0], results[0]);
+}
+document.getElementById('year').textContent = new Date().getFullYear();
+main();
+</script>
+</body>
+</html>
