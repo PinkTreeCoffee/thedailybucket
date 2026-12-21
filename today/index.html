@@ -180,12 +180,13 @@ function window11to2(date) {
 }
 function dates() { return data.hourly.time.map(t => t.slice(0, 10)).filter((d, i, a) => a.indexOf(d) === i); }
 
-// Day buttons: yesterday, today, then the next 4 days, each with its cushion.
+// Day buttons: yesterday, today, then the next 4 days, each with its coldest temperature and the weather part of the cushion (without the 2% margin).
 function buttons() {
   const ds = dates();
   document.getElementById('days').innerHTML = ds.map((d, k) => {
     const label = k === 0 ? 'Yesterday' : k === 1 ? 'Today' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' });
-    return `<button type="button" data-day="${k}">${label}<small>${window11to2(d).p}%</small></button>`;
+    const w = window11to2(d);
+    return `<button type="button" data-day="${k}">${label}<small>${Math.round(w.low)}° · +${w.p - MARGIN}%</small></button>`;
   }).join('');
   document.querySelectorAll('#days button').forEach(b => b.addEventListener('click', () => { day = +b.dataset.day; show(day); }));
 }

@@ -95,6 +95,7 @@
       <div class="num" id="num">&nbsp;</div>
       <div class="lab">Balls to clear the ladder</div>
       <div class="note" id="note">&nbsp;</div>
+      <div class="note" id="wx">&nbsp;</div>
       <select id="pick" aria-label="Choose a session"></select>
     </div>
   </section>
@@ -106,7 +107,7 @@
 
       <h2>The ladder</h2>
       <div class="scroll"><table id="ladder"></table></div>
-      <p class="rules">A club is cleared when the carry reaches its rung or more. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
+      <p class="rules">A club is cleared when the carry reaches its rung or more, less the session's cushion: the monitor's 2% margin of error plus extra for cold or rain (see <a href="/today/">Range Day</a>). Sessions before Dec 18, 2026 have no cushion. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
 
       <h2>Every shot</h2>
       <div id="full"></div>
@@ -163,13 +164,18 @@ function parseCsv(text) {
   return rows.filter(r => r.length === head.length).map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
 }
 
-function clears(club, carry) {
+// Where a club clears, given the session's cushion in percent (the monitor's 2% margin
+// plus the weather; 0 for sessions before the cushion rule started on Dec 18, 2026).
+function target(club, cushion) {
+  return club.under ? club.rung : Math.floor(club.rung * (1 - cushion / 100) + 0.5);
+}
+function clears(club, carry, cushion) {
   const yards = Math.round(carry);
-  return club.under ? yards <= club.rung : yards >= club.rung;
+  return club.under ? yards <= club.rung : yards >= target(club, cushion);
 }
 
 // Scores one session: tags every shot and counts balls to clear each club.
-function score(rows) {
+function score(rows, cushion) {
   const shots = rows.map(r => ({
     n: Number(r['Shot #']),
     club: r['Club Type'],
@@ -185,7 +191,7 @@ function score(rows) {
     const c = state[s.club];
     if (!c) { s.tag = ''; continue; }
     if (!c.firstClear) c.balls++;
-    if (clears(c, s.carry)) {
+    if (clears(c, s.carry, cushion)) {
       if (!c.firstClear) c.firstClear = s;
       if (!c.cleared || s.carry > c.cleared.carry) c.cleared = s;
     }
@@ -217,6 +223,11 @@ function el(id) { return document.getElementById(id); }
 function show(session, result) {
   el('sub').textContent = prettyDate(session.date) + (session.place ? ' · ' + session.place : '') + ' · ' + result.shots.length + ' balls';
   el('num').textContent = result.done === LADDER.length ? result.total : result.done + ' of ' + LADDER.length;
+  const w = session.weather, cush = (w && w.cushion) || 0;
+  el('wx').textContent = w
+    ? w.low + '–' + w.high + '°F · ' + (w.rain > 0.01 ? w.rain.toFixed(2) + ' in of rain' : 'dry') + ' · wind up to ' + w.wind + ' mph' +
+      (cush ? ' · ' + cush + '% cushion (2% margin + ' + (cush - 2) + '% weather)' : ' · no cushion (before the cushion rule)')
+    : '';
   el('note').textContent = result.done === LADDER.length
     ? 'A perfect bucket is ' + LADDER.length + '. ' + result.leftover + ' balls left over.'
     : 'Clubs cleared. ' + result.total + ' balls used on the ladder.';
@@ -224,8 +235,8 @@ function show(session, result) {
   el('highlight').innerHTML = session.highlight ? embed(session.highlight) : '<div class="pending">Highlight video coming soon.</div>';
   el('full').innerHTML = session.full ? embed(session.full) : '<div class="pending">Full bucket video coming soon. Once it is posted, each shot number below opens the video at that swing.</div>';
 
-  el('ladder').innerHTML = '<tr><th>Club</th><th>Rung</th><th>Balls</th><th>Cleared at</th><th>Misses</th></tr>' +
-    result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? c.rung + ' or under' : c.rung) + '</td><td>' +
+  el('ladder').innerHTML = '<tr><th>Club</th><th>Rung</th><th>Clears at</th><th>Balls</th><th>Cleared at</th><th>Misses</th></tr>' +
+    result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? c.rung + ' or under' : c.rung) + '</td><td>' + (c.under ? c.rung + ' or under' : target(c, cush)) + '</td><td>' +
       (c.balls || '') + '</td><td>' + (c.cleared ? '<span class="ok">' + c.cleared.carry.toFixed(1) + '</span>' : '<span class="no">not yet</span>') +
       '</td><td class="dimtxt">' + c.tries.slice().sort((a, b) => a.carry - b.carry).map(t => t.carry.toFixed(1)).join(', ') + '</td></tr>').join('');
 
@@ -255,12 +266,12 @@ async function main() {
   sessions.sort((a, b) => b.date.localeCompare(a.date));
   const results = [];
   for (const s of sessions) {
-    results.push(score(parseCsv(await (await fetch('data/' + s.file)).text())));
+    results.push(score(parseCsv(await (await fetch('data/' + s.file)).text()), (s.weather && s.weather.cushion) || 0));
   }
   el('pick').innerHTML = sessions.map((s, i) => '<option value="' + i + '">' + s.date + '</option>').join('');
   el('pick').onchange = e => show(sessions[e.target.value], results[e.target.value]);
-  el('history').innerHTML = '<tr><th>Date</th><th>Balls to clear</th><th>Clubs cleared</th><th>Bucket</th></tr>' +
-    sessions.map((s, i) => '<tr><td>' + s.date + '</td><td class="ok">' + results[i].total + '</td><td>' + results[i].done + ' of ' + LADDER.length +
+  el('history').innerHTML = '<tr><th>Date</th><th>Weather</th><th>Balls to clear</th><th>Clubs cleared</th><th>Bucket</th></tr>' +
+    sessions.map((s, i) => '<tr><td>' + s.date + '</td><td class="dimtxt">' + (s.weather ? s.weather.low + '–' + s.weather.high + '°F' + (s.weather.rain > 0.01 ? ', rain' : '') : '') + '</td><td class="ok">' + results[i].total + '</td><td>' + results[i].done + ' of ' + LADDER.length +
       '</td><td>' + results[i].shots.length + '</td></tr>').join('');
   show(sessions[0], results[0]);
 }
