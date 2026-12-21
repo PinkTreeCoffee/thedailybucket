@@ -51,6 +51,7 @@
     .loc button#gps, .loc button#home { background: rgba(255, 255, 255, 0.15); color: var(--white); }
     .num { font-size: clamp(88px, 22vw, 150px); font-weight: 800; line-height: 1; color: var(--yellow); margin-top: 20px; }
     .lab { font-size: 15px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 6px; }
+    .split { margin-top: 6px; font-weight: 800; color: var(--yellow); }
     .wx { margin-top: 12px; font-weight: 700; opacity: 0.95; }
 
     main { padding-bottom: 80px; }
@@ -102,7 +103,8 @@
         <button type="button" id="home">Longview</button>
       </form>
       <div class="num" id="cushion">&nbsp;</div>
-      <div class="lab">Weather cushion</div>
+      <div class="lab">Cushion</div>
+      <div class="split" id="split">&nbsp;</div>
       <div class="wx" id="wx">Checking the weather…</div>
     </div>
   </section>
@@ -114,13 +116,14 @@
       <table id="ladder"></table>
 
       <div class="rules">
-        <p>Range balls: carry with Mint Valley's range balls, as the app shows it, rounded to the yard. A club clears when it gets within the cushion of its rung. Course balls: about 10 yards more per club with a real ball, so the driver's 200 rung is 210+ from the white tees (the average male golfer). Red tees (usually women) are about 85% of that and blue tees (strong or low-handicap players) about 108%, going by how long a course plays from each tee. Tap a tee column to light it up. On phones the Rung and Cushion columns are hidden. The cushion is for the monitor's margin of error plus what cold air and wet balls take off the carry.</p>
+        <p>Rung: the range ball target for the tees you picked. Range balls: what clears today, the rung less the cushion, carry as the app shows it rounded to the yard. Course balls: about 10 yards more per club with a real ball, so the driver's 200 rung is 210+ from the white tees (the average male golfer). Red tees (usually women) are about 85% of that and blue tees (strong or low-handicap players) about 108%, going by how long a course plays from each tee. Tap a tee column to light it up; the Rung and Range balls columns follow the tees you pick. On phones the Rung and Cushion columns are hidden. The cushion is the monitor's 2% margin of error plus what cold air and wet balls take off the carry.</p>
         <table>
-          <tr><th>Weather</th><th>Cushion</th></tr>
-          <tr><td>50°F or warmer</td><td>2%</td></tr>
-          <tr><td>40s</td><td>3%</td></tr>
-          <tr><td>30s</td><td>4%</td></tr>
-          <tr><td>Below 30°F</td><td>5%</td></tr>
+          <tr><th>Part of the cushion</th><th>Adds</th></tr>
+          <tr><td>Monitor margin of error (always)</td><td>2%</td></tr>
+          <tr><td>50°F or warmer</td><td>+0%</td></tr>
+          <tr><td>40s</td><td>+1%</td></tr>
+          <tr><td>30s</td><td>+2%</td></tr>
+          <tr><td>Below 30°F</td><td>+3%</td></tr>
           <tr><td>Rain during the session</td><td>+1%</td></tr>
         </table>
         <p>The coldest hour between 11 AM and 2 PM sets the band. Longview, WA is the default; type a ZIP code or use your location to check somewhere else. Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
@@ -153,11 +156,13 @@ const TEES = [
 ];
 const RAIN_IN = 0.01;               // more than this much rain from 11 to 2 counts as a rainy session
 
-function cushionFor(low, rain) {
-  let p = low >= 50 ? 2 : low >= 40 ? 3 : low >= 30 ? 4 : 5;
-  if (rain > RAIN_IN) p += 1;
-  return p;
+const MARGIN = 2;   // the monitor's margin of error, always on
+function weatherFor(low, rain) {
+  let w = low >= 50 ? 0 : low >= 40 ? 1 : low >= 30 ? 2 : 3;
+  if (rain > RAIN_IN) w += 1;
+  return w;
 }
+function cushionFor(low, rain) { return MARGIN + weatherFor(low, rain); }
 
 let data = null;
 // The weather for one date between 11 AM and 2 PM.
@@ -193,6 +198,7 @@ function show(day) {
   const d = new Date(date + 'T12:00:00');
   document.getElementById('when').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   document.getElementById('cushion').textContent = p + '%';
+  document.getElementById('split').textContent = MARGIN + '% margin + ' + (p - MARGIN) + '% weather';
   document.getElementById('clears').textContent = day === 0 ? 'What cleared yesterday' : day === 1 ? 'What clears today' : 'What clears that day';
   document.getElementById('wx').textContent =
     Math.round(low) + '–' + Math.round(high) + '°F · ' +
@@ -205,14 +211,15 @@ function show(day) {
   for (const [name, rung, under] of LADDER) {
     const white = rung + COURSE_EXTRA;
     const tees = TEES.map(t => Math.round(white * t.scale));
+    const r = under ? rung : Math.round(rung * TEES[tee].scale);   // range rung for the picked tees
     if (under) {
       rows += `<tr><td class="club">${name}</td><td class="opt">${rung} or under</td><td class="need">${rung} or under</td>` +
         tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${y} or under</td>`).join('') + '<td class="dim opt">none</td></tr>';
       continue;
     }
-    const need = Math.floor(rung * (1 - p / 100) + 0.5);
-    rows += `<tr><td class="club">${name}</td><td class="opt">${rung}</td><td class="need">${need}</td>` +
-      tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${y}+</td>`).join('') + `<td class="dim opt">−${rung - need}</td></tr>`;
+    const need = Math.floor(r * (1 - p / 100) + 0.5);
+    rows += `<tr><td class="club">${name}</td><td class="opt">${r}</td><td class="need">${need}</td>` +
+      tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${y}+</td>`).join('') + `<td class="dim opt">−${r - need}</td></tr>`;
   }
   document.getElementById('ladder').innerHTML = rows;
   document.querySelectorAll('#ladder .pick').forEach(c => c.addEventListener('click', () => {
