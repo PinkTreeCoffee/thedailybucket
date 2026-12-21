@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Range Day | The Daily Bucket</title>
+<meta name="theme-color" content="#0F833C">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Today's weather at the range and the carry each club needs to clear the ladder.">
+<style>
+    :root {
+      --green: #0F833C;
+      --green-dark: #0A5E2B;
+      --yellow: #FDDD00;
+      --white: #FFFFFF;
+      --ink: #0B1F12;
+      --mist: #F2F8F3;
+      --line: #DCE9DF;
+      --dim: #5B6F61;
+      --radius: 18px;
+      --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--mist); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    .wrap { width: min(700px, 100% - 40px); margin: 0 auto; }
+    h1, h2 { line-height: 1.1; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+    h2 { font-size: clamp(22px, 3vw, 28px); margin: 40px 0 14px; }
+
+    header { position: sticky; top: 0; z-index: 10; background: var(--green); border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; width: min(1120px, 100% - 40px); }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--white); text-decoration: none; font-weight: 800; font-size: 18px; }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; }
+    .brand span b { color: var(--yellow); }
+    nav { display: flex; gap: 24px; }
+    nav a { color: var(--white); text-decoration: none; font-weight: 700; opacity: 0.9; }
+    nav a:hover, nav a.here { opacity: 1; color: var(--yellow); }
+    @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } }
+
+    .hero { background: var(--green); color: var(--white); padding: 40px 0 70px; text-align: center; position: relative; overflow: hidden; }
+    .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 44px; background: var(--mist); clip-path: ellipse(70% 100% at 50% 100%); }
+    .eyebrow { margin: 0 0 10px; font-weight: 800; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--yellow); }
+    .hero h1 { font-size: clamp(28px, 5vw, 42px); }
+    .days { margin-top: 18px; display: inline-flex; background: rgba(255, 255, 255, 0.15); border-radius: 999px; padding: 4px; }
+    .days button { font: inherit; font-weight: 800; border: 0; background: transparent; color: var(--white); padding: 8px 18px; border-radius: 999px; cursor: pointer; }
+    .days button.on { background: var(--white); color: var(--green); }
+    .num { font-size: clamp(88px, 22vw, 150px); font-weight: 800; line-height: 1; color: var(--yellow); margin-top: 20px; }
+    .lab { font-size: 15px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 6px; }
+    .wx { margin-top: 12px; font-weight: 700; opacity: 0.95; }
+
+    main { padding-bottom: 80px; }
+    table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 30px rgba(11, 31, 18, 0.08); }
+    th, td { padding: 11px 14px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    th { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-weight: 800; }
+    th:first-child, td:first-child { text-align: left; }
+    tr:last-child td { border-bottom: 0; }
+    td.club { font-weight: 800; }
+    td.need { font-weight: 800; color: var(--green); font-size: 18px; }
+    td.dim { color: var(--dim); }
+    .rules { color: var(--dim); font-size: 15px; margin-top: 14px; }
+    .rules table { margin-top: 10px; box-shadow: none; border: 1px solid var(--line); }
+    .err { background: #FFF4E5; border-radius: var(--radius); padding: 14px 18px; margin-top: 20px; }
+
+    footer { background: var(--green-dark); color: rgba(255, 255, 255, 0.85); padding: 30px 0; font-size: 15px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; width: min(1120px, 100% - 40px); }
+    footer a { color: var(--yellow); text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/images/bucket.png" alt=""><span>The <b>Daily</b> Bucket</span></a>
+      <nav>
+        <a class="here" href="/today/">Range Day</a>
+        <a href="/sessions/">Sessions</a>
+        <a href="/#videos">Videos</a>
+        <a href="/#follow">Follow</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Range Day · Longview, 11 AM to 2 PM</p>
+      <h1 id="when">&nbsp;</h1>
+      <div class="days">
+        <button type="button" data-day="0" class="on">Today</button>
+        <button type="button" data-day="1">Tomorrow</button>
+      </div>
+      <div class="num" id="cushion">&nbsp;</div>
+      <div class="lab">Weather cushion</div>
+      <div class="wx" id="wx">Checking the weather…</div>
+    </div>
+  </section>
+
+  <main>
+    <div class="wrap">
+      <div id="err"></div>
+      <h2>What clears today</h2>
+      <table id="ladder"></table>
+
+      <div class="rules">
+        <p>Range carry with range balls, as the app shows it, rounded to the yard. A club clears when it gets within the cushion of its rung. The cushion is for the monitor's margin of error plus what cold air and wet balls take off the carry.</p>
+        <table>
+          <tr><th>Weather</th><th>Cushion</th></tr>
+          <tr><td>50°F or warmer</td><td>2%</td></tr>
+          <tr><td>40s</td><td>3%</td></tr>
+          <tr><td>30s</td><td>4%</td></tr>
+          <tr><td>Below 30°F</td><td>5%</td></tr>
+          <tr><td>Rain during the session</td><td>+1%</td></tr>
+        </table>
+        <p>The coldest hour between 11 AM and 2 PM sets the band. Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>&copy; <span id="year">2026</span> The Daily Bucket</span>
+      <span>More from me at <a href="https://johnerickson.life" target="_blank" rel="noopener">johnerickson.life</a></span>
+    </div>
+  </footer>
+
+<script>
+// The ladder, same rungs as the Sessions page. The sand wedge clears at 80 or under, so it has no cushion.
+const LADDER = [
+  ['Sand wedge', 80, true], ['Gap wedge', 90], ['Pitching wedge', 100], ['9 iron', 110],
+  ['8 iron', 120], ['7 iron', 130], ['6 iron', 140], ['5 iron', 150], ['4 iron', 160],
+  ['7 hybrid', 170], ['5 wood', 180], ['3 wood', 190], ['Driver', 200]
+];
+const LAT = 46.14, LON = -122.94;   // Longview, WA (Mint Valley)
+const RAIN_IN = 0.01;               // more than this much rain from 11 to 2 counts as a rainy session
+
+function cushionFor(low, rain) {
+  let p = low >= 50 ? 2 : low >= 40 ? 3 : low >= 30 ? 4 : 5;
+  if (rain > RAIN_IN) p += 1;
+  return p;
+}
+
+let data = null;
+function show(day) {
+  document.querySelectorAll('.days button').forEach(b => b.classList.toggle('on', +b.dataset.day === day));
+  const h = data.hourly, hours = [];
+  const date = h.time.map(t => t.slice(0, 10)).filter((d, i, a) => a.indexOf(d) === i)[day];
+  h.time.forEach((t, i) => {
+    const hr = +t.slice(11, 13);
+    if (t.startsWith(date) && hr >= 11 && hr <= 14) hours.push(i);
+  });
+  const temps = hours.map(i => h.temperature_2m[i]);
+  const low = Math.min(...temps), high = Math.max(...temps);
+  const rain = hours.reduce((s, i) => s + h.precipitation[i], 0);
+  const wind = Math.max(...hours.map(i => h.wind_speed_10m[i]));
+  const p = cushionFor(low, rain);
+
+  const d = new Date(date + 'T12:00:00');
+  document.getElementById('when').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  document.getElementById('cushion').textContent = p + '%';
+  document.getElementById('wx').textContent =
+    Math.round(low) + '–' + Math.round(high) + '°F · ' +
+    (rain > RAIN_IN ? rain.toFixed(2) + ' in of rain' : 'dry') +
+    ' · wind up to ' + Math.round(wind) + ' mph';
+
+  let rows = '<tr><th>Club</th><th>Rung</th><th>Clears at</th><th>Cushion</th></tr>';
+  for (const [name, rung, under] of LADDER) {
+    if (under) { rows += `<tr><td class="club">${name}</td><td>${rung} or under</td><td class="need">${rung} or under</td><td class="dim">none</td></tr>`; continue; }
+    const need = Math.floor(rung * (1 - p / 100) + 0.5);
+    rows += `<tr><td class="club">${name}</td><td>${rung}</td><td class="need">${need}</td><td class="dim">−${rung - need}</td></tr>`;
+  }
+  document.getElementById('ladder').innerHTML = rows;
+}
+
+document.getElementById('year').textContent = new Date().getFullYear();
+document.querySelectorAll('.days button').forEach(b => b.addEventListener('click', () => data && show(+b.dataset.day)));
+
+fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
+      '&hourly=temperature_2m,precipitation,wind_speed_10m&temperature_unit=fahrenheit' +
+      '&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FLos_Angeles&forecast_days=2')
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(j => { data = j; show(0); })
+  .catch(() => {
+    document.getElementById('wx').textContent = 'Weather unavailable';
+    document.getElementById('err').innerHTML = '<p class="err">Couldn\'t load the forecast. Use the cushion table below with your own weather check.</p>';
+  });
+</script>
+</body>
+</html>
