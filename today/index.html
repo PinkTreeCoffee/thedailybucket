@@ -41,8 +41,9 @@
     .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 44px; background: var(--mist); clip-path: ellipse(70% 100% at 50% 100%); }
     .eyebrow { margin: 0 0 10px; font-weight: 800; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--yellow); }
     .hero h1 { font-size: clamp(28px, 5vw, 42px); }
-    .days { margin-top: 18px; display: inline-flex; background: rgba(255, 255, 255, 0.15); border-radius: 999px; padding: 4px; }
-    .days button { font: inherit; font-weight: 800; border: 0; background: transparent; color: var(--white); padding: 8px 18px; border-radius: 999px; cursor: pointer; }
+    .days { margin-top: 18px; display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; background: rgba(255, 255, 255, 0.15); border-radius: 22px; padding: 4px; }
+    .days button { font: inherit; font-weight: 800; border: 0; background: transparent; color: var(--white); padding: 6px 12px; border-radius: 18px; cursor: pointer; line-height: 1.2; }
+    .days button small { display: block; font-size: 12px; font-weight: 700; opacity: 0.85; }
     .days button.on { background: var(--white); color: var(--green); }
     .loc { margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
     .loc input { font: inherit; font-weight: 700; width: 110px; border: 0; border-radius: 999px; padding: 8px 14px; color: var(--ink); text-align: center; }
@@ -87,10 +88,7 @@
     <div class="wrap">
       <p class="eyebrow">Range Day · <span id="place">Longview, WA</span> · 11 AM to 2 PM</p>
       <h1 id="when">&nbsp;</h1>
-      <div class="days">
-        <button type="button" data-day="0" class="on">Today</button>
-        <button type="button" data-day="1">Tomorrow</button>
-      </div>
+      <div class="days" id="days"></div>
       <form class="loc" id="loc">
         <input id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="ZIP code" aria-label="ZIP code">
         <button type="submit">Go</button>
@@ -106,7 +104,7 @@
   <main>
     <div class="wrap">
       <div id="err"></div>
-      <h2>What clears today</h2>
+      <h2 id="clears">What clears today</h2>
       <table id="ladder"></table>
 
       <div class="rules">
@@ -148,10 +146,9 @@ function cushionFor(low, rain) {
 }
 
 let data = null;
-function show(day) {
-  document.querySelectorAll('.days button').forEach(b => b.classList.toggle('on', +b.dataset.day === day));
+// The weather for one date between 11 AM and 2 PM.
+function window11to2(date) {
   const h = data.hourly, hours = [];
-  const date = h.time.map(t => t.slice(0, 10)).filter((d, i, a) => a.indexOf(d) === i)[day];
   h.time.forEach((t, i) => {
     const hr = +t.slice(11, 13);
     if (t.startsWith(date) && hr >= 11 && hr <= 14) hours.push(i);
@@ -160,11 +157,29 @@ function show(day) {
   const low = Math.min(...temps), high = Math.max(...temps);
   const rain = hours.reduce((s, i) => s + h.precipitation[i], 0);
   const wind = Math.max(...hours.map(i => h.wind_speed_10m[i]));
-  const p = cushionFor(low, rain);
+  return { low, high, rain, wind, p: cushionFor(low, rain) };
+}
+function dates() { return data.hourly.time.map(t => t.slice(0, 10)).filter((d, i, a) => a.indexOf(d) === i); }
+
+// Day buttons: yesterday, today, then the next 4 days, each with its cushion.
+function buttons() {
+  const ds = dates();
+  document.getElementById('days').innerHTML = ds.map((d, k) => {
+    const label = k === 0 ? 'Yesterday' : k === 1 ? 'Today' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' });
+    return `<button type="button" data-day="${k}">${label}<small>${window11to2(d).p}%</small></button>`;
+  }).join('');
+  document.querySelectorAll('#days button').forEach(b => b.addEventListener('click', () => { day = +b.dataset.day; show(day); }));
+}
+
+function show(day) {
+  document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', +b.dataset.day === day));
+  const date = dates()[day];
+  const { low, high, rain, wind, p } = window11to2(date);
 
   const d = new Date(date + 'T12:00:00');
   document.getElementById('when').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   document.getElementById('cushion').textContent = p + '%';
+  document.getElementById('clears').textContent = day === 0 ? 'What cleared yesterday' : day === 1 ? 'What clears today' : 'What clears that day';
   document.getElementById('wx').textContent =
     Math.round(low) + '–' + Math.round(high) + '°F · ' +
     (rain > RAIN_IN ? rain.toFixed(2) + ' in of rain' : 'dry') +
@@ -181,8 +196,7 @@ function show(day) {
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-let day = 0;
-document.querySelectorAll('.days button').forEach(b => b.addEventListener('click', () => { day = +b.dataset.day; if (data) show(day); }));
+let day = 1;   // 0 is yesterday, 1 is today
 
 function load(where) {
   document.getElementById('place').textContent = where.name;
@@ -191,9 +205,9 @@ function load(where) {
   try { localStorage.setItem('rangeDayPlace', JSON.stringify(where)); } catch (e) {}
   fetch(`https://api.open-meteo.com/v1/forecast?latitude=${where.lat}&longitude=${where.lon}` +
         '&hourly=temperature_2m,precipitation,wind_speed_10m&temperature_unit=fahrenheit' +
-        '&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=2')
+        '&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&past_days=1&forecast_days=5')
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(j => { data = j; show(day); })
+    .then(j => { data = j; buttons(); show(day); })
     .catch(() => fail("Couldn't load the forecast. Use the cushion table below with your own weather check."));
 }
 function fail(msg) {
