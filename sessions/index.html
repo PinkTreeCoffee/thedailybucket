@@ -108,7 +108,7 @@
 
       <h2>The ladder</h2>
       <div class="scroll"><table id="ladder"></table></div>
-      <p class="rules">A club is cleared when the carry reaches its rung or more, less the session's Weather+: the monitor's 2% margin of error plus extra for cold or rain, all in one number (see <a href="/today/">Range Day</a>). The small number is the need and the bold one under it is what cleared after Weather+. Sessions before Dec 18, 2026 have no Weather+. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
+      <p class="rules">A club is cleared when the carry reaches its rung or more, less the session's Weather+: the monitor's 2% margin of error plus extra for cold or rain, all in one number (see <a href="/today/">Range Day</a>). The small number is the rung and the need under it is the target after Weather+. Sessions before Dec 18, 2026 have no Weather+. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
 
       <h2>Every shot</h2>
       <div id="full"></div>
@@ -237,7 +237,7 @@ function show(session, result) {
   el('full').innerHTML = session.full ? embed(session.full) : '<div class="pending">Full bucket video coming soon. Once it is posted, each shot number below opens the video at that swing.</div>';
 
   el('ladder').innerHTML = '<tr><th>Club</th><th>Need</th><th>Balls</th><th>Cleared at</th><th>Misses</th></tr>' +
-    result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? c.rung + ' or under' : '<small class="needsm">need ' + c.rung + '</small><b>' + target(c, cush) + '</b>') + '</td><td>' +
+    result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? c.rung + ' or under' : '<small class="needsm">' + c.rung + '</small><b>need ' + target(c, cush) + '</b>') + '</td><td>' +
       (c.balls || '') + '</td><td>' + (c.cleared ? '<span class="ok">' + c.cleared.carry.toFixed(1) + '</span>' : '<span class="no">not yet</span>') +
       '</td><td class="dimtxt">' + c.tries.slice().sort((a, b) => a.carry - b.carry).map(t => t.carry.toFixed(1)).join(', ') + '</td></tr>').join('');
 

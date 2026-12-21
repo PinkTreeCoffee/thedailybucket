@@ -115,7 +115,7 @@
       <table id="ladder"></table>
 
       <div class="rules">
-        <p>Range balls: the small number is the need (the rung for the tees you picked) and the big number under it is what clears today after Weather+. Carry as the app shows it, rounded to the yard. Course balls: about 10 yards more per club with a real ball, so the driver's 200 rung is 210+ from the white tees (the average male golfer). Red tees (usually women) are about 85% of that and blue tees (strong or low-handicap players) about 108%, going by how long a course plays from each tee. Tap a tee column to light it up; the Range balls column follows the tees you pick. Weather+ is the monitor's 2% margin of error plus what cold air and wet balls take off the carry, all in one number.</p>
+        <p>Range balls: the small number is the rung for the tees you picked, and the need under it is what clears today after Weather+. Carry as the app shows it, rounded to the yard. Course balls: about 10 yards more per club with a real ball, so the driver's 200 rung is 210+ from the white tees (the average male golfer). Red tees (usually women) are about 85% of that and blue tees (strong or low-handicap players) about 108%, going by how long a course plays from each tee. Tap a tee column to light it up; the Range balls column follows the tees you pick. Weather+ is the monitor's 2% margin of error plus what cold air and wet balls take off the carry, all in one number.</p>
         <table>
           <tr><th>Weather+ is made of</th><th>Adds</th></tr>
           <tr><td>Monitor margin of error (always)</td><td>2%</td></tr>
@@ -217,7 +217,7 @@ function show(day) {
       continue;
     }
     const need = Math.floor(r * (1 - p / 100) + 0.5);
-    rows += `<tr><td class="club">${name}</td><td class="need"><small>need ${r}</small>${need}</td>` +
+    rows += `<tr><td class="club">${name}</td><td class="need"><small>${r}</small>need ${need}</td>` +
       tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${y}+</td>`).join('') + `<td class="dim opt">−${r - need}</td></tr>`;
   }
   document.getElementById('ladder').innerHTML = rows;
