@@ -58,6 +58,7 @@
     .club { font-weight: 800; }
     .ok { color: var(--green); font-weight: 800; }
     .no { color: var(--miss); font-weight: 700; }
+    .needsm { display: block; font-size: 12px; color: var(--dim); line-height: 1.1; }
     .dimtxt { color: var(--dim); }
     .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--line); }
     .tag.cleared { color: var(--white); background: var(--green); border-color: var(--green); }
@@ -107,7 +108,7 @@
 
       <h2>The ladder</h2>
       <div class="scroll"><table id="ladder"></table></div>
-      <p class="rules">A club is cleared when the carry reaches its rung or more, less the session's cushion: the monitor's 2% margin of error plus extra for cold or rain (see <a href="/today/">Range Day</a>). Sessions before Dec 18, 2026 have no cushion. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
+      <p class="rules">A club is cleared when the carry reaches its rung or more, less the session's Weather+: the monitor's 2% margin of error plus extra for cold or rain, all in one number (see <a href="/today/">Range Day</a>). The small number is the need and the bold one under it is what cleared after Weather+. Sessions before Dec 18, 2026 have no Weather+. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
 
       <h2>Every shot</h2>
       <div id="full"></div>
@@ -226,7 +227,7 @@ function show(session, result) {
   const w = session.weather, cush = (w && w.cushion) || 0;
   el('wx').textContent = w
     ? w.low + '–' + w.high + '°F · ' + (w.rain > 0.01 ? w.rain.toFixed(2) + ' in of rain' : 'dry') + ' · wind up to ' + w.wind + ' mph' +
-      (cush ? ' · ' + cush + '% cushion (2% margin + ' + (cush - 2) + '% weather)' : ' · no cushion (before the cushion rule)')
+      (cush ? ' · Weather+ ' + cush + '%' : ' · no Weather+ (before Dec 18)')
     : '';
   el('note').textContent = result.done === LADDER.length
     ? 'A perfect bucket is ' + LADDER.length + '. ' + result.leftover + ' balls left over.'
@@ -235,8 +236,8 @@ function show(session, result) {
   el('highlight').innerHTML = session.highlight ? embed(session.highlight) : '<div class="pending">Highlight video coming soon.</div>';
   el('full').innerHTML = session.full ? embed(session.full) : '<div class="pending">Full bucket video coming soon. Once it is posted, each shot number below opens the video at that swing.</div>';
 
-  el('ladder').innerHTML = '<tr><th>Club</th><th>Rung</th><th>Clears at</th><th>Balls</th><th>Cleared at</th><th>Misses</th></tr>' +
-    result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? c.rung + ' or under' : c.rung) + '</td><td>' + (c.under ? c.rung + ' or under' : target(c, cush)) + '</td><td>' +
+  el('ladder').innerHTML = '<tr><th>Club</th><th>Need</th><th>Balls</th><th>Cleared at</th><th>Misses</th></tr>' +
+    result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? c.rung + ' or under' : '<small class="needsm">need ' + c.rung + '</small><b>' + target(c, cush) + '</b>') + '</td><td>' +
       (c.balls || '') + '</td><td>' + (c.cleared ? '<span class="ok">' + c.cleared.carry.toFixed(1) + '</span>' : '<span class="no">not yet</span>') +
       '</td><td class="dimtxt">' + c.tries.slice().sort((a, b) => a.carry - b.carry).map(t => t.carry.toFixed(1)).join(', ') + '</td></tr>').join('');
 
