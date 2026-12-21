@@ -36,7 +36,7 @@
     nav { display: flex; gap: 24px; }
     nav a { color: var(--white); text-decoration: none; font-weight: 700; opacity: 0.9; }
     nav a:hover, nav a.here { opacity: 1; color: var(--yellow); }
-    @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } }
+    @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } nav a[href$="#about"] { display: none; } }
 
     .hero { background: var(--green); color: var(--white); padding: 44px 0 72px; text-align: center; position: relative; overflow: hidden; }
     .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 44px; background: var(--mist); clip-path: ellipse(70% 100% at 50% 100%); }
