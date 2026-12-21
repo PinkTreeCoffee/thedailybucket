@@ -62,6 +62,8 @@
     td.club { font-weight: 800; }
     td.need { font-weight: 800; color: var(--green); font-size: 18px; }
     td.dim { color: var(--dim); }
+    td.course { font-weight: 800; }
+    @media (max-width: 480px) { th, td { padding: 10px 8px; } th { font-size: 11px; letter-spacing: 0.04em; } }
     .rules { color: var(--dim); font-size: 15px; margin-top: 14px; }
     .rules table { margin-top: 10px; box-shadow: none; border: 1px solid var(--line); }
     .err { background: #FFF4E5; border-radius: var(--radius); padding: 14px 18px; margin-top: 20px; }
@@ -108,7 +110,7 @@
       <table id="ladder"></table>
 
       <div class="rules">
-        <p>Range carry with range balls, as the app shows it, rounded to the yard. A club clears when it gets within the cushion of its rung. The cushion is for the monitor's margin of error plus what cold air and wet balls take off the carry.</p>
+        <p>Range balls: carry with Mint Valley's range balls, as the app shows it, rounded to the yard. A club clears when it gets within the cushion of its rung. Course balls: about 10 yards more per club with a real ball, so the driver's 200 rung is 210+ on the course. The cushion is for the monitor's margin of error plus what cold air and wet balls take off the carry.</p>
         <table>
           <tr><th>Weather</th><th>Cushion</th></tr>
           <tr><td>50°F or warmer</td><td>2%</td></tr>
@@ -137,6 +139,7 @@ const LADDER = [
   ['7 hybrid', 170], ['5 wood', 180], ['3 wood', 190], ['Driver', 200]
 ];
 const HOME = { lat: 46.14, lon: -122.94, name: 'Longview, WA' };   // default: Mint Valley
+const COURSE_EXTRA = 10;            // a real ball carries about 10 yards farther than Mint Valley's range balls
 const RAIN_IN = 0.01;               // more than this much rain from 11 to 2 counts as a rainy session
 
 function cushionFor(low, rain) {
@@ -185,11 +188,12 @@ function show(day) {
     (rain > RAIN_IN ? rain.toFixed(2) + ' in of rain' : 'dry') +
     ' · wind up to ' + Math.round(wind) + ' mph';
 
-  let rows = '<tr><th>Club</th><th>Rung</th><th>Clears at</th><th>Cushion</th></tr>';
+  let rows = '<tr><th>Club</th><th>Rung</th><th>Range balls</th><th>Course balls</th><th>Cushion</th></tr>';
   for (const [name, rung, under] of LADDER) {
-    if (under) { rows += `<tr><td class="club">${name}</td><td>${rung} or under</td><td class="need">${rung} or under</td><td class="dim">none</td></tr>`; continue; }
+    const course = rung + COURSE_EXTRA;
+    if (under) { rows += `<tr><td class="club">${name}</td><td>${rung} or under</td><td class="need">${rung} or under</td><td class="course">${course} or under</td><td class="dim">none</td></tr>`; continue; }
     const need = Math.floor(rung * (1 - p / 100) + 0.5);
-    rows += `<tr><td class="club">${name}</td><td>${rung}</td><td class="need">${need}</td><td class="dim">−${rung - need}</td></tr>`;
+    rows += `<tr><td class="club">${name}</td><td>${rung}</td><td class="need">${need}</td><td class="course">${course}+</td><td class="dim">−${rung - need}</td></tr>`;
   }
   document.getElementById('ladder').innerHTML = rows;
 }
