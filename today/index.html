@@ -62,7 +62,10 @@
     td.club { font-weight: 800; }
     td.need { font-weight: 800; color: var(--green); font-size: 18px; }
     td.dim { color: var(--dim); }
-    td.course { font-weight: 800; }
+    td.course { font-weight: 800; color: var(--dim); }
+    td.course.you { color: var(--ink); background: #FFFBE0; }
+    th.you { background: #FFFBE0; color: var(--ink); }
+    th.you small { display: block; font-size: 10px; color: var(--green); }
     .tee { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; border: 1px solid #9AA9A0; vertical-align: 0; }
     @media (max-width: 560px) { th, td { padding: 10px 6px; } th { font-size: 11px; letter-spacing: 0.04em; } .opt { display: none; } .tee { margin-right: 3px; } }
     .rules { color: var(--dim); font-size: 15px; margin-top: 14px; }
@@ -111,7 +114,7 @@
       <table id="ladder"></table>
 
       <div class="rules">
-        <p>Range balls: carry with Mint Valley's range balls, as the app shows it, rounded to the yard. A club clears when it gets within the cushion of its rung. Course balls: about 10 yards more per club with a real ball, so the driver's 200 rung is 210+ from the white tees (the average male golfer). Red tees (usually women) are about 85% of that and blue tees (strong or low-handicap players) about 108%, going by how long a course plays from each tee. On phones the Rung and Cushion columns are hidden. The cushion is for the monitor's margin of error plus what cold air and wet balls take off the carry.</p>
+        <p>Range balls: carry with Mint Valley's range balls, as the app shows it, rounded to the yard. A club clears when it gets within the cushion of its rung. Course balls: about 10 yards more per club with a real ball, so the driver's 200 rung is 210+ from the white tees (the average male golfer, and the tees John plays). Red tees (usually women) are about 85% of that and blue tees (strong or low-handicap players) about 108%, going by how long a course plays from each tee. On phones the Rung and Cushion columns are hidden. The cushion is for the monitor's margin of error plus what cold air and wet balls take off the carry.</p>
         <table>
           <tr><th>Weather</th><th>Cushion</th></tr>
           <tr><td>50°F or warmer</td><td>2%</td></tr>
@@ -145,7 +148,7 @@ const COURSE_EXTRA = 10;            // a real ball carries about 10 yards farthe
 // (red about 5,300 yards, white about 6,200, blue about 6,700).
 const TEES = [
   { name: 'Red',   color: '#D62828', scale: 0.85 },
-  { name: 'White', color: '#FFFFFF', scale: 1 },
+  { name: 'White', color: '#FFFFFF', scale: 1, you: true },   // John plays the white tees
   { name: 'Blue',  color: '#1D4ED8', scale: 1.08 }
 ];
 const RAIN_IN = 0.01;               // more than this much rain from 11 to 2 counts as a rainy session
@@ -197,19 +200,19 @@ function show(day) {
     ' · wind up to ' + Math.round(wind) + ' mph';
 
   let rows = '<tr><th>Club</th><th class="opt">Rung</th><th>Range balls</th>' +
-    TEES.map(t => `<th><span class="tee" style="background:${t.color}"></span>${t.name}</th>`).join('') +
+    TEES.map(t => `<th${t.you ? ' class="you"' : ''}><span class="tee" style="background:${t.color}"></span>${t.name}${t.you ? '<small>you</small>' : ''}</th>`).join('') +
     '<th class="opt">Cushion</th></tr>';
   for (const [name, rung, under] of LADDER) {
     const white = rung + COURSE_EXTRA;
     const tees = TEES.map(t => Math.round(white * t.scale));
     if (under) {
       rows += `<tr><td class="club">${name}</td><td class="opt">${rung} or under</td><td class="need">${rung} or under</td>` +
-        tees.map(y => `<td class="course">${y} or under</td>`).join('') + '<td class="dim opt">none</td></tr>';
+        tees.map((y, k) => `<td class="course${TEES[k].you ? ' you' : ''}">${y} or under</td>`).join('') + '<td class="dim opt">none</td></tr>';
       continue;
     }
     const need = Math.floor(rung * (1 - p / 100) + 0.5);
     rows += `<tr><td class="club">${name}</td><td class="opt">${rung}</td><td class="need">${need}</td>` +
-      tees.map(y => `<td class="course">${y}+</td>`).join('') + `<td class="dim opt">−${rung - need}</td></tr>`;
+      tees.map((y, k) => `<td class="course${TEES[k].you ? ' you' : ''}">${y}+</td>`).join('') + `<td class="dim opt">−${rung - need}</td></tr>`;
   }
   document.getElementById('ladder').innerHTML = rows;
 }
