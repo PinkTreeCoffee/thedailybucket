@@ -267,15 +267,15 @@ function show(session, result) {
 
 async function main() {
   const sessions = await (await fetch('data/sessions.json')).json();
-  sessions.sort((a, b) => b.date.localeCompare(a.date));
+  sessions.sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
   const results = [];
   for (const s of sessions) {
     results.push(score(parseCsv(await (await fetch('data/' + s.file)).text()), (s.weather && s.weather.cushion) || 0));
   }
-  el('pick').innerHTML = sessions.map((s, i) => '<option value="' + i + '">' + s.date + '</option>').join('');
+  el('pick').innerHTML = sessions.map((s, i) => '<option value="' + i + '">' + (s.label || s.date) + '</option>').join('');
   el('pick').onchange = e => show(sessions[e.target.value], results[e.target.value]);
   el('history').innerHTML = '<tr><th>Date</th><th>Weather</th><th>Balls to clear</th><th>Clubs cleared</th><th>Bucket</th></tr>' +
-    sessions.map((s, i) => '<tr><td>' + s.date + '</td><td class="dimtxt">' + (s.weather ? s.weather.low + '–' + s.weather.high + '°F' + (s.weather.rain > 0.01 ? ', rain' : '') : '') + '</td><td class="ok">' + results[i].total + '</td><td>' + results[i].done + ' of ' + LADDER.length +
+    sessions.map((s, i) => '<tr><td>' + (s.label || s.date) + '</td><td class="dimtxt">' + (s.weather ? s.weather.low + '–' + s.weather.high + '°F' + (s.weather.rain > 0.01 ? ', rain' : '') : '') + '</td><td class="ok">' + results[i].total + '</td><td>' + results[i].done + ' of ' + LADDER.length +
       '</td><td>' + results[i].shots.length + '</td></tr>').join('');
   show(sessions[0], results[0]);
 }
