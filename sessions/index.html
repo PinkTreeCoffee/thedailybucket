@@ -85,7 +85,7 @@
         <a href="/weather/">Weather</a>
         <a class="here" href="/sessions/">Sessions</a>
         <a class="hide-sm" href="/#videos">Videos</a>
-        <a href="/#about">About</a>
+        <a class="hide-sm" href="/#about">About</a>
         <a class="hide-sm" href="/#follow">Follow</a>
       </nav>
     </div>
@@ -114,8 +114,7 @@
       <p class="rules">A club is cleared when the carry reaches its rung or more, less the session's Weather+: the monitor's 2% margin of error plus extra for cold or rain, all in one number (see <a href="/range/">The Range</a>). The small number is the rung and the need under it is the target after Weather+. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
 
       <h2>Every shot</h2>
-      <div id="full"></div>
-      <div class="scroll" style="margin-top: 14px"><table id="shots"></table></div>
+      <div class="scroll"><table id="shots"></table></div>
 
       <h2>All sessions</h2>
       <div class="scroll"><table id="history"></table></div>
@@ -237,7 +236,6 @@ function show(session, result) {
     : 'Clubs cleared. ' + result.total + ' balls used on the ladder.';
 
   el('highlight').innerHTML = session.highlight ? embed(session.highlight) : '<div class="pending">Highlight video coming soon.</div>';
-  el('full').innerHTML = session.full ? embed(session.full) : '<div class="pending">Full bucket video coming soon. Once it is posted, each shot number below opens the video at that swing.</div>';
 
   el('ladder').innerHTML = '<tr><th>Club</th><th>Need</th><th>Balls</th><th>Cleared at</th><th>Misses</th></tr>' +
     result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? c.rung + ' or under' : '<small class="needsm">' + c.rung + '</small><b>need ' + target(c, cush) + '</b>') + '</td><td>' +
@@ -251,14 +249,10 @@ function show(session, result) {
     ((rank[a.club] ?? 99) - (rank[b.club] ?? 99)) ||
     ((a.tag === 'cleared') - (b.tag === 'cleared')) ||
     (a.carry - b.carry));
-  // times lists each shot's start second in the full video, by shot number (shot 1 first).
-  const times = session.times || [];
   el('shots').innerHTML = '<tr><th>Shot</th><th>Club</th><th>Carry</th><th>Line</th><th>Result</th></tr>' +
     ordered.map(s => {
       const c = BY_ID[s.club];
-      const t = times[s.n - 1];
-      const num = (session.full && t != null)
-        ? '<a href="https://www.youtube.com/watch?v=' + session.full + '&t=' + t + 's" target="_blank" rel="noopener">' + s.n + '</a>' : s.n;
+      const num = s.n;
       const label = s.tag === 'cleared' ? 'CLEARED' : s.tag === 'miss' ? 'MISS' : '';
       return '<tr><td>' + num + '</td><td class="club" style="text-align:right">' + (c ? c.name : s.club) + '</td><td>' + s.carry.toFixed(1) +
         '</td><td class="dimtxt">' + side(s.side) + '</td><td>' + (label ? '<span class="tag ' + s.tag + '">' + label + '</span>' : '') + '</td></tr>';
