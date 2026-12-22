@@ -51,6 +51,8 @@
     nav { display: flex; gap: 24px; }
     nav a { color: var(--white); text-decoration: none; font-weight: 700; opacity: 0.9; }
     nav a:hover { opacity: 1; color: var(--yellow); }
+    nav a, .brand span { white-space: nowrap; }
+    @media (max-width: 900px) { nav a.hide-sm, nav a[href$="#about"] { display: none; } }
     @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } nav a[href$="#about"], nav a.hide-sm { display: none; } }
 
     /* Hero */
