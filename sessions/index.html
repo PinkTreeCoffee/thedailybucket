@@ -111,7 +111,7 @@
 
       <h2>The ladder</h2>
       <div class="scroll"><table id="ladder"></table></div>
-      <p class="rules">A club is cleared when the carry reaches its rung or more, less the session's Weather+: the monitor's 2% margin of error plus extra for cold or rain, all in one number (see <a href="/range/">The Range</a>). The small number is the rung and the need under it is the target after Weather+. Sessions before Dec 18, 2026 have no Weather+. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
+      <p class="rules">A club is cleared when the carry reaches its rung or more, less the session's Weather+: the monitor's 2% margin of error plus extra for cold or rain, all in one number (see <a href="/range/">The Range</a>). The small number is the rung and the need under it is the target after Weather+. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
 
       <h2>Every shot</h2>
       <div id="full"></div>
@@ -169,7 +169,7 @@ function parseCsv(text) {
 }
 
 // Where a club clears, given the session's cushion in percent (the monitor's 2% margin
-// plus the weather; 0 for sessions before the cushion rule started on Dec 18, 2026).
+// plus the weather).
 function target(club, cushion) {
   return club.under ? club.rung : Math.floor(club.rung * (1 - cushion / 100) + 0.5);
 }
@@ -230,7 +230,7 @@ function show(session, result) {
   const w = session.weather, cush = (w && w.cushion) || 0;
   el('wx').textContent = w
     ? w.low + '–' + w.high + '°F · ' + (w.rain > 0.01 ? w.rain.toFixed(2) + ' in of rain' : 'dry') + ' · wind up to ' + w.wind + ' mph' +
-      (cush ? ' · Weather+ ' + cush + '%' : ' · no Weather+ (before Dec 18)')
+      (cush ? ' · Weather+ ' + cush + '%' : '')
     : '';
   el('note').textContent = result.done === LADDER.length
     ? 'A perfect bucket is ' + LADDER.length + '. ' + result.leftover + ' balls left over.'
