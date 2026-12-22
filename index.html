@@ -51,7 +51,9 @@
     nav { display: flex; gap: 24px; }
     nav a { color: var(--white); text-decoration: none; font-weight: 700; opacity: 0.9; }
     nav a:hover { opacity: 1; color: var(--yellow); }
-    @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } }
+    nav a, .brand span { white-space: nowrap; }
+    @media (max-width: 900px) { nav a.hide-sm, nav a[href$="#about"] { display: none; } }
+    @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } nav a[href$="#about"], nav a.hide-sm { display: none; } }
 
     /* Hero */
     .hero { background: var(--green); color: var(--white); padding: 64px 0 96px; position: relative; overflow: hidden; }
@@ -123,10 +125,12 @@
     <div class="wrap">
       <a class="brand" href="#top"><img src="/images/bucket.png" alt=""><span>The <b>Daily</b> Bucket</span></a>
       <nav>
+        <a href="/range/">The Range</a>
+        <a href="/weather/">Weather</a>
         <a href="/sessions/">Sessions</a>
-        <a href="#videos">Videos</a>
-        <a href="#about">About</a>
-        <a href="#follow">Follow</a>
+        <a class="hide-sm" href="#videos">Videos</a>
+        <a class="hide-sm" href="#about">About</a>
+        <a class="hide-sm" href="#follow">Follow</a>
       </nav>
     </div>
   </header>

@@ -36,7 +36,9 @@
     nav { display: flex; gap: 24px; }
     nav a { color: var(--white); text-decoration: none; font-weight: 700; opacity: 0.9; }
     nav a:hover, nav a.here { opacity: 1; color: var(--yellow); }
-    @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } }
+    nav a, .brand span { white-space: nowrap; }
+    @media (max-width: 900px) { nav a.hide-sm, nav a[href$="#about"] { display: none; } }
+    @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } nav a[href$="#about"], nav a.hide-sm { display: none; } }
 
     .hero { background: var(--green); color: var(--white); padding: 44px 0 72px; text-align: center; position: relative; overflow: hidden; }
     .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 44px; background: var(--mist); clip-path: ellipse(70% 100% at 50% 100%); }
@@ -58,6 +60,7 @@
     .club { font-weight: 800; }
     .ok { color: var(--green); font-weight: 800; }
     .no { color: var(--miss); font-weight: 700; }
+    .needsm { display: block; font-size: 12px; color: var(--dim); line-height: 1.1; }
     .dimtxt { color: var(--dim); }
     .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--line); }
     .tag.cleared { color: var(--white); background: var(--green); border-color: var(--green); }
@@ -78,10 +81,12 @@
     <div class="wrap">
       <a class="brand" href="/"><img src="/images/bucket.png" alt=""><span>The <b>Daily</b> Bucket</span></a>
       <nav>
+        <a href="/range/">The Range</a>
+        <a href="/weather/">Weather</a>
         <a class="here" href="/sessions/">Sessions</a>
-        <a href="/#videos">Videos</a>
-        <a href="/#about">About</a>
-        <a href="/#follow">Follow</a>
+        <a class="hide-sm" href="/#videos">Videos</a>
+        <a class="hide-sm" href="/#about">About</a>
+        <a class="hide-sm" href="/#follow">Follow</a>
       </nav>
     </div>
   </header>
@@ -94,6 +99,7 @@
       <div class="num" id="num">&nbsp;</div>
       <div class="lab">Balls to clear the ladder</div>
       <div class="note" id="note">&nbsp;</div>
+      <div class="note" id="wx">&nbsp;</div>
       <select id="pick" aria-label="Choose a session"></select>
     </div>
   </section>
@@ -105,11 +111,10 @@
 
       <h2>The ladder</h2>
       <div class="scroll"><table id="ladder"></table></div>
-      <p class="rules">A club is cleared when the carry reaches its rung or more. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
+      <p class="rules">A club is cleared when the carry reaches its rung or more, less the session's Weather+: 2% for any shot tracking app or device plus extra for cold or rain, all in one number (see <a href="/range/">The Range</a>). The small number is the rung and the need under it is the target after Weather+. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
 
       <h2>Every shot</h2>
-      <div id="full"></div>
-      <div class="scroll" style="margin-top: 14px"><table id="shots"></table></div>
+      <div class="scroll"><table id="shots"></table></div>
 
       <h2>All sessions</h2>
       <div class="scroll"><table id="history"></table></div>
@@ -162,13 +167,18 @@ function parseCsv(text) {
   return rows.filter(r => r.length === head.length).map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
 }
 
-function clears(club, carry) {
+// Where a club clears, given the session's cushion in percent (the monitor's 2% margin
+// plus the weather).
+function target(club, cushion) {
+  return club.under ? club.rung : Math.floor(club.rung * (1 - cushion / 100) + 0.5);
+}
+function clears(club, carry, cushion) {
   const yards = Math.round(carry);
-  return club.under ? yards <= club.rung : yards >= club.rung;
+  return club.under ? yards <= club.rung : yards >= target(club, cushion);
 }
 
 // Scores one session: tags every shot and counts balls to clear each club.
-function score(rows) {
+function score(rows, cushion) {
   const shots = rows.map(r => ({
     n: Number(r['Shot #']),
     club: r['Club Type'],
@@ -184,7 +194,7 @@ function score(rows) {
     const c = state[s.club];
     if (!c) { s.tag = ''; continue; }
     if (!c.firstClear) c.balls++;
-    if (clears(c, s.carry)) {
+    if (clears(c, s.carry, cushion)) {
       if (!c.firstClear) c.firstClear = s;
       if (!c.cleared || s.carry > c.cleared.carry) c.cleared = s;
     }
@@ -216,16 +226,20 @@ function el(id) { return document.getElementById(id); }
 function show(session, result) {
   el('sub').textContent = prettyDate(session.date) + (session.place ? ' · ' + session.place : '') + ' · ' + result.shots.length + ' balls';
   el('num').textContent = result.done === LADDER.length ? result.total : result.done + ' of ' + LADDER.length;
+  const w = session.weather, cush = (w && w.cushion) || 0;
+  el('wx').textContent = w
+    ? w.low + '–' + w.high + '°F · ' + (w.rain > 0.01 ? w.rain.toFixed(2) + ' in of rain' : 'dry') + ' · wind up to ' + w.wind + ' mph' +
+      (cush ? ' · Weather+ ' + cush + '%' : '')
+    : '';
   el('note').textContent = result.done === LADDER.length
     ? 'A perfect bucket is ' + LADDER.length + '. ' + result.leftover + ' balls left over.'
     : 'Clubs cleared. ' + result.total + ' balls used on the ladder.';
 
   el('highlight').innerHTML = session.highlight ? embed(session.highlight) : '<div class="pending">Highlight video coming soon.</div>';
-  el('full').innerHTML = session.full ? embed(session.full) : '<div class="pending">Full bucket video coming soon. Once it is posted, each shot number below opens the video at that swing.</div>';
 
-  el('ladder').innerHTML = '<tr><th>Club</th><th>Rung</th><th>Balls</th><th>Cleared at</th><th>Misses</th></tr>' +
-    result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? c.rung + ' or under' : c.rung) + '</td><td>' +
-      (c.balls || '') + '</td><td>' + (c.cleared ? '<span class="ok">' + c.cleared.carry.toFixed(1) + '</span>' : '<span class="no">not yet</span>') +
+  el('ladder').innerHTML = '<tr><th>Club</th><th>Need</th><th>Balls</th><th>Cleared at</th><th>Misses</th></tr>' +
+    result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? c.rung + ' or under' : '<small class="needsm">' + c.rung + '</small><b>need ' + target(c, cush) + '</b>') + '</td><td>' +
+      (c.balls || '') + '</td><td>' + (c.cleared ? '<span class="ok">' + c.cleared.carry.toFixed(1) + '</span>' : (session.skip || []).includes(c.id) ? '<span class="dimtxt">not tracked</span>' : '<span class="no">not yet</span>') +
       '</td><td class="dimtxt">' + c.tries.slice().sort((a, b) => a.carry - b.carry).map(t => t.carry.toFixed(1)).join(', ') + '</td></tr>').join('');
 
   // Same order as the full bucket video: up the ladder, and within each club
@@ -235,14 +249,10 @@ function show(session, result) {
     ((rank[a.club] ?? 99) - (rank[b.club] ?? 99)) ||
     ((a.tag === 'cleared') - (b.tag === 'cleared')) ||
     (a.carry - b.carry));
-  // times lists each shot's start second in the full video, by shot number (shot 1 first).
-  const times = session.times || [];
   el('shots').innerHTML = '<tr><th>Shot</th><th>Club</th><th>Carry</th><th>Line</th><th>Result</th></tr>' +
     ordered.map(s => {
       const c = BY_ID[s.club];
-      const t = times[s.n - 1];
-      const num = (session.full && t != null)
-        ? '<a href="https://www.youtube.com/watch?v=' + session.full + '&t=' + t + 's" target="_blank" rel="noopener">' + s.n + '</a>' : s.n;
+      const num = s.n;
       const label = s.tag === 'cleared' ? 'CLEARED' : s.tag === 'miss' ? 'MISS' : '';
       return '<tr><td>' + num + '</td><td class="club" style="text-align:right">' + (c ? c.name : s.club) + '</td><td>' + s.carry.toFixed(1) +
         '</td><td class="dimtxt">' + side(s.side) + '</td><td>' + (label ? '<span class="tag ' + s.tag + '">' + label + '</span>' : '') + '</td></tr>';
@@ -251,15 +261,15 @@ function show(session, result) {
 
 async function main() {
   const sessions = await (await fetch('data/sessions.json')).json();
-  sessions.sort((a, b) => b.date.localeCompare(a.date));
+  sessions.sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
   const results = [];
   for (const s of sessions) {
-    results.push(score(parseCsv(await (await fetch('data/' + s.file)).text())));
+    results.push(score(parseCsv(await (await fetch('data/' + s.file)).text()).filter(r => !(s.bad || []).includes(Number(r['Shot #']))), (s.weather && s.weather.cushion) || 0));
   }
-  el('pick').innerHTML = sessions.map((s, i) => '<option value="' + i + '">' + s.date + '</option>').join('');
+  el('pick').innerHTML = sessions.map((s, i) => '<option value="' + i + '">' + (s.label || s.date) + '</option>').join('');
   el('pick').onchange = e => show(sessions[e.target.value], results[e.target.value]);
-  el('history').innerHTML = '<tr><th>Date</th><th>Balls to clear</th><th>Clubs cleared</th><th>Bucket</th></tr>' +
-    sessions.map((s, i) => '<tr><td>' + s.date + '</td><td class="ok">' + results[i].total + '</td><td>' + results[i].done + ' of ' + LADDER.length +
+  el('history').innerHTML = '<tr><th>Date</th><th>Weather</th><th>Balls to clear</th><th>Clubs cleared</th><th>Bucket</th></tr>' +
+    sessions.map((s, i) => '<tr><td>' + (s.label || s.date) + '</td><td class="dimtxt">' + (s.weather ? s.weather.low + '–' + s.weather.high + '°F' + (s.weather.rain > 0.01 ? ', rain' : '') : '') + '</td><td class="ok">' + results[i].total + '</td><td>' + results[i].done + ' of ' + LADDER.length +
       '</td><td>' + results[i].shots.length + '</td></tr>').join('');
   show(sessions[0], results[0]);
 }
