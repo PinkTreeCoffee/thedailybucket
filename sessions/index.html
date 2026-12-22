@@ -261,6 +261,19 @@ function show(session, result) {
 
 async function main() {
   const sessions = await (await fetch('data/sessions.json')).json();
+  // A session with no video ID yet picks up its YouTube Short by title ("Dec 21 Highlight"),
+  // so new highlights show up on their own once they're posted.
+  try {
+    const feed = await (await fetch('/api/shorts')).json();
+    const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    for (const s of sessions) {
+      if (s.highlight) continue;
+      const [, m, d] = s.date.split('-').map(Number);
+      const want = (M[m - 1] + ' ' + d + ' highlight').toLowerCase();
+      const v = (feed.videos || []).find(v => v.title.toLowerCase().startsWith(want));
+      if (v) s.highlight = v.id;
+    }
+  } catch (e) { /* no feed: keep "coming soon" */ }
   sessions.sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
   const results = [];
   for (const s of sessions) {
