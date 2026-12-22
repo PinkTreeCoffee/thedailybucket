@@ -36,7 +36,7 @@
     nav { display: flex; gap: 24px; }
     nav a { color: var(--white); text-decoration: none; font-weight: 700; opacity: 0.9; }
     nav a:hover, nav a.here { opacity: 1; color: var(--yellow); }
-    @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } nav a[href$="#about"] { display: none; } }
+    @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } nav a[href$="#about"], nav a.hide-sm { display: none; } }
 
     .hero { background: var(--green); color: var(--white); padding: 44px 0 72px; text-align: center; position: relative; overflow: hidden; }
     .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 44px; background: var(--mist); clip-path: ellipse(70% 100% at 50% 100%); }
@@ -79,11 +79,12 @@
     <div class="wrap">
       <a class="brand" href="/"><img src="/images/bucket.png" alt=""><span>The <b>Daily</b> Bucket</span></a>
       <nav>
-        <a href="/today/">Range Day</a>
+        <a href="/range/">Range Session</a>
+        <a href="/weather/">Weather</a>
         <a class="here" href="/sessions/">Sessions</a>
-        <a href="/#videos">Videos</a>
+        <a class="hide-sm" href="/#videos">Videos</a>
         <a href="/#about">About</a>
-        <a href="/#follow">Follow</a>
+        <a class="hide-sm" href="/#follow">Follow</a>
       </nav>
     </div>
   </header>
@@ -108,7 +109,7 @@
 
       <h2>The ladder</h2>
       <div class="scroll"><table id="ladder"></table></div>
-      <p class="rules">A club is cleared when the carry reaches its rung or more, less the session's Weather+: the monitor's 2% margin of error plus extra for cold or rain, all in one number (see <a href="/today/">Range Day</a>). The small number is the rung and the need under it is the target after Weather+. Sessions before Dec 18, 2026 have no Weather+. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
+      <p class="rules">A club is cleared when the carry reaches its rung or more, less the session's Weather+: the monitor's 2% margin of error plus extra for cold or rain, all in one number (see <a href="/range/">Range Session</a>). The small number is the rung and the need under it is the target after Weather+. Sessions before Dec 18, 2026 have no Weather+. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
 
       <h2>Every shot</h2>
       <div id="full"></div>

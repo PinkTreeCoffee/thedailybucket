@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golf Weather | The Daily Bucket</title>
+<meta name="theme-color" content="#0F833C">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="How far each club carries in today's weather, from the red, white and blue tees.">
+<style>
+    :root {
+      --green: #0F833C;
+      --green-dark: #0A5E2B;
+      --yellow: #FDDD00;
+      --white: #FFFFFF;
+      --ink: #0B1F12;
+      --mist: #F2F8F3;
+      --line: #DCE9DF;
+      --dim: #5B6F61;
+      --radius: 18px;
+      --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--mist); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    .wrap { width: min(700px, 100% - 40px); margin: 0 auto; }
+    h1, h2 { line-height: 1.1; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+    h2 { font-size: clamp(22px, 3vw, 28px); margin: 40px 0 14px; }
+
+    header { position: sticky; top: 0; z-index: 10; background: var(--green); border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; width: min(1120px, 100% - 40px); }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--white); text-decoration: none; font-weight: 800; font-size: 18px; }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; }
+    .brand span b { color: var(--yellow); }
+    nav { display: flex; gap: 24px; }
+    nav a { color: var(--white); text-decoration: none; font-weight: 700; opacity: 0.9; }
+    nav a:hover, nav a.here { opacity: 1; color: var(--yellow); }
+    @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } nav a.hide-sm { display: none; } }
+
+    .hero { background: var(--green); color: var(--white); padding: 40px 0 70px; text-align: center; position: relative; overflow: hidden; }
+    .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 44px; background: var(--mist); clip-path: ellipse(70% 100% at 50% 100%); }
+    .eyebrow { margin: 0 0 10px; font-weight: 800; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--yellow); }
+    .hero h1 { font-size: clamp(28px, 5vw, 42px); }
+    .days { margin-top: 18px; display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; background: rgba(255, 255, 255, 0.15); border-radius: 22px; padding: 4px; }
+    .days button { font: inherit; font-weight: 800; border: 0; background: transparent; color: var(--white); padding: 6px 12px; border-radius: 18px; cursor: pointer; line-height: 1.2; }
+    .days button small { display: block; font-size: 12px; font-weight: 700; opacity: 0.85; }
+    .days button.on { background: var(--white); color: var(--green); }
+    .loc { margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .loc input { font: inherit; font-weight: 700; width: 110px; border: 0; border-radius: 999px; padding: 8px 14px; color: var(--ink); text-align: center; }
+    .loc button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; background: var(--yellow); color: var(--ink); }
+    .loc button#gps, .loc button#home { background: rgba(255, 255, 255, 0.15); color: var(--white); }
+    .num { font-size: clamp(88px, 22vw, 150px); font-weight: 800; line-height: 1; color: var(--yellow); margin-top: 20px; }
+    .lab { font-size: 15px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 6px; }
+    .wx { margin-top: 12px; font-weight: 700; opacity: 0.95; }
+
+    main { padding-bottom: 80px; }
+    table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 30px rgba(11, 31, 18, 0.08); }
+    th, td { padding: 11px 14px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    th { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-weight: 800; }
+    th:first-child, td:first-child { text-align: left; }
+    tr:last-child td { border-bottom: 0; }
+    td.club { font-weight: 800; }
+    td.need { font-weight: 800; color: var(--green); font-size: 18px; }
+    td.dim { color: var(--dim); }
+    td.course { font-weight: 800; color: var(--dim); }
+    td.course small, td.need small { display: block; font-size: 12px; font-weight: 700; color: var(--dim); line-height: 1.1; }
+    td.num2 { font-weight: 800; }
+    .pick { cursor: pointer; }
+    td.course.on { color: var(--ink); background: #FFFBE0; }
+    th.on { background: #FFFBE0; color: var(--ink); }
+    .tee { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; border: 1px solid #9AA9A0; vertical-align: 0; }
+    @media (max-width: 560px) { th, td { padding: 10px 6px; } th { font-size: 11px; letter-spacing: 0.04em; } .tee { margin-right: 3px; } }
+    .rules { color: var(--dim); font-size: 15px; margin-top: 14px; }
+    .rules table { margin-top: 10px; box-shadow: none; border: 1px solid var(--line); }
+    .err { background: #FFF4E5; border-radius: var(--radius); padding: 14px 18px; margin-top: 20px; }
+
+    footer { background: var(--green-dark); color: rgba(255, 255, 255, 0.85); padding: 30px 0; font-size: 15px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; width: min(1120px, 100% - 40px); }
+    footer a { color: var(--yellow); text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/images/bucket.png" alt=""><span>The <b>Daily</b> Bucket</span></a>
+      <nav>
+        <a href="/range/">Range Session</a>
+        <a class="here" href="/weather/">Weather</a>
+        <a href="/sessions/">Sessions</a>
+        <a class="hide-sm" href="/#videos">Videos</a>
+        <a class="hide-sm" href="/#follow">Follow</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Golf Weather · <span id="place">Longview, WA</span> · 11 AM to 2 PM</p>
+      <h1 id="when">&nbsp;</h1>
+      <div class="days" id="days"></div>
+      <form class="loc" id="loc">
+        <input id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="ZIP code" aria-label="ZIP code">
+        <button type="submit">Go</button>
+        <button type="button" id="gps">Use my location</button>
+        <button type="button" id="home">Longview</button>
+      </form>
+      <div class="num" id="cushion">&nbsp;</div>
+      <div class="lab">Weather adjustment</div>
+      <div class="wx" id="wx">Checking the weather…</div>
+    </div>
+  </section>
+
+  <main>
+    <div class="wrap">
+      <div id="err"></div>
+      <h2 id="clears">How far it goes today</h2>
+      <table id="ladder"></table>
+
+      <div class="rules">
+        <p>Typical carry with a real ball for a player at each set of tees: white is the average male golfer, red is usually women and newer players, and blue is strong or low-handicap players. The small number is a normal day; the big number under it is about what it carries in this weather. Tap a tee column to light it up.</p>
+        <table>
+          <tr><th>Weather adjustment</th><th>Takes off</th></tr>
+          <tr><td>50°F or warmer</td><td>0%</td></tr>
+          <tr><td>40s</td><td>1%</td></tr>
+          <tr><td>30s</td><td>2%</td></tr>
+          <tr><td>Below 30°F</td><td>3%</td></tr>
+          <tr><td>Rain during the round</td><td>+1%</td></tr>
+        </table>
+        <p>Cold air is denser and a cold ball is less lively, so the ball flies shorter. Wet grass and wet balls take a little more. These are rule-of-thumb numbers, not a measurement of your swing. The coldest hour between 11 AM and 2 PM sets the band. Longview, WA is the default; type a ZIP code or use your location to check somewhere else. Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>&copy; <span id="year">2026</span> The Daily Bucket</span>
+      <span>More from me at <a href="https://johnerickson.life" target="_blank" rel="noopener">johnerickson.life</a></span>
+    </div>
+  </footer>
+
+<script>
+// The ladder, same rungs as the Sessions page. The sand wedge clears at 80 or under, so it has no Weather+.
+const MODE = 'weather';   // 'range' for John's range sessions (Weather+, with the 2% monitor margin), 'weather' for anyone
+const LADDER = [
+  ['Sand wedge', 80, true], ['Gap wedge', 90], ['Pitching wedge', 100], ['9 iron', 110],
+  ['8 iron', 120], ['7 iron', 130], ['6 iron', 140], ['5 iron', 150], ['4 iron', 160],
+  ['7 hybrid', 170], ['5 wood', 180], ['3 wood', 190], ['Driver', 200]
+];
+const HOME = { lat: 46.14, lon: -122.94, name: 'Longview, WA' };   // default: Mint Valley
+const COURSE_EXTRA = 10;            // a real ball carries about 10 yards farther than Mint Valley's range balls
+// Course targets by tee, scaled from the white tees by typical course length
+// (red about 5,300 yards, white about 6,200, blue about 6,700).
+const TEES = [
+  { name: 'Red',   color: '#D62828', scale: 0.85 },
+  { name: 'White', color: '#FFFFFF', scale: 1 },
+  { name: 'Blue',  color: '#1D4ED8', scale: 1.08 }
+];
+const RAIN_IN = 0.01;               // more than this much rain from 11 to 2 counts as a rainy session
+
+const MARGIN = 2;   // the monitor's margin of error, always on
+function weatherFor(low, rain) {
+  let w = low >= 50 ? 0 : low >= 40 ? 1 : low >= 30 ? 2 : 3;
+  if (rain > RAIN_IN) w += 1;
+  return w;
+}
+function cushionFor(low, rain) { return MARGIN + weatherFor(low, rain); }
+
+let data = null;
+// The weather for one date between 11 AM and 2 PM.
+function window11to2(date) {
+  const h = data.hourly, hours = [];
+  h.time.forEach((t, i) => {
+    const hr = +t.slice(11, 13);
+    if (t.startsWith(date) && hr >= 11 && hr <= 14) hours.push(i);
+  });
+  const temps = hours.map(i => h.temperature_2m[i]);
+  const low = Math.min(...temps), high = Math.max(...temps);
+  const rain = hours.reduce((s, i) => s + h.precipitation[i], 0);
+  const wind = Math.max(...hours.map(i => h.wind_speed_10m[i]));
+  return { low, high, rain, wind, p: cushionFor(low, rain), w: weatherFor(low, rain) };
+}
+function dates() { return data.hourly.time.map(t => t.slice(0, 10)).filter((d, i, a) => a.indexOf(d) === i); }
+
+// Day buttons: yesterday, today, then the next 4 days, each with its coldest temperature and its Weather+.
+function buttons() {
+  const ds = dates();
+  document.getElementById('days').innerHTML = ds.map((d, k) => {
+    const label = k === 0 ? 'Yesterday' : k === 1 ? 'Today' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' });
+    const w = window11to2(d);
+    return `<button type="button" data-day="${k}">${label}<small>${Math.round(w.low)}° · ${MODE === 'range' ? w.p : w.w}%</small></button>`;
+  }).join('');
+  document.querySelectorAll('#days button').forEach(b => b.addEventListener('click', () => { day = +b.dataset.day; show(day); }));
+}
+
+function show(day) {
+  document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', +b.dataset.day === day));
+  const date = dates()[day];
+  const { low, high, rain, wind, p, w } = window11to2(date);
+
+  const d = new Date(date + 'T12:00:00');
+  document.getElementById('when').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  document.getElementById('cushion').textContent = (MODE === 'range' ? p : w) + '%';
+  document.getElementById('clears').textContent = day === 0 ? 'How far it went yesterday' : day === 1 ? 'How far it goes today' : 'How far it goes that day';
+  document.getElementById('wx').textContent =
+    Math.round(low) + '–' + Math.round(high) + '°F · ' +
+    (rain > RAIN_IN ? rain.toFixed(2) + ' in of rain' : 'dry') +
+    ' · wind up to ' + Math.round(wind) + ' mph';
+
+  const pct = MODE === 'range' ? p : w;
+  let rows;
+  if (MODE === 'range') {
+    rows = '<tr><th>Club</th><th>Need</th><th>Weather+</th>' +
+      TEES.map((t, k) => `<th class="pick${k === tee ? ' on' : ''}" data-tee="${k}"><span class="tee" style="background:${t.color}"></span>${t.name}</th>`).join('') + '</tr>';
+    for (const [name, rung, under] of LADDER) {
+      const white = rung + COURSE_EXTRA;
+      const tees = TEES.map(t => Math.round(white * t.scale));
+      if (under) {
+        rows += `<tr><td class="club">${name}</td><td class="num2">${rung} or under</td><td class="need">${rung} or under</td>` +
+          tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${y} or under</td>`).join('') + '</tr>';
+        continue;
+      }
+      const r = Math.round(rung * TEES[tee].scale);   // range rung for the picked tees
+      const need = Math.floor(r * (1 - pct / 100) + 0.5);
+      rows += `<tr><td class="club">${name}</td><td class="num2">${r}</td><td class="need"><small>−${r - need}</small>${need}</td>` +
+        tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${y}+</td>`).join('') + '</tr>';
+    }
+  } else {
+    rows = '<tr><th>Club</th>' +
+      TEES.map((t, k) => `<th class="pick${k === tee ? ' on' : ''}" data-tee="${k}"><span class="tee" style="background:${t.color}"></span>${t.name}</th>`).join('') + '</tr>';
+    for (const [name, rung] of LADDER) {
+      const white = rung + COURSE_EXTRA;
+      rows += `<tr><td class="club">${name}</td>` + TEES.map((t, k) => {
+        const normal = Math.round(white * t.scale);
+        const today = Math.floor(normal * (1 - pct / 100) + 0.5);
+        return `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}"><small>${normal}</small>${today}</td>`;
+      }).join('') + '</tr>';
+    }
+  }
+  document.getElementById('ladder').innerHTML = rows;
+  document.querySelectorAll('#ladder .pick').forEach(c => c.addEventListener('click', () => {
+    tee = +c.dataset.tee;
+    try { localStorage.setItem('dbTee', tee); } catch (e) {}
+    show(day);
+  }));
+}
+
+document.getElementById('year').textContent = new Date().getFullYear();
+
+let day = 1;   // 0 is yesterday, 1 is today
+let tee = 1;   // which tee column is lit up; white to start, tap a column to change it
+try { const t = localStorage.getItem('dbTee'); if (t !== null && TEES[+t]) tee = +t; } catch (e) {}
+
+function load(where) {
+  document.getElementById('place').textContent = where.name;
+  document.getElementById('wx').textContent = 'Checking the weather…';
+  document.getElementById('err').innerHTML = '';
+  try { localStorage.setItem('dbPlace', JSON.stringify(where)); } catch (e) {}
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${where.lat}&longitude=${where.lon}` +
+        '&hourly=temperature_2m,precipitation,wind_speed_10m&temperature_unit=fahrenheit' +
+        '&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&past_days=1&forecast_days=5')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(j => { data = j; buttons(); show(day); })
+    .catch(() => fail("Couldn't load the forecast. Use the table below with your own weather check."));
+}
+function fail(msg) {
+  document.getElementById('wx').textContent = 'Weather unavailable';
+  document.getElementById('err').innerHTML = '<p class="err">' + msg + '</p>';
+}
+
+document.getElementById('loc').addEventListener('submit', e => {
+  e.preventDefault();
+  const zip = document.getElementById('zip').value.trim();
+  if (!/^\d{5}$/.test(zip)) return fail('Type a 5-digit US ZIP code.');
+  fetch('https://api.zippopotam.us/us/' + zip)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(z => {
+      const p = z.places[0];
+      load({ lat: +p.latitude, lon: +p.longitude, name: p['place name'] + ', ' + p['state abbreviation'] });
+    })
+    .catch(() => fail("Couldn't find ZIP code " + zip + '.'));
+});
+document.getElementById('gps').addEventListener('click', () => {
+  if (!navigator.geolocation) return fail('This browser can\'t share your location. Type a ZIP code instead.');
+  navigator.geolocation.getCurrentPosition(
+    pos => load({ lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3), name: 'Your location' }),
+    () => fail('Location was not shared. Type a ZIP code instead.'),
+    { timeout: 10000 });
+});
+document.getElementById('home').addEventListener('click', () => load(HOME));
+
+let start = HOME;
+try { const saved = JSON.parse(localStorage.getItem('dbPlace')); if (saved && saved.lat) start = saved; } catch (e) {}
+load(start);
+</script>
+</body>
+</html>
