@@ -239,7 +239,7 @@ function show(session, result) {
 
   el('ladder').innerHTML = '<tr><th>Club</th><th>Need</th><th>Balls</th><th>Cleared at</th><th>Misses</th></tr>' +
     result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? c.rung + ' or under' : '<small class="needsm">' + c.rung + '</small><b>need ' + target(c, cush) + '</b>') + '</td><td>' +
-      (c.balls || '') + '</td><td>' + (c.cleared ? '<span class="ok">' + c.cleared.carry.toFixed(1) + '</span>' : '<span class="no">not yet</span>') +
+      (c.balls || '') + '</td><td>' + (c.cleared ? '<span class="ok">' + c.cleared.carry.toFixed(1) + '</span>' : (session.skip || []).includes(c.id) ? '<span class="dimtxt">not tracked</span>' : '<span class="no">not yet</span>') +
       '</td><td class="dimtxt">' + c.tries.slice().sort((a, b) => a.carry - b.carry).map(t => t.carry.toFixed(1)).join(', ') + '</td></tr>').join('');
 
   // Same order as the full bucket video: up the ladder, and within each club
@@ -264,7 +264,7 @@ async function main() {
   sessions.sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
   const results = [];
   for (const s of sessions) {
-    results.push(score(parseCsv(await (await fetch('data/' + s.file)).text()), (s.weather && s.weather.cushion) || 0));
+    results.push(score(parseCsv(await (await fetch('data/' + s.file)).text()).filter(r => !(s.bad || []).includes(Number(r['Shot #']))), (s.weather && s.weather.cushion) || 0));
   }
   el('pick').innerHTML = sessions.map((s, i) => '<option value="' + i + '">' + (s.label || s.date) + '</option>').join('');
   el('pick').onchange = e => show(sessions[e.target.value], results[e.target.value]);
