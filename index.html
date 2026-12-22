@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Daily Bucket | Carving my way to scratch, one bucket a day</title>
   <meta name="description" content="Range sessions and backyard net practice, about five days a week. Every club from wedge to driver, with the launch monitor numbers.">
-  <meta name="theme-color" content="#0F833C">
+  <meta name="theme-color" content="#2C4E68">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:type" content="website">
@@ -15,12 +15,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <style>
     :root {
-      --green: #0F833C;
-      --green-dark: #0A5E2B;
+      --green: #2C4E68;
+      --green-dark: #213A4E;
       --yellow: #FDDD00;
       --white: #FFFFFF;
-      --ink: #0B1F12;
-      --mist: #F2F8F3;
+      --ink: #12212C;
+      --mist: #EEF2F4;
       --radius: 18px;
       --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
     }
@@ -46,7 +46,7 @@
     header { position: sticky; top: 0; z-index: 10; background: var(--green); border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
     header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
     .brand { display: flex; align-items: center; gap: 10px; color: var(--white); text-decoration: none; font-weight: 800; font-size: 18px; }
-    .brand img { width: 38px; height: 38px; border-radius: 10px; }
+    .brand img { width: 40px; height: 40px; border-radius: 50%; }
     .brand span b { color: var(--yellow); }
     nav { display: flex; gap: 24px; }
     nav a { color: var(--white); text-decoration: none; font-weight: 700; opacity: 0.9; }
@@ -79,13 +79,13 @@
     .carousel-nav button { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--green); background: transparent; color: var(--green); font-size: 20px; cursor: pointer; }
     .carousel-nav button:hover { background: var(--green); color: var(--white); }
     .carousel { display: grid; grid-auto-flow: column; grid-auto-columns: 240px; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 6px 6px 24px; margin: 0 -6px; scroll-padding: 0 6px; scrollbar-width: thin; }
-    .video-card, .video-frame { position: relative; aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; background: var(--green); box-shadow: 0 10px 30px rgba(11, 31, 18, 0.15); scroll-snap-align: start; }
+    .video-card, .video-frame { position: relative; aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; background: var(--green); box-shadow: 0 10px 30px rgba(18, 33, 44, 0.15); scroll-snap-align: start; }
     .video-card { border: 0; padding: 0; cursor: pointer; width: 100%; text-align: left; font-family: inherit; }
     .video-card img { width: 100%; height: 100% !important; object-fit: cover; transition: transform 0.3s; }
     .video-card:hover img { transform: scale(1.04); }
     .video-card .play { position: absolute; top: 50%; left: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: var(--yellow); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
     .video-card .play::after { content: ""; margin-left: 5px; border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent var(--ink); }
-    .video-card .title { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 14px 14px; color: var(--white); font-weight: 700; font-size: 15px; line-height: 1.3; background: linear-gradient(transparent, rgba(5, 25, 12, 0.88)); }
+    .video-card .title { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 14px 14px; color: var(--white); font-weight: 700; font-size: 15px; line-height: 1.3; background: linear-gradient(transparent, rgba(10, 22, 32, 0.88)); }
     .video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
     .carousel > .video-frame:only-child { width: 240px; }
     .videos-more { margin-top: 22px; }

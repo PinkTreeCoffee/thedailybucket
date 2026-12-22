@@ -4,34 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sessions | The Daily Bucket</title>
-<meta name="theme-color" content="#0F833C">
+<meta name="theme-color" content="#2C4E68">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="One bucket. Every club. How many balls it takes to clear the ladder, session by session.">
 <style>
     :root {
-      --green: #0F833C;
-      --green-dark: #0A5E2B;
+      --green: #2C4E68;
+      --green-dark: #213A4E;
       --yellow: #FDDD00;
       --white: #FFFFFF;
-      --ink: #0B1F12;
-      --mist: #F2F8F3;
-      --line: #DCE9DF;
-      --dim: #5B6F61;
+      --ink: #12212C;
+      --mist: #EEF2F4;
+      --line: #DCE4E9;
+      --dim: #5B6B77;
       --miss: #B4541A;
       --radius: 18px;
       --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--mist); line-height: 1.55; -webkit-font-smoothing: antialiased; }
-    .wrap { width: min(900px, 100% - 40px); margin: 0 auto; }
+    .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
     h1, h2 { line-height: 1.1; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
     h2 { font-size: clamp(24px, 3vw, 30px); margin: 48px 0 14px; }
 
     header { position: sticky; top: 0; z-index: 10; background: var(--green); border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
     header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; width: min(1120px, 100% - 40px); }
     .brand { display: flex; align-items: center; gap: 10px; color: var(--white); text-decoration: none; font-weight: 800; font-size: 18px; }
-    .brand img { width: 38px; height: 38px; border-radius: 10px; }
+    .brand img { width: 40px; height: 40px; border-radius: 50%; }
     .brand span b { color: var(--yellow); }
     nav { display: flex; gap: 24px; }
     nav a { color: var(--white); text-decoration: none; font-weight: 700; opacity: 0.9; }
@@ -51,8 +51,8 @@
     .hero select { margin-top: 20px; font: inherit; font-weight: 700; color: var(--ink); background: var(--white); border: 0; border-radius: 999px; padding: 9px 16px; }
 
     main { padding-bottom: 80px; }
-    table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 30px rgba(11, 31, 18, 0.08); }
-    th, td { padding: 11px 12px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 30px rgba(18, 33, 44, 0.08); }
+    th, td { padding: 11px 12px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
     th { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-weight: 800; }
     th:first-child, td:first-child { text-align: left; }
     tr:last-child td { border-bottom: 0; }
@@ -62,11 +62,13 @@
     .no { color: var(--miss); font-weight: 700; }
     .needsm { display: block; font-size: 12px; color: var(--dim); line-height: 1.1; }
     .dimtxt { color: var(--dim); }
+    #ladder td:last-child { white-space: normal; text-align: left; min-width: 280px; }
+    #ladder th:last-child { text-align: left; }
     .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--line); }
     .tag.cleared { color: var(--white); background: var(--green); border-color: var(--green); }
     .tag.miss { color: var(--miss); }
     .scroll { overflow-x: auto; border-radius: var(--radius); }
-    .video { width: min(320px, 100%); aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; background: var(--green-dark); box-shadow: 0 10px 30px rgba(11, 31, 18, 0.15); }
+    .video { width: min(320px, 100%); aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; background: var(--green-dark); box-shadow: 0 10px 30px rgba(18, 33, 44, 0.15); }
     .video iframe { width: 100%; height: 100%; border: 0; display: block; }
     .pending { background: var(--white); border: 2px dashed var(--line); border-radius: var(--radius); padding: 18px; color: var(--dim); font-weight: 600; }
     .rules { color: var(--dim); font-size: 15px; margin: 12px 0 0; }
