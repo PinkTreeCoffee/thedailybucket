@@ -121,8 +121,7 @@
   },
   {
     "date": "2026-12-20",
-    "label": "2026-12-20 (1st)",
-    "file": "2026-12-20-1.csv",
+    "file": "2026-12-20.csv",
     "place": "Mint Valley range",
     "highlight": "",
     "full": "",
@@ -133,23 +132,8 @@
       "rain": 0.65,
       "wind": 13,
       "cushion": 5
-    }
-  },
-  {
-    "date": "2026-12-20",
-    "label": "2026-12-20 (2nd)",
-    "file": "2026-12-20-2.csv",
-    "place": "Mint Valley range",
-    "highlight": "",
-    "full": "",
-    "times": [],
-    "weather": {
-      "low": 37,
-      "high": 38,
-      "rain": 0.65,
-      "wind": 13,
-      "cushion": 5
-    }
+    },
+    "note": "Two buckets"
   },
   {
     "date": "2026-12-21",
