@@ -47,8 +47,11 @@
     .hero h1 { font-size: clamp(17px, 4.75vw, 26px); }
     .top { display: flex; align-items: baseline; justify-content: center; gap: 4px 14px; flex-wrap: wrap; }
     .top { margin-top: 3px; }
-    .toggles { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
-    .toggles button { font: inherit; font-size: 14px; font-weight: 800; padding: 4px 14px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.5); background: transparent; color: rgba(255, 255, 255, 0.8); cursor: pointer; }
+    /* The two handicap buttons sit on top of the table, Range device right over the range ball column. */
+    #ladder tr.toggles { height: 40px; }
+    #ladder tr.toggles td { font-size: 13px; padding-top: 4px; padding-bottom: 4px; }
+    #ladder tr.toggles td:last-child { text-align: center; }
+    .toggles button { font: inherit; font-size: 13px; line-height: 1.15; font-weight: 800; padding: 5px 12px; border-radius: 999px; border: 2px solid #9AA9B4; background: transparent; color: var(--dim); cursor: pointer; }
     .toggles button[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
     .wx { color: var(--white); font-size: 14px; font-weight: 700; opacity: 0.95; }
 
@@ -109,6 +112,12 @@
     #clubs .wrap:last-child { width: min(860px, 100% - 40px); }
     @media (max-width: 860px) { td.course small { display: none; } }
     @media (max-width: 560px) { #clubs .wrap:last-child { width: calc(100% - 24px); } #ladder td.need small { display: none; } #ladder th:nth-child(2) { white-space: normal; line-height: 1.15; } }
+    /* Small screens: Range device on two lines, leaning over the empty corner so it never widens its column. */
+    @media (max-width: 860px) {
+      .toggles [data-part="device"] { font-size: 11px; padding: 2px 8px; border-radius: 12px; margin-left: -60px; }
+      .toggles [data-part="device"] span { display: block; }
+    }
+    @media (max-width: 560px) { .toggles [data-part="device"] { font-size: 10px; padding: 2px 5px; margin-right: -3px; } #ladder tr.toggles { height: 36px; } #ladder tr.toggles td { padding-top: 2px; padding-bottom: 2px; } }
     @media (max-width: 340px) { #ladder th, #ladder td { padding: 0 2px; } #ladder td { font-size: 11.5px; } #ladder td.need { font-size: 13px; } #ladder .tee { display: none; } }
   </style>
   <link rel="stylesheet" href="/app.css">
@@ -134,10 +143,6 @@
     <div class="wrap">
       <h1>How far should you hit each club today?</h1>
       <div class="top"><a class="wx" href="#weather" id="wx">Checking the weather…</a></div>
-      <div class="toggles">
-        <button type="button" data-part="weather" aria-pressed="true">Weather <span></span></button>
-        <button type="button" data-part="device" aria-pressed="true">Device <span></span></button>
-      </div>
     </div>
   </div>
     <div class="wrap">
@@ -161,7 +166,7 @@
 
       <table class="made">
         <tr><th>Weather+ is made of</th><th>Takes off</th></tr>
-        <tr><td>Device margin</td><td>2%</td></tr>
+        <tr><td>Range device</td><td>2%</td></tr>
         <tr><td>40s</td><td>1%</td></tr>
         <tr><td>30s</td><td>2%</td></tr>
         <tr><td>Below 30°F</td><td>3%</td></tr>
@@ -171,8 +176,8 @@
         <p><b>Range ball</b> is how far to carry each club at the driving range. The small number is the full rung. ≤80 means 80 or under.</p>
         <p><b>Red, White, Blue and Black</b> are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.</p>
         <p><b>Weather</b> takes off for cold and rain, going by the coldest hour from 11 AM to 2 PM. These are rule-of-thumb numbers.</p>
-        <p><b>Device</b> takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.</p>
-        <p><b>On the course?</b> Turn Device off and use your tee color. The tee columns only take off the weather.</p>
+        <p><b>Range device</b> takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.</p>
+        <p><b>On the course?</b> Turn Range device off and use your tee color. The tee columns only take off the weather.</p>
         <p>Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
       </details>
     </div>
@@ -253,20 +258,21 @@ let weather = 0;   // what the picked day's weather takes off, in percent
 function total(w) { return (on.weather ? w : 0) + (on.device ? MARGIN : 0); }
 function less(yards, pct) { return Math.floor(yards * (1 - pct / 100) + 0.5); }
 
-document.querySelectorAll('.toggles button').forEach(b => b.addEventListener('click', () => {
+document.getElementById('ladder').addEventListener('click', e => {
+  const b = e.target.closest('.toggles button');
+  if (!b) return;
   on[b.dataset.part] = !on[b.dataset.part];
   if (data) { buttons(); showDay(); } else show(weather);
-}));
+});
+function toggle(part, label, pct) {
+  return `<button type="button" data-part="${part}" aria-pressed="${on[part]}">${label} <span>${on[part] ? pct + '%' : 'off'}</span></button>`;
+}
 
 function show(w) {
   weather = w;
   const pct = total(w), course = on.weather ? w : 0;   // the device margin is only for range numbers
-  document.querySelectorAll('.toggles button').forEach(b => {
-    const part = b.dataset.part;
-    b.setAttribute('aria-pressed', on[part]);
-    b.querySelector('span').textContent = on[part] ? (part === 'weather' ? w : MARGIN) + '%' : 'off';
-  });
-  let rows = '<tr><th>Club</th><th>Range ball</th>' +
+  let rows = `<tr class="toggles"><td></td><td>${toggle('device', 'Range device', MARGIN)}</td><td colspan="${TEES.length}">${toggle('weather', 'Weather', w)}</td></tr>` +
+    '<tr><th>Club</th><th>Range ball</th>' +
     TEES.map((t, k) => `<th class="pick${k === tee ? ' on' : ''}" data-tee="${k}"><span class="tee" style="background:${t.color}"></span>${t.name}</th>`).join('') + '</tr>';
   for (const [name, rung, under] of LADDER) {
     const white = rung + COURSE_EXTRA;

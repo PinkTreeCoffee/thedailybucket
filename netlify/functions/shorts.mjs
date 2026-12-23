@@ -1,5 +1,6 @@
 // Returns the latest uploads from The Daily Bucket YouTube channel as JSON.
-// Reads YouTube's public RSS feed, so no API key is needed.
+// Reads YouTube's public RSS feed, so no API key is needed. When the feed is down, reads the
+// channel's Shorts page instead (same videos, newest first, but without publish dates).
 // Netlify's CDN caches the answer for an hour, so the function runs rarely.
 const CHANNEL_ID = "UCsbA9yxnpoWz8hBcoe9dsBQ";
 
@@ -18,11 +19,28 @@ export function parseFeed(xml) {
   return videos;
 }
 
+export function parseChannelPage(html) {
+  const videos = [];
+  for (const part of html.split('"shortsLockupViewModel":{').slice(1)) {
+    const id = (part.match(/"entityId":"shorts-shelf-item-([\w-]{11})"/) || [])[1];
+    const title = (part.match(/"primaryText":\{"content":("(?:[^"\\]|\\.)*")/) || [])[1];
+    if (id && title) videos.push({ id, title: JSON.parse(title), published: "" });
+  }
+  return videos.slice(0, 15);
+}
+
+async function latestVideos() {
+  const feed = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`);
+  if (feed.ok) return parseFeed(await feed.text());
+  const page = await fetch(`https://www.youtube.com/channel/${CHANNEL_ID}/shorts`, { headers: { "Accept-Language": "en-US" } });
+  const videos = page.ok ? parseChannelPage(await page.text()) : [];
+  if (!videos.length) throw new Error(`YouTube feed returned ${feed.status}, channel page ${page.status}`);
+  return videos;
+}
+
 export default async () => {
   try {
-    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`);
-    if (!res.ok) throw new Error(`YouTube feed returned ${res.status}`);
-    const videos = parseFeed(await res.text());
+    const videos = await latestVideos();
     return new Response(JSON.stringify({ videos }), {
       headers: {
         "Content-Type": "application/json",
