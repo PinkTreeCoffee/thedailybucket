@@ -1,0 +1,37 @@
+/* Shared by every page: each section fills the screen, one scroll lands on the next, and tabs switch instantly. */
+html, body { overscroll-behavior-x: none; }   /* a sideways swipe moves between sessions, not browser history */
+html { --head: 65px; scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-padding-top: var(--head); }
+.screen { min-height: calc(100vh - var(--head)); min-height: calc(100svh - var(--head)); scroll-snap-align: start; }
+.screen.mid { display: flex; flex-direction: column; justify-content: center; }
+.screen.last { min-height: calc(100vh - var(--head) - 90px); min-height: calc(100svh - var(--head) - 90px); }   /* leaves room for the footer */
+footer { scroll-snap-align: end; }
+
+/* The header stays put while the page under it fades. */
+@view-transition { navigation: auto; }
+header { view-transition-name: header; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.15s; }
+
+/* Buttons and tabs react the moment they are pressed. */
+a, button, select { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+nav a:active, .btn:active, button:active { transform: scale(0.96); }
+
+@media (max-width: 560px) {
+  html { --head: 53px; }
+  header .wrap { height: 52px; }
+  .brand img { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Text: no one-word last lines, and the long explanations stay folded up until tapped. */
+h1, h2, p { text-wrap: balance; }
+details { margin-top: 18px; }
+details p { text-wrap: pretty; font-size: 15px; margin: 10px 0 0; }
+summary { cursor: pointer; font-weight: 800; color: var(--green); }
+@media (max-width: 560px) {
+  footer { padding: 18px 0 !important; }
+  footer .wrap { flex-wrap: nowrap !important; gap: 8px !important; font-size: clamp(10px, 3.1vw, 13px); white-space: nowrap; }
+  .screen.last { min-height: calc(100svh - var(--head) - 57px); }
+}
