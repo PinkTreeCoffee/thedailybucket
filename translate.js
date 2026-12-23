@@ -59,11 +59,18 @@ const WORDS = [
   ['Red, White, Blue and Black', '赤・白・青・黒', '레드, 화이트, 블루, 블랙', '红、白、蓝、黑'],
   ['are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.', 'は、コースボールでのキャリーで、レンジ球より約10ヤード長くなります。白は平均的な男性ゴルファー、赤はその約85%、青は約108%。黒はドライバー250ヤードの飛ばし屋向けです。ティーをタップして選びます。', ': 코스에서 실제 공으로 치는 캐리로, 연습공보다 약 10야드 더 나갑니다. 화이트는 평균 남성 골퍼, 레드는 그 약 85%, 블루는 약 108%입니다. 블랙은 드라이버 250야드 장타자용입니다. 티를 눌러 선택하세요.', '：在球场用正式比赛球的飞行距离，比练习球远约10码。白梯是普通男性球手，红梯约为其85%，蓝梯约为108%。黑梯适合一号木能打250码的长打者。点选梯台即可使用。'],
   ["is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. Tap a club's name to change it. They're saved on this device only.", 'は、自分の飛距離用です。コースでのドライバーのキャリーを入力すると、残りのクラブが自動で埋まります。距離がわかるクラブを直すと、前後のクラブも調整されます。クラブ名はタップして変えられます。この端末だけに保存されます。', ': 내 거리를 넣는 곳입니다. 코스에서의 드라이버 캐리를 입력하면 나머지 클럽이 자동으로 채워집니다. 잘 아는 클럽을 고치면 주변 클럽도 함께 조정됩니다. 클럽 이름은 눌러서 바꿀 수 있습니다. 이 기기에만 저장됩니다.', '：填写你自己的距离。输入你在球场上一号木的飞行距离，其余球杆会自动补全。修改你更清楚的球杆，相邻球杆会随之调整。点按球杆名称即可修改。只保存在本设备上。'],
-  ["changes your distance because a ball flies shorter in the cold and farther in the heat, about 2 yards for every 10 degrees from 75°F. It goes by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. Rain takes off 1%, which is a rule of thumb. Wind isn't counted.", 'によって飛距離が変わります。ボールは寒いと飛ばず、暑いと飛びます。24°Cを基準に、約5.5°Cごとに2ヤードほどです。「今」は現在の天気、ほかの日は11時から14時で一番寒い時間が基準です。雨は目安として1%引きます。風は計算に入れていません。', ': 공은 추우면 덜 나가고 더우면 더 나갑니다. 24°C를 기준으로 약 5.5°C마다 2야드 정도입니다. 지금은 현재 날씨, 다른 날은 오전 11시~오후 2시 중 가장 추운 시간을 기준으로 합니다. 비는 대략 1%를 뺍니다. 바람은 계산하지 않습니다.', '：球在寒冷时飞得近，炎热时飞得远。以24°C为基准，每约5.5°C相差约2码。“现在”用当前天气，其他日子用上午11点到下午2点最冷的一小时。下雨按经验扣除1%。不计算风。'],
+  ["changes your distance because a ball flies shorter in the cold and farther in the heat, about 2 yards for every 10 degrees from 75°F. It goes by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. Rain takes off 1%, which is a rule of thumb.", 'によって飛距離が変わります。ボールは寒いと飛ばず、暑いと飛びます。24°Cを基準に、約5.5°Cごとに2ヤードほどです。「今」は現在の天気、ほかの日は11時から14時で一番寒い時間が基準です。雨は目安として1%引きます。', ': 공은 추우면 덜 나가고 더우면 더 나갑니다. 24°C를 기준으로 약 5.5°C마다 2야드 정도입니다. 지금은 현재 날씨, 다른 날은 오전 11시~오후 2시 중 가장 추운 시간을 기준으로 합니다. 비는 대략 1%를 뺍니다.', '：球在寒冷时飞得近，炎热时飞得远。以24°C为基准，每约5.5°C相差约2码。“现在”用当前天气，其他日子用上午11点到下午2点最冷的一小时。下雨按经验扣除1%。'],
   ["takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.", 'は2%引きます。完璧な計測器はないので、機械の誤差で良いショットがミスにならないようにするためです。レンジ球の列だけが変わります。', ': 완벽한 측정기는 없으므로 2%를 뺍니다. 기계 때문에 좋은 샷이 미스가 되면 안 되니까요. 연습공 열에만 적용됩니다.', '：扣除2%，因为没有完美的测距设备，好球不该因为机器误差算失误。只影响练习球一列。'],
   ['On the course?', 'コースでは？', '코스에서는?', '在球场上？'],
   ['Turn Range device off and use your tee color. The tee columns only change with the weather.', '弾道計測器をオフにして、使うティーの色を見てください。ティーの列は天気の分だけ変わります。', '측정기를 끄고 사용하는 티 색을 보세요. 티 열은 날씨에만 따라 바뀝니다.', '关闭测距设备，看你所用梯台的颜色。梯台各列只随天气变化。'],
   ['Weather from', '天気データ:', '날씨 데이터:', '天气数据：'],
+  // Wind
+  ['Wind', '風', '바람', '风'],
+  ['Yards per 1 mph of wind', '風速1mごとのヤード', '풍속 1m/s당 야드', '每1m/s风速的码数'],
+  ['Into it', '向かい風', '맞바람', '逆风'], ['With it', '追い風', '뒷바람', '顺风'], ['Sideways', '横風', '옆바람', '侧风'],
+  ['Low, 50 ft', '低い（15m）', '낮음 (15m)', '低（15米）'], ['Normal, 75 ft', '普通（23m）', '보통 (23m)', '普通（23米）'], ['High, 100 ft', '高い（30m）', '높음 (30m)', '高（30米）'],
+  ['No wind to worry about.', '風の影響はほとんどありません。', '바람 걱정은 없습니다.', '几乎无风。'],
+  ["isn't in the numbers above, because only you know which way it blows on your shot. Use the wind table: find your ball height, multiply by the mph, and add or take off that many yards. The normal row is a tested rule for average golfers. The low and high rows are estimates from a ball flight model. Watch out for gusts. For Longview, the line under the table is worked out for the Mint Valley range, which faces just west of north.", 'は上の数字に入っていません。打つ方向の風向きは本人にしかわからないからです。風の表で球の高さを選び、風速をかけて、その分のヤードを足し引きしてください。「普通」は一般ゴルファー向けの検証済みの目安、「低い」と「高い」は弾道モデルによる推定です。突風に注意してください。ロングビューでは、表の下の行はミントバレー練習場（ほぼ真北、やや西向き）用に計算しています。', ': 위 숫자에는 들어 있지 않습니다. 내 샷 방향의 바람은 본인만 알 수 있기 때문입니다. 바람 표에서 공 높이를 찾아 풍속을 곱한 만큼 야드를 더하거나 빼세요. 보통은 일반 골퍼를 위한 검증된 기준이고, 낮음과 높음은 탄도 모델로 계산한 추정치입니다. 돌풍에 주의하세요. 롱뷰의 경우 표 아래 줄은 민트 밸리 연습장(정북에서 약간 서쪽 방향) 기준으로 계산합니다.', '：没有算进上面的数字，因为只有你知道击球方向的风向。在风的表里找到你的球高，乘以风速，再加上或减去相应码数。“普通”是针对一般球手的实测规则，“低”和“高”是弹道模型的估算。注意阵风。朗维尤的表下说明按 Mint Valley 练习场（正北略偏西）计算。'],
   // Cities
   ['Intl ▾', '海外 ▾', '해외 ▾', '国际 ▾'],
   ['Longview', 'ロングビュー', '롱뷰', '朗维尤'], ['Longview, WA', 'ロングビュー', '롱뷰', '朗维尤'],
@@ -142,6 +149,11 @@ const celsius = text => text.replace(/(-?\d+)(?:–(-?\d+))?°(?!C)F?/g, (_, a, 
   const c = f => Math.round((f - 32) / 1.8) + 0;
   return (b === undefined || c(a) === c(b) ? c(a) : c(a) + '~' + c(b)) + '°C';
 });
+const compass = d => ({ N: ['北', '북', '北'], NE: ['北東', '북동', '东北'], E: ['東', '동', '东'], SE: ['南東', '남동', '东南'], S: ['南', '남', '南'], SW: ['南西', '남서', '西南'], W: ['西', '서', '西'], NW: ['北西', '북서', '西北'] })[d][col - 1];
+const windWord = s => {
+  const [n, way] = s.split(' ');
+  return { shorter: pick(`${n}ヤード短い`, `${n}야드 짧게`, `近${n}码`), farther: pick(`${n}ヤード長い`, `${n}야드 길게`, `远${n}码`), left: pick(`左へ${n}ヤード`, `왼쪽 ${n}야드`, `偏左${n}码`), right: pick(`右へ${n}ヤード`, `오른쪽 ${n}야드`, `偏右${n}码`) }[way] || pick('変化なし', '변화 없음', '无影响');
+};
 const say = s => DICT.get(s) || s;
 
 // Lines with a number, a date or a place in them.
@@ -159,7 +171,9 @@ const PATTERNS = [
   [/^raining$/, () => pick('雨', '비', '有雨')],
   [/^([\d.]+) in rain$/, (_, n) => pick(`雨${mm(n)}mm`, `비 ${mm(n)}mm`, `降雨${mm(n)}mm`)],
   [/^(.+°C) rain$/, (_, t) => t + pick(' 雨', ' 비', ' 雨')],
-  [/^wind (\d+) mph$/, (_, n) => pick(`風速${ms(n)}m`, `풍속 ${ms(n)}m/s`, `风速${ms(n)}m/s`)],
+  [/^wind (\d+) mph from (\w+)$/, (_, n, d) => pick(`${compass(d)}の風${ms(n)}m`, `${compass(d)}풍 ${ms(n)}m/s`, `${compass(d)}风${ms(n)}m/s`)],
+  [/^Mint Valley range, normal ball: (.+)\.$/, (_, s) => pick('ミントバレー練習場、普通の高さ: ', '민트 밸리 연습장, 보통 높이: ', 'Mint Valley 练习场，普通球高：') + s.split(', ').map(windWord).join(pick('、', ', ', '，'))],
+  [/^At (\d+) mph, a normal ball: (\d+) shorter into it, (\d+) farther with it, (\d+) sideways\.$/, (_, n, a, b, c) => pick(`風速${ms(n)}m、普通の高さなら: 向かい風で${a}ヤード短く、追い風で${b}ヤード長く、横風で${c}ヤード流れます。`, `풍속 ${ms(n)}m/s, 보통 높이라면: 맞바람 ${a}야드 짧게, 뒷바람 ${b}야드 길게, 옆바람 ${c}야드 밀림.`, `风速${ms(n)}m/s，普通球高：逆风近${a}码，顺风远${b}码，侧风偏${c}码。`)],
   [/^Clubs cleared in (\d+) balls$/, (_, n) => pick(`本クリア、${n}球`, `개 클리어, 공 ${n}개`, `支达标，用了${n}球`)],
   [/^First driver: (\d+) yards, cleared$/, (_, n) => pick(`最初のドライバー: ${n}ヤード、クリア`, `첫 드라이버: ${n}야드, 클리어`, `第一杆一号木：${n}码，达标`)],
   [/^Couldn't load the weather for (.+)\.$/, (_, p) => pick(`${say(p)}の天気を読み込めませんでした。`, `${say(p)}의 날씨를 불러오지 못했습니다.`, `无法加载${say(p)}的天气。`)],

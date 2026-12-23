@@ -127,6 +127,9 @@
     .made tr:last-child td { border-bottom: 0; }
     .made td { transition: background 0.3s; }
     .made tr.on td { background: var(--yellow); font-weight: 800; }
+    .wind th:not(:first-child), .wind td:not(:first-child) { text-align: right; padding-left: 0; }
+    .wind th { white-space: normal; }
+    .windnow { margin: 8px 0 0; font-weight: 700; text-align: center; }
     .made .sum td { background: var(--green); color: var(--white); font-weight: 800; font-size: 18px; }
     @media (max-width: 560px) { .loc { flex-wrap: nowrap; gap: 6px; } .loc input { width: 92px; } .loc input, .loc button { padding: 8px 11px; font-size: 14px; white-space: nowrap; } }
 
@@ -206,11 +209,14 @@
         <tr data-row="rain"><td>Rain</td><td>-1%</td></tr>
         <tr class="sum"><td>Total</td><td id="sum"></td></tr>
       </table>
+      <table class="made wind" id="wind"></table>
+      <p class="windnow" id="windnow"></p>
       <details><summary>How it works</summary>
         <p><b>Range ball</b> is how far to carry each club at the driving range. Range balls fly about 10 yards shorter than a real ball, so 10 yards come off each club. The small number is before weather and device. ≤80 means 80 or under. The sand wedge only changes with the weather, not the range device.</p>
         <p><b>Red, White, Blue and Black</b> are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.</p>
         <p><b>My yards</b> is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. Tap a club's name to change it. They're saved on this device only.</p>
-        <p><b>Weather</b> changes your distance because a ball flies shorter in the cold and farther in the heat, about 2 yards for every 10 degrees from 75°F. It goes by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. Rain takes off 1%, which is a rule of thumb. Wind isn't counted.</p>
+        <p><b>Weather</b> changes your distance because a ball flies shorter in the cold and farther in the heat, about 2 yards for every 10 degrees from 75°F. It goes by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. Rain takes off 1%, which is a rule of thumb.</p>
+        <p><b>Wind</b> isn't in the numbers above, because only you know which way it blows on your shot. Use the wind table: find your ball height, multiply by the mph, and add or take off that many yards. The normal row is a tested rule for average golfers. The low and high rows are estimates from a ball flight model. Watch out for gusts. For Longview, the line under the table is worked out for the Mint Valley range, which faces just west of north.</p>
         <p><b>Range device</b> takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.</p>
         <p><b>On the course?</b> Turn Range device off and use your tee color. The tee columns only change with the weather.</p>
         <p>Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
@@ -279,7 +285,7 @@ let data = null, loaded = 0;
 function weatherAt(d) {
   if (d === 'now') {
     const c = data.current, wet = c.precipitation > 0 ? 1 : 0;   // any rain right now counts
-    return { low: c.temperature_2m, high: c.temperature_2m, rain: wet, wind: c.wind_speed_10m, w: weatherFor(c.temperature_2m, wet) };
+    return { low: c.temperature_2m, high: c.temperature_2m, rain: wet, wind: c.wind_speed_10m, from: c.wind_direction_10m, w: weatherFor(c.temperature_2m, wet) };
   }
   const h = data.hourly, hours = [];
   h.time.forEach((t, i) => {
@@ -290,7 +296,8 @@ function weatherAt(d) {
   const low = Math.min(...temps), high = Math.max(...temps);
   const rain = hours.reduce((s, i) => s + h.precipitation[i], 0);
   const wind = Math.max(...hours.map(i => h.wind_speed_10m[i]));
-  return { low, high, rain, wind, w: weatherFor(low, rain) };
+  const from = h.wind_direction_10m[hours.find(i => h.wind_speed_10m[i] === wind)];   // where the strongest wind comes from
+  return { low, high, rain, wind, from, w: weatherFor(low, rain) };
 }
 function today() { return data.current.time.slice(0, 10); }   // in the picked place's own time
 // Now, then today (until 2 PM) and the days after it.
@@ -310,14 +317,39 @@ function buttons() {
   }).join('');
   document.querySelectorAll('#days button').forEach(b => b.addEventListener('click', () => { day = b.dataset.day; showDay(); }));
 }
+// Yards for each mph of wind, by how high the ball flies: into the wind, with it, and sideways drift.
+// Normal is Andrew Rice's rule for average golfers. Low, high and the drift come from a ball flight model checked against it.
+const WIND = [['Low, 50 ft', 0.6, 0.3, 0.9], ['Normal, 75 ft', 1, 0.5, 1.1], ['High, 100 ft', 1.4, 0.8, 1.3]];
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+// Mint Valley's bays face about 353 degrees, just west of north (from the building on the map).
+const RANGE_AIM = 353;
+function atMintValley(mph, from) {
+  const turn = (from - RANGE_AIM) * Math.PI / 180, [, into, help, across] = WIND[1];
+  const ahead = mph * Math.cos(turn), side = mph * Math.sin(turn);   // into your face is plus, from your right is plus
+  const far = Math.round(ahead > 0 ? ahead * into : -ahead * help), drift = Math.round(Math.abs(side) * across);
+  const parts = [];
+  if (far) parts.push(far + (ahead > 0 ? ' shorter' : ' farther'));
+  if (drift) parts.push(drift + (side > 0 ? ' left' : ' right'));
+  return 'Mint Valley range, normal ball: ' + (parts.join(', ') || 'no change') + '.';
+}
+let metric = false;   // the other languages show wind in m/s
+try { metric = (localStorage.getItem('dbLang') || 'en') !== 'en'; } catch (e) {}
+document.getElementById('wind').innerHTML = '<tr><th>Yards per 1 mph of wind</th><th>Into it</th><th>With it</th><th>Sideways</th></tr>' +
+  WIND.map(([name, ...yards]) => {
+    const [into, help, across] = yards.map(y => (metric ? y / 0.447 : y).toFixed(1).replace('.0', ''));
+    return `<tr><td>${name}</td><td>-${into}</td><td>+${help}</td><td>${across}</td></tr>`;
+  }).join('');
 function showDay() {
-  const { low, high, rain, wind, w } = weatherAt(day), now = day === 'now';
+  const { low, high, rain, wind, from, w } = weatherAt(day), now = day === 'now';
   document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', b.dataset.day === day));
   document.getElementById('wx').textContent = 'Weather ' + (now ? 'right now' : 'for ' + (day === today() ? 'today, 11 to 2,' : dayName(day, { weekday: 'short', month: 'short', day: 'numeric' }))) + ' in ' + place.name + ' ▾';
   const temps = [Math.round(low), Math.round(high)];
   document.getElementById('forecast').innerHTML = '<b></b><br>' + (now ? 'Now: ' : '11 AM to 2 PM: ') + (temps[0] === temps[1] ? temps[0] : temps.join('–')) + '°F · ' +
-    (rain > RAIN_IN ? (now ? 'raining' : rain.toFixed(2) + ' in rain') : 'dry') + ' · wind ' + Math.round(wind) + ' mph';
+    (rain > RAIN_IN ? (now ? 'raining' : rain.toFixed(2) + ' in rain') : 'dry') + ' · wind ' + Math.round(wind) + ' mph from ' + COMPASS[Math.round(from / 45) % 8];
   document.querySelector('#forecast b').textContent = place.name;
+  const mph = Math.round(wind), [, into, help, across] = WIND[1];
+  document.getElementById('windnow').textContent = mph < 1 ? 'No wind to worry about.' : place.name === HOME.name ? atMintValley(wind, from) :
+    `At ${mph} mph, a normal ball: ${Math.round(mph * into)} shorter into it, ${Math.round(mph * help)} farther with it, ${Math.round(mph * across)} sideways.`;
   // Light up what counts for this place and time, then add it up.
   const lit = { device: on.device, rain: on.weather && rain > RAIN_IN };
   if (on.weather) lit['t' + TEMPS.find(([from]) => Math.round(low) >= from)[0]] = true;
@@ -452,7 +484,7 @@ try { const saved = JSON.parse(localStorage.getItem('dbPlace')); if (saved && sa
 function load(where) {
   document.getElementById('err').textContent = '';
   fetch(`https://api.open-meteo.com/v1/forecast?latitude=${where.lat}&longitude=${where.lon}` +
-        '&current=temperature_2m,precipitation,wind_speed_10m&hourly=temperature_2m,precipitation,wind_speed_10m&temperature_unit=fahrenheit' +
+        '&current=temperature_2m,precipitation,wind_speed_10m,wind_direction_10m&hourly=wind_direction_10m,temperature_2m,precipitation,wind_speed_10m&temperature_unit=fahrenheit' +
         '&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=5')
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(j => {
