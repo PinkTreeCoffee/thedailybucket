@@ -54,7 +54,7 @@ const WORDS = [
   ['Below 30°F', '-1°C未満', '-1°C 미만', '低于-1°C'],
   ['Rain', '雨', '비', '下雨'],
   ['Elevation', '標高', '고도', '海拔'],
-  ["adds distance because the air is thinner up high, about 1.2% for every 1,000 feet above sea level, going by Titleist's rule. It's part of the Weather button. Short shots gain a little less.", '：高いほど空気が薄くなり、ボールがよく飛びます。タイトリストの目安で、海抜300mごとに約1.2%です。「天気」ボタンに含まれます。短いショットでは伸びが少し小さくなります。', ': 높을수록 공기가 옅어져 공이 더 멀리 갑니다. 타이틀리스트 기준으로 해발 300m마다 약 1.2%입니다. 날씨 버튼에 포함됩니다. 짧은 샷은 조금 덜 늘어납니다.', '越高，空气越稀薄，球飞得越远。按 Titleist 的经验值，海拔每升高300米约增加1.2%。已包含在“天气”按钮中。短距离击球增加得少一些。'],
+  ["adds distance because the air is thinner up high, about 1.2% for every 1,000 feet above sea level, going by Titleist's rule. It has its own button and starts on. Short shots gain a little less.", '：高いほど空気が薄くなり、ボールがよく飛びます。タイトリストの目安で、海抜300mごとに約1.2%です。専用のボタンがあり、最初はオンです。短いショットでは伸びが少し小さくなります。', ': 높을수록 공기가 옅어져 공이 더 멀리 갑니다. 타이틀리스트 기준으로 해발 300m마다 약 1.2%입니다. 전용 버튼이 있으며 처음에는 켜져 있습니다. 짧은 샷은 조금 덜 늘어납니다.', '越高，空气越稀薄，球飞得越远。按 Titleist 的经验值，海拔每升高300米约增加1.2%。有单独的按钮，默认打开。短距离击球增加得少一些。'],
   ['Total', '合計', '합계', '合计'],
   ['How it works', '使い方', '사용 방법', '使用说明'],
   ['is how far to carry each club at the driving range. Range balls fly about 10 yards shorter than a real ball, so 10 yards come off each club. The small number is before weather and device. ≤80 means 80 or under. The sand wedge only changes with the weather, not the range device.', 'は、練習場で各クラブに必要なキャリーです。レンジ球は本物のボールより約10ヤード飛ばないので、各クラブから10ヤード引いています。小さい数字は天気と計測器の分を引く前の距離、≤80は80ヤード以下という意味です。サンドは天気だけで変わり、弾道計測器では変わりません。', ': 연습장에서 클럽별로 보내야 하는 캐리입니다. 연습공은 실제 공보다 약 10야드 덜 나가므로 클럽마다 10야드를 뺍니다. 작은 숫자는 날씨와 측정기를 빼기 전 거리이고, ≤80은 80야드 이하라는 뜻입니다. 샌드 웨지는 측정기가 아니라 날씨에만 따라 바뀝니다.', '：在练习场每支球杆需要的飞行距离。练习球比正式比赛球近约10码，所以每支球杆减去10码。小号数字是扣除天气和设备之前的距离，≤80表示80码或以下。沙坑杆只随天气变化，不受测距设备影响。'],
@@ -64,7 +64,7 @@ const WORDS = [
   ["changes your distance because a ball flies shorter in the cold and farther in the heat, about 2 yards for every 10 degrees from 75°F. It goes by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. Rain takes off 1%, which is a rule of thumb.", 'によって飛距離が変わります。ボールは寒いと飛ばず、暑いと飛びます。24°Cを基準に、約5.5°Cごとに2ヤードほどです。「今」は現在の天気、ほかの日は11時から14時で一番寒い時間が基準です。雨は目安として1%引きます。', ': 공은 추우면 덜 나가고 더우면 더 나갑니다. 24°C를 기준으로 약 5.5°C마다 2야드 정도입니다. 지금은 현재 날씨, 다른 날은 오전 11시~오후 2시 중 가장 추운 시간을 기준으로 합니다. 비는 대략 1%를 뺍니다.', '：球在寒冷时飞得近，炎热时飞得远。以24°C为基准，每约5.5°C相差约2码。“现在”用当前天气，其他日子用上午11点到下午2点最冷的一小时。下雨按经验扣除1%。'],
   ["takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.", 'は2%引きます。完璧な計測器はないので、機械の誤差で良いショットがミスにならないようにするためです。レンジ球の列だけが変わります。', ': 완벽한 측정기는 없으므로 2%를 뺍니다. 기계 때문에 좋은 샷이 미스가 되면 안 되니까요. 연습공 열에만 적용됩니다.', '：扣除2%，因为没有完美的测距设备，好球不该因为机器误差算失误。只影响练习球一列。'],
   ['On the course?', 'コースでは？', '코스에서는?', '在球场上？'],
-  ['Turn Range device off and use your tee color. The tee columns only change with the weather.', '弾道計測器をオフにして、使うティーの色を見てください。ティーの列は天気の分だけ変わります。', '측정기를 끄고 사용하는 티 색을 보세요. 티 열은 날씨에만 따라 바뀝니다.', '关闭测距设备，看你所用梯台的颜色。梯台各列只随天气变化。'],
+  ['Turn Range device off and use your tee color. The tee columns only change with the weather, elevation and wind.', '弾道計測器をオフにして、使うティーの色を見てください。ティーの列は天気、標高、風の分だけ変わります。', '측정기를 끄고 사용하는 티 색을 보세요. 티 열은 날씨, 고도, 바람에만 따라 바뀝니다.', '关闭测距设备，看你所用梯台的颜色。梯台各列只随天气、海拔和风变化。'],
   ['Weather from', '天気データ:', '날씨 데이터:', '天气数据：'],
   // Wind
   ['Which way is the wind?', '風はどちらから？', '바람이 어디서 불어오나요?', '风从哪边来？'],
@@ -88,7 +88,6 @@ const WORDS = [
   ['Colwood', 'コルウッド', '콜우드', 'Colwood'], ['Chambers Bay', 'チェンバーズベイ', '체임버스 베이', 'Chambers Bay'], ['Rustic Canyon', 'ラスティックキャニオン', '러스틱 캐니언', 'Rustic Canyon'], ['Hesperia', 'ヘスペリア', '헤스페리아', 'Hesperia'], ['High Desert', 'ハイデザート', '하이 데저트', '高地沙漠'],
   ['Cog Hill', 'コグヒル', '코그 힐', 'Cog Hill'], ['Laurel Hill', 'ローレルヒル', '로럴 힐', 'Laurel Hill'], ['Bethpage', 'ベスページ', '베스페이지', 'Bethpage'],
   ['Wakasu', '若洲', '와카스', '若洲'], ['Central Fukuoka', 'セントラル福岡', '센트럴 후쿠오카', '中央福冈'], ['Club72', 'クラブ72', '클럽72', 'Club72'], ['Stone Gate', 'ストーンゲート', '스톤게이트', 'Stone Gate'],
-  ['Taiwan G&CC', '台湾G&CC', '타이완 G&CC', '台湾G&CC'], ['Kau Sai Chau', '滘西洲', '카우사이차우', '滘西洲'], ['Honghua', '鴻華', '훙화', '鸿华'],
   ['Intl ▾', '海外 ▾', '해외 ▾', '国际 ▾'],
   ['Mint Valley', 'ミントバレー', '민트 밸리', 'Mint Valley'],
   ['Longview', 'ロングビュー', '롱뷰', '朗维尤'], ['Longview, WA', 'ロングビュー', '롱뷰', '朗维尤'],
@@ -99,7 +98,6 @@ const WORDS = [
   ['DC', 'DC', '워싱턴 DC', '华盛顿'], ['Washington, DC', 'ワシントンDC', '워싱턴 DC', '华盛顿'],
   ['NY', 'NY', '뉴욕', '纽约'], ['New York, NY', 'ニューヨーク', '뉴욕', '纽约'],
   ['Tokyo', '東京', '도쿄', '东京'], ['Fukuoka', '福岡', '후쿠오카', '福冈'], ['Seoul', 'ソウル', '서울', '首尔'], ['Busan', '釜山', '부산', '釜山'],
-  ['Taipei', '台北', '타이베이', '台北'], ['Hong Kong', '香港', '홍콩', '香港'], ['Beijing', '北京', '베이징', '北京'],
   // Front page
   ['Carving my way to scratch,', 'スクラッチを目指して、', '스크래치 골퍼를 향해,', '向零差点迈进，'],
   ['one bucket a day.', '毎日ひとカゴ。', '하루 한 바구니씩.', '每天一筐球。'],
@@ -175,17 +173,20 @@ const windWord = s => {
 const say = s => DICT.get(s) || s;
 
 // Lines with a number, a date or a place in them.
+function metres(ft) { const h = Math.round(ft.replace(',', '') / 3.281 / 10) * 10; return pick(`標高${h}m`, `고도 ${h}m`, `海拔${h}米`); }   // elevation
 const PATTERNS = [
   [new RegExp(`^(${D})$`), (_, d) => dayWord(d)],
   [new RegExp(`^(${M}) (\\d+)$`), (_, m, d) => month(m) + '/' + d],
   [new RegExp(`^(${D}), (${M}) (\\d+), (\\d+)$`), (_, w, m, d, y) => pick(`${y}年${month(m)}月${d}日（${weekday(w)}）`, `${y}년 ${month(m)}월 ${d}일 (${weekday(w)})`, `${y}年${month(m)}月${d}日 ${dayWord(w)}`)],
   [/^(\d+) of (\d+)$/, (_, a, b) => a + ' / ' + b],
-  [/^Elevation, ([\d,]+) ft$/, (_, ft) => { const h = Math.round(ft.replace(',', '') / 3.281 / 10) * 10; return pick(`標高${h}m`, `고도 ${h}m`, `海拔${h}米`); }],
+  [/^Elevation, ([\d,]+) ft$/, (_, ft) => metres(ft)],
   [/^Weather right now (?:in|at) (.+) ▾$/, (_, p) => pick(`${say(p)}の今の天気`, `${say(p)}의 현재 날씨`, `${say(p)}当前天气`) + ' ▾'],
   [/^Weather for today, 11 to 2, (?:in|at) (.+) ▾$/, (_, p) => pick(`${say(p)}の今日11〜14時の天気`, `${say(p)}의 오늘 11~14시 날씨`, `${say(p)}今天11至14点天气`) + ' ▾'],
   [new RegExp(`^Weather for (${D}), (${M}) (\\d+) (?:in|at) (.+) ▾$`), (_, w, m, d, p) => pick(`${say(p)}の${month(m)}/${d}（${weekday(w)}）の天気`, `${say(p)}의 ${month(m)}/${d}(${weekday(w)}) 날씨`, `${say(p)}${month(m)}/${d}（${dayWord(w)}）天气`) + ' ▾'],
   [/^Now: (.+)$/, (_, t) => pick('今: ', '지금: ', '现在：') + t],
   [/^11 AM to 2 PM: (.+)$/, (_, t) => pick('11〜14時: ', '11~14시: ', '11至14点：') + t],
+  [/^([\d,]+) ft: (.+)$/, (_, ft, n) => `${metres(ft)}: ${n}`],
+  [/^Elevation: ([\d,]+) ft, (.+)$/, (_, ft, n) => `${metres(ft)}: ${n}`],
   [/^dry$/, () => pick('雨なし', '비 없음', '无雨')],
   [/^raining$/, () => pick('雨', '비', '有雨')],
   [/^([\d.]+) in rain$/, (_, n) => pick(`雨${mm(n)}mm`, `비 ${mm(n)}mm`, `降雨${mm(n)}mm`)],
