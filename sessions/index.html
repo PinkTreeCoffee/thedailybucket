@@ -184,11 +184,10 @@ function show(session, result) {
       (cush ? ' · Weather+ ' + cush + '%' : '')
     : '';
 
-  // The first driver swing stands in for the first tee shot of a round.
+  // The session's own tagline from the data repo; otherwise the first driver swing, when it cleared.
   const drive = result.shots.find(s => s.club === 'd');
-  el('tee').textContent = drive
-    ? 'First driver: ' + Math.round(drive.carry) + ' yards, ' + (clears(BY_ID.d, drive.carry, cush) ? 'cleared' : 'not cleared')
-    : '';
+  el('tee').textContent = session.tagline ||
+    (drive && clears(BY_ID.d, drive.carry, cush) ? 'First driver: ' + Math.round(drive.carry) + ' yards, cleared' : '');
 
   el('highlight').innerHTML = session.highlight ? embed(session.highlight) : '<div class="pending">Highlight video coming soon.</div>';
 

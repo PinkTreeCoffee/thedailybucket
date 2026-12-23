@@ -175,10 +175,10 @@ async function main() {
   ].map(([n, t]) => '<div><b>' + n + '</b>' + t + '</div>').join('');
 
   el('history').innerHTML = '<tr><th>Date</th><th>Weather</th><th>Weather+</th><th>Cleared</th><th>Driver</th><th>Balls</th></tr>' + all.map(s => {
-    const w = s.weather, drive = s.result.shots.find(x => x.club === 'd');
+    const w = s.weather, drive = bestIn(s, BY_ID.d);
     return '<tr data-date="' + s.date + '"><td><a href="/sessions/?d=' + s.date + '">' + shortDate(s.date) + '</a></td><td class="dimtxt">' +
       (w ? w.low + '–' + w.high + '°' + (w.rain > 0.01 ? ' rain' : '') : '') + '</td><td>' + (w ? w.cushion + '%' : '') + '</td><td class="ok">' + s.result.done + '</td><td>' +
-      (drive ? Math.round(drive.carry) : '–') + '</td><td>' + s.result.shots.length + '</td></tr>';
+      (drive ? Math.round(drive) : '–') + '</td><td>' + s.result.shots.length + '</td></tr>';
   }).join('');
   el('history').onclick = e => { const r = e.target.closest('tr[data-date]'); if (r) location.assign('/sessions/?d=' + r.dataset.date); };
 
