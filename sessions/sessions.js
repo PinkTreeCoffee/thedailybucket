@@ -100,11 +100,12 @@ async function matchVideos(sessions) {
 }
 
 // Every session, newest first, each with its scored result.
+// no-cache: always check for newer data instead of the browser's saved copy.
 async function loadSessions() {
-  const sessions = await (await fetch(DATA + 'sessions.json')).json();
+  const sessions = await (await fetch(DATA + 'sessions.json', { cache: 'no-cache' })).json();
   sessions.sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
   const [files] = await Promise.all([
-    Promise.all(sessions.map(async s => (await fetch(DATA + s.file)).text())),
+    Promise.all(sessions.map(async s => (await fetch(DATA + s.file, { cache: 'no-cache' })).text())),
     matchVideos(sessions)
   ]);
   sessions.forEach((s, i) => {
