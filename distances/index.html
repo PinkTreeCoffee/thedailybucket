@@ -59,6 +59,8 @@
     #ladder input { font: inherit; font-size: 16px; font-weight: 700; width: 64px; height: 26px; padding: 0; text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--mist); color: var(--dim); }
     #ladder input.set { background: #FFFBE0; border-color: var(--yellow); color: var(--ink); font-weight: 800; }
     #ladder input:focus { outline: none; border-color: var(--green); background: var(--white); }
+    #ladder td.need i { font-style: normal; }
+    @media (max-width: 600px) { #ladder td.need i { display: inline-block; width: 0; font-size: 12px; } }   /* the plus hangs past the column so the numbers stay lined up */
     #ladder td.today { font-weight: 800; }
     @media (max-width: 389px) { #ladder input { width: 48px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 10px; padding: 5px 5px; } #ladder .toggles [data-part="weather"] { font-size: 11px; padding: 6px 9px; } }
     @media (max-width: 340px) { #ladder .toggles [data-part="device"] { font-size: 9px; padding: 2px 4px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 9px; } }
@@ -404,7 +406,7 @@ function show(w) {
       continue;
     }
     const r = Math.round(rung * TEES[tee].scale);   // range rung for the picked tees
-    rows += `<tr><td class="club">${name}</td><td class="need">${pct ? `<small>${r}</small>` : ''}${less(r, pct)}${name === 'Driver' ? '+' : ''}</td>` +
+    rows += `<tr><td class="club">${name}</td><td class="need">${pct ? `<small>${r}</small>` : ''}${less(r, pct)}${name === 'Driver' ? '<i>+</i>' : ''}</td>` +
       tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course ? `<small>${y}</small>` : ''}${less(y, course)}${name === 'Driver' ? '+' : ''}</td>`).join('') + '</tr>';
   }
   document.getElementById('ladder').innerHTML = rows;
