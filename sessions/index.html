@@ -175,20 +175,19 @@ function embed(id) {
 }
 
 function show(session, result) {
-  el('sub').textContent = new Date(session.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + ' · ' + result.shots.length + ' balls';
+  el('sub').textContent = new Date(session.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   el('num').textContent = result.done === LADDER.length ? result.total : result.done + ' of ' + LADDER.length;
-  el('lab').textContent = result.done === LADDER.length ? 'Balls to clear the ladder' : 'Clubs cleared';
+  el('lab').textContent = result.done === LADDER.length ? 'Balls to clear the ladder' : 'Clubs cleared in ' + result.toClear + ' balls';
   const w = session.weather, cush = (w && w.cushion) || 0;
   el('wx').textContent = w
     ? w.low + '–' + w.high + '°F · ' + (w.rain > 0.01 ? w.rain.toFixed(2) + ' in rain' : 'dry') +
       (cush ? ' · Weather+ ' + cush + '%' : '')
     : '';
 
-  // The first driver swing stands in for the first tee shot of a round.
+  // The session's own tagline from the data repo; otherwise the first driver swing, when it cleared.
   const drive = result.shots.find(s => s.club === 'd');
-  el('tee').textContent = drive
-    ? 'First driver: ' + Math.round(drive.carry) + ' yards, ' + (clears(BY_ID.d, drive.carry, cush) ? 'cleared' : 'not cleared')
-    : '';
+  el('tee').textContent = session.tagline ||
+    (drive && clears(BY_ID.d, drive.carry, cush) ? 'First driver: ' + Math.round(drive.carry) + ' yards, cleared' : '');
 
   el('highlight').innerHTML = session.highlight ? embed(session.highlight) : '<div class="pending">Highlight video coming soon.</div>';
 

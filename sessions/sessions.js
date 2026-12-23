@@ -80,7 +80,8 @@ function score(rows, cushion) {
   }
   const total = clubs.reduce((sum, c) => sum + c.balls, 0);
   const done = clubs.filter(c => c.cleared).length;
-  return { shots, clubs, total, done, leftover: shots.length - total };
+  const toClear = clubs.filter(c => c.cleared).reduce((sum, c) => sum + c.balls, 0);   // only the clubs that cleared
+  return { shots, clubs, total, toClear, done, leftover: shots.length - total };
 }
 
 // Fills in a missing highlight from the channel's latest uploads, by title: "Dec 22 Highlight".
@@ -100,11 +101,12 @@ async function matchVideos(sessions) {
 }
 
 // Every session, newest first, each with its scored result.
+// no-cache: always check for newer data instead of the browser's saved copy.
 async function loadSessions() {
-  const sessions = await (await fetch(DATA + 'sessions.json')).json();
+  const sessions = await (await fetch(DATA + 'sessions.json', { cache: 'no-cache' })).json();
   sessions.sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
   const [files] = await Promise.all([
-    Promise.all(sessions.map(async s => (await fetch(DATA + s.file)).text())),
+    Promise.all(sessions.map(async s => (await fetch(DATA + s.file, { cache: 'no-cache' })).text())),
     matchVideos(sessions)
   ]);
   sessions.forEach((s, i) => {
