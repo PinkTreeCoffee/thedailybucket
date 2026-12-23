@@ -170,8 +170,8 @@ async function main() {
   el('tiles').innerHTML = [
     [all.length, 'sessions'],
     [sum(s => s.result.shots.length), 'balls hit'],
-    [Math.max(...all.map(s => s.result.done)) + ' of ' + LADDER.length, 'most clubs cleared'],
-    [full.length ? Math.min(...full.map(s => s.result.total)) : '–', 'fewest to clear all']
+    [full.length, full.length === 1 ? 'full bucket cleared' : 'full buckets cleared'],
+    [full.length ? Math.min(...full.map(s => s.result.total)) : '–', 'balls, best full bucket']
   ].map(([n, t]) => '<div><b>' + n + '</b>' + t + '</div>').join('');
 
   el('history').innerHTML = '<tr><th>Date</th><th>Weather</th><th>Weather+</th><th>Cleared</th><th>Driver</th><th>Balls</th></tr>' + all.map(s => {
