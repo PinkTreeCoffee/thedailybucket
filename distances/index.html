@@ -282,23 +282,23 @@ const LADDER = [
   ['8 iron', 120], ['7 iron', 130], ['6 iron', 140], ['5 iron', 150], ['4 iron', 160],
   ['7 hybrid', 170], ['5 wood', 180], ['3 wood', 190], ['Driver', 200]
 ];
-// Course buttons: a top course near each city, with the weather at the course. The first one is the default, John's range.
+// Course buttons: a course anyone can book near each city, with the weather at the course. The first one is the default, John's range.
 const CITIES = [
   { name: 'Mint Valley', city: 'Longview', lat: 46.14, lon: -122.94, zip: '98632' },
-  { name: 'Waverley', city: 'Portland', lat: 45.449, lon: -122.653, zip: '97222' },
+  { name: 'Colwood', city: 'Portland', lat: 45.567, lon: -122.587, zip: '97218' },
   { name: 'Chambers Bay', city: 'Seattle', lat: 47.2, lon: -122.571, zip: '98467' },
-  { name: 'Riviera', city: 'LA', lat: 34.05, lon: -118.501, zip: '90272' },
+  { name: 'Rustic Canyon', city: 'LA', lat: 34.312, lon: -118.867, zip: '93021' },
   { name: 'Hesperia', city: 'High Desert', lat: 34.408, lon: -117.271, zip: '92345' },
-  { name: 'Chicago GC', city: 'Chicago', lat: 41.845, lon: -88.116, zip: '60189' },
-  { name: 'Congressional', city: 'DC', lat: 38.996, lon: -77.176, zip: '20817' },
+  { name: 'Cog Hill', city: 'Chicago', lat: 41.675, lon: -87.952, zip: '60439' },
+  { name: 'Laurel Hill', city: 'DC', lat: 38.718, lon: -77.246, zip: '22079' },
   { name: 'Bethpage', city: 'NY', lat: 40.743, lon: -73.455, zip: '11735' },
-  { name: 'Kasumigaseki', city: 'Tokyo', lat: 35.901, lon: 139.404 },
-  { name: 'Koga', city: 'Fukuoka', lat: 33.729, lon: 130.459 },
-  { name: 'Jack Nicklaus GC', city: 'Seoul', lat: 37.38, lon: 126.624 },
-  { name: 'Asiad', city: 'Busan', lat: 35.287, lon: 129.24 },
+  { name: 'Wakasu', city: 'Tokyo', lat: 35.629, lon: 139.836 },
+  { name: 'Central Fukuoka', city: 'Fukuoka', lat: 33.505, lon: 130.61 },
+  { name: 'Club72', city: 'Seoul', lat: 37.484, lon: 126.469 },
+  { name: 'Stone Gate', city: 'Busan', lat: 35.284, lon: 129.202 },
   { name: 'Taiwan G&CC', city: 'Taipei', lat: 25.179, lon: 121.43 },
-  { name: 'Hong Kong GC', city: 'Hong Kong', lat: 22.496, lon: 114.121 },
-  { name: 'Topwin', city: 'Beijing', lat: 40.396, lon: 116.693 }
+  { name: 'Kau Sai Chau', city: 'Hong Kong', lat: 22.368, lon: 114.311 },
+  { name: 'Honghua', city: 'Beijing', lat: 40.011, lon: 116.422 }
 ];
 const HOME = CITIES[0];
 const COURSE_EXTRA = 10;            // a real ball carries about 10 yards farther than Mint Valley's range balls
@@ -614,9 +614,9 @@ document.getElementById('loc').addEventListener('submit', e => {
     })
     .catch(() => fail("Couldn't find ZIP code " + zip + '.'));
 });
-// Two lines of US courses, then Intl, which opens the rest.
+// US courses, then Intl, which opens the rest.
 const cityButtons = (a, b) => CITIES.slice(a, b).map((c, k) => `<button type="button" data-city="${a + k}">${c.name.replace('&', '&amp;')}<small>${c.city}</small></button>`).join('');
-document.getElementById('cities').innerHTML = `<div>${cityButtons(0, 4)}</div><div>${cityButtons(4, 8)}<button type="button" id="intl" aria-expanded="false">Intl ▾<small>Asia</small></button></div><div id="abroad" hidden>${cityButtons(8)}</div>`;
+document.getElementById('cities').innerHTML = `<div>${cityButtons(0, 8)}<button type="button" id="intl" aria-expanded="false">Intl ▾<small>Asia</small></button></div><div id="abroad" hidden>${cityButtons(8)}</div>`;
 function openIntl(open) {
   document.getElementById('abroad').hidden = !open;
   document.getElementById('intl').setAttribute('aria-expanded', open);
