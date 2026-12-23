@@ -335,12 +335,13 @@ document.getElementById('loc').addEventListener('submit', e => {
 });
 document.getElementById('gps').addEventListener('click', () => {
   if (!navigator.geolocation) return fail('This browser can\'t share your location. Type a ZIP code instead.');
+  fail('Tap Allow when your browser asks for your location.');   // cleared once the weather loads
   navigator.geolocation.getCurrentPosition(
     pos => load({ lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3), name: 'Your location' }),
     e => fail(e.code === 1
       ? 'Location is turned off for this site or this browser. Turn it on in your settings, or type a ZIP code.'
       : "Your device couldn't find your location. Try again, or type a ZIP code."),
-    { timeout: 20000, maximumAge: 600000 });   // a spot from the last 10 minutes is close enough for weather
+    { maximumAge: 600000 });   // no time limit: it would run out while the browser's popup waits for an answer
 });
 document.getElementById('home').addEventListener('click', () => load(HOME));
 
