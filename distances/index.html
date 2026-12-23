@@ -342,6 +342,7 @@ function myYards([name, rung]) {
 }
 // Fills in the numbers without touching the box being typed in.
 function fillMine() {
+  if (!mineOn) return;
   const pct = total(weather), course = on.weather ? weather : 0;
   document.querySelectorAll('#ladder tr[data-club]').forEach(tr => {
     const club = LADDER[tr.dataset.club], y = myYards(club), box = tr.querySelector('input');

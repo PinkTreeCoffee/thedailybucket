@@ -44,10 +44,10 @@ const WORDS = [
   ['Type a 5-digit US ZIP code.', '米国の5桁のZIPコードを入力してください。', '미국 우편번호 5자리를 입력하세요.', '请输入5位美国邮编。'],
   ['Weather+ is made of', 'Weather+の内訳', 'Weather+ 구성', 'Weather+ 的组成'],
   ['Takes off', '引く割合', '빼는 비율', '扣除'],
-  ['50°F and up', '50°F以上', '50°F 이상', '50°F以上'],
-  ['40s', '40°F台', '40°F대', '40多°F'],
-  ['30s', '30°F台', '30°F대', '30多°F'],
-  ['Below 30°F', '30°F未満', '30°F 미만', '低于30°F'],
+  ['50°F and up', '10°C以上', '10°C 이상', '10°C以上'],
+  ['40s', '4~10°C', '4~10°C', '4~10°C'],
+  ['30s', '-1~4°C', '-1~4°C', '-1~4°C'],
+  ['Below 30°F', '-1°C未満', '-1°C 미만', '低于-1°C'],
   ['Rain', '雨', '비', '下雨'],
   ['Total', '合計', '합계', '合计'],
   ['How it works', '使い方', '사용 방법', '使用说明'],
@@ -88,6 +88,7 @@ const WORDS = [
   ['3 wood, 5 wood', '3番・5番', '3번, 5번', '3号木、5号木'],
   ['Hybrid', 'ユーティリティ', '유틸리티', '铁木杆'],
   ['Irons', 'アイアン', '아이언', '铁杆'], ['4 to 9', '4番〜9番', '4번~9번', '4号至9号'],
+  ['Mizuno PW, 52°, 56°', 'Mizuno PW, 52°, 56°', 'Mizuno PW, 52°, 56°', 'Mizuno PW, 52°, 56°'],   // lofts, not temperatures
   ['Wedges', 'ウェッジ', '웨지', '挖起杆'],
   ['Follow along', 'フォローする', '함께하기', '一起关注'],
   ['New videos every day', '毎日新しい動画', '매일 새 영상', '每天更新视频'],
@@ -130,6 +131,13 @@ const pick = (...three) => three[col - 1];
 const month = m => MONTHS.indexOf(m) + 1;
 const weekday = d => pick('日月火水木金土', '일월화수목금토', '日一二三四五六')[DAYS.indexOf(d)];
 const dayWord = d => col === 3 ? '周' + weekday(d) : weekday(d);
+// Every other language gets metric weather: °C, mm of rain and m/s of wind. Yards stay yards.
+const mm = inches => { const v = inches * 25.4; return v < 1 ? v.toFixed(1) : Math.round(v); };
+const ms = mph => Math.round(mph * 0.447);
+const celsius = text => text.replace(/(-?\d+)(?:–(-?\d+))?°(?!C)F?/g, (_, a, b) => {
+  const c = f => Math.round((f - 32) / 1.8) + 0;
+  return (b === undefined || c(a) === c(b) ? c(a) : c(a) + '~' + c(b)) + '°C';
+});
 const say = s => DICT.get(s) || s;
 
 // Lines with a number, a date or a place in them.
@@ -145,9 +153,9 @@ const PATTERNS = [
   [/^11 AM to 2 PM: (.+)$/, (_, t) => pick('11〜14時: ', '11~14시: ', '11至14点：') + t],
   [/^dry$/, () => pick('雨なし', '비 없음', '无雨')],
   [/^raining$/, () => pick('雨', '비', '有雨')],
-  [/^([\d.]+) in rain$/, (_, n) => pick(`雨${n}インチ`, `비 ${n}인치`, `降雨${n}英寸`)],
-  [/^(.+°) rain$/, (_, t) => t + pick(' 雨', ' 비', ' 雨')],
-  [/^wind (\d+) mph$/, (_, n) => pick(`風速${n}mph`, `풍속 ${n}mph`, `风速${n}mph`)],
+  [/^([\d.]+) in rain$/, (_, n) => pick(`雨${mm(n)}mm`, `비 ${mm(n)}mm`, `降雨${mm(n)}mm`)],
+  [/^(.+°C) rain$/, (_, t) => t + pick(' 雨', ' 비', ' 雨')],
+  [/^wind (\d+) mph$/, (_, n) => pick(`風速${ms(n)}m`, `풍속 ${ms(n)}m/s`, `风速${ms(n)}m/s`)],
   [/^Clubs cleared in (\d+) balls$/, (_, n) => pick(`本クリア、${n}球`, `개 클리어, 공 ${n}개`, `支达标，用了${n}球`)],
   [/^First driver: (\d+) yards, cleared$/, (_, n) => pick(`最初のドライバー: ${n}ヤード、クリア`, `첫 드라이버: ${n}야드, 클리어`, `第一杆一号木：${n}码，达标`)],
   [/^Couldn't load the weather for (.+)\.$/, (_, p) => pick(`${say(p)}の天気を読み込めませんでした。`, `${say(p)}의 날씨를 불러오지 못했습니다.`, `无法加载${say(p)}的天气。`)],
@@ -156,6 +164,7 @@ const PATTERNS = [
 function translate(text) {
   const t = text.trim();
   if (DICT.has(t)) return DICT.get(t);
+  if (/°(?!C)/.test(t)) return translate(celsius(t));
   for (const [re, fn] of PATTERNS) if (re.test(t) && !(t.includes(' · ') && !/ ▾$/.test(t))) return t.replace(re, fn);
   if (t.includes(' · ')) {
     const lead = t.match(/^(Now|11 AM to 2 PM): (.+)$/);
@@ -166,7 +175,7 @@ function translate(text) {
 }
 function swap(node) {
   if (node.nodeType === 3) {
-    if (!/[A-Za-z]/.test(node.data) || node.parentElement.closest('script, style, .langs')) return;
+    if (!/[A-Za-z°]/.test(node.data) || node.parentElement.closest('script, style, .langs')) return;
     const from = node.data.trim(), to = translate(from);
     if (to !== from) node.data = node.data.replace(from, () => to);
   } else if (node.nodeType === 1) {
