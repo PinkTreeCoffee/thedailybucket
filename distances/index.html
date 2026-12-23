@@ -52,6 +52,7 @@
     #ladder tr.toggles td { font-size: 13px; padding-top: 4px; padding-bottom: 4px; }
     #ladder tr.toggles td:last-child { text-align: center; }
     .toggles button { font: inherit; font-size: 13px; line-height: 1.15; font-weight: 800; padding: 5px 12px; border-radius: 999px; border: 2px solid #9AA9B4; background: transparent; color: var(--dim); cursor: pointer; }
+    .toggles [data-part="weather"] { margin-right: 6px; }
     .toggles button[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
     #title small { font-size: 0.75em; opacity: 0.9; }
     #title input { font: inherit; font-size: max(16px, 1em); width: 3.4em; height: 1.4em; padding: 0; margin: -2px 2px; text-align: center; border: 2px solid var(--yellow); border-radius: 8px; background: var(--white); color: var(--ink); }
@@ -67,9 +68,16 @@
     @media (max-width: 560px) { #ladder td.need:has(i) { font-size: 15px; letter-spacing: -0.4px; } }   /* 200+ has to fit the column */
     #ladder td.today { font-weight: 800; }
     @media (max-width: 560px) { #ladder .name { letter-spacing: -0.6px; } }
-    @media (max-width: 430px) { #ladder .toggles [data-part="weather"] { font-size: 12px; padding: 6px 9px; } }
     @media (max-width: 389px) { #ladder .yards { width: 48px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 10px; padding: 5px 5px; } #ladder .toggles [data-part="weather"] { font-size: 11px; padding: 6px 9px; } }
-    @media (max-width: 340px) { #ladder .name { font-size: 13px; } }
+    @media (max-width: 700px) {
+      #ladder .toggles [data-part] { font-size: 10px; line-height: 1.15; padding: 2px 6px; border-radius: 12px; }
+      #ladder .toggles [data-part] span { display: block; }
+      #ladder .toggles [data-part="weather"] { margin-right: 4px; }
+      #ladder .toggles #clear { padding: 5px 6px; }
+    }
+    @media (max-width: 389px) { #ladder .toggles [data-part] { padding: 2px 4px; } #ladder .toggles [data-part="weather"] { margin-right: 2px; } }
+    @media (max-width: 370px) { #ladder .name { min-width: 6.9em; letter-spacing: -0.9px; } #ladder .yards { width: 44px; } }
+    @media (max-width: 340px) { #ladder .name { font-size: 13px; min-width: 7em; letter-spacing: -0.6px; } }
     @media (max-width: 340px) { #ladder .toggles [data-part="device"] { font-size: 9px; padding: 2px 4px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 9px; } }
     html:has(#clubs input:focus) { scroll-snap-type: none; }   /* no jumping while the keyboard is up */
     .wx { color: var(--white); font-size: 14px; font-weight: 700; opacity: 0.95; }
@@ -88,9 +96,10 @@
     .cities { margin-top: 12px; }
     .cities div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
     .cities div[hidden] { display: none; }
-    .cities button { font: inherit; font-size: 14px; font-weight: 800; border: 2px solid var(--green); border-radius: 999px; padding: 6px 14px; cursor: pointer; background: transparent; color: var(--green); }
-    @media (max-width: 389px) { .cities div { gap: 5px; } .cities button { font-size: 13px !important; padding: 5px 9px !important; } }
-    @media (max-width: 560px) { .cities:lang(ja) div { gap: 5px; } .cities:lang(ja) button { font-size: 12px !important; padding: 6px 8px !important; } }
+    .cities button { font: inherit; font-size: 14px; line-height: 1.15; font-weight: 800; border: 2px solid var(--green); border-radius: 14px; padding: 5px 14px; cursor: pointer; background: transparent; color: var(--green); white-space: nowrap; }
+    .cities small { display: block; font-size: 11px; font-weight: 600; opacity: 0.85; }
+    #forecast small { margin-left: 8px; font-size: 14px; font-weight: 600; opacity: 0.8; }
+    @media (max-width: 560px) { .cities div { gap: 5px; } .cities button { font-size: 12px; padding: 4px 7px; } .cities small { font-size: 10px; } }
     .cities button.on { background: var(--green); color: var(--white); }
 
     #clubs .wrap:last-child { padding-top: 10px; }
@@ -129,9 +138,11 @@
     .made tr.on td { background: var(--yellow); font-weight: 800; }
     .wind th:not(:first-child), .wind td:not(:first-child) { text-align: right; padding-left: 0; }
     .wind th { white-space: normal; }
-    .windtop { display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 20px; margin-top: 2px; color: var(--yellow); font-size: 14px; font-weight: 700; white-space: nowrap; width: 100%; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
-    .windtop span:not(.arrow) { border-bottom: 1px dotted rgba(253, 221, 0, 0.6); }
-    .windtop .arrow { flex: none; width: 18px; height: 18px; line-height: 17px; border-radius: 50%; background: var(--yellow); color: var(--ink); font-size: 13px; font-weight: 800; text-align: center; }
+    .windtop { display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 20px; margin-top: 2px; color: var(--white); font-size: 14px; font-weight: 700; white-space: nowrap; width: 100%; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
+    .windtop .how { border-bottom: 1px dotted rgba(255, 255, 255, 0.6); }
+    .windtop .chip { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px 0 2px; border-radius: 999px; line-height: 20px; }
+    .windtop .chip i { font-style: normal; font-weight: 800; width: 18px; height: 18px; line-height: 17px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); text-align: center; }
+    .windtop .chip.on { background: var(--yellow); color: var(--ink); } .windtop .chip.on i { background: rgba(18, 33, 44, 0.14); }
     @media (max-width: 430px) { .windtop { font-size: 12.5px; gap: 5px; } }
     @media (max-height: 600px) and (max-width: 560px) { .windtop { display: none; } }   /* tiny phones: the clubs come first */
     .windnow { margin: 22px 0 -10px; text-align: center; line-height: 1.45; }
@@ -238,7 +249,7 @@
         <p><b>Red, White, Blue and Black</b> are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.</p>
         <p><b>My yards</b> is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. Tap a club's name to change it. They're saved on this device only.</p>
         <p><b>Weather</b> changes your distance because a ball flies shorter in the cold and farther in the heat, about 2 yards for every 10 degrees from 75°F. It goes by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. Rain takes off 1%, which is a rule of thumb.</p>
-        <p><b>Wind</b> isn't in the club numbers or the Weather %, because it's different on every hole. Tap the wind line at the top, face your target and tap where the wind comes from, and it tells you what it does to your shot. The normal row is a tested rule for average golfers. The low and high rows are estimates from a ball flight model. Watch out for gusts. For Longview it's worked out for the Mint Valley range, which faces just west of north. The arrow shows which way the wind pushes the ball, with straight up being straight out from the bay.</p>
+        <p><b>Wind</b> starts off, because it's different on every hole and shot trackers don't count it. Turn it on to add it to every club, going by a normal ball. The arrows at the top show the yards for a normal ball with the wind behind you, in your face and from the side. Tap them, face your target and tap where the wind comes from, and it tells you what it does to your shot. The normal row is a tested rule for average golfers. The low and high rows are estimates from a ball flight model. Watch out for gusts. Mint Valley is already set, because its range faces just west of north.</p>
         <p><b>Range device</b> takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.</p>
         <p><b>On the course?</b> Turn Range device off and use your tee color. The tee columns only change with the weather.</p>
         <p>Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
@@ -271,24 +282,24 @@ const LADDER = [
   ['8 iron', 120], ['7 iron', 130], ['6 iron', 140], ['5 iron', 150], ['4 iron', 160],
   ['7 hybrid', 170], ['5 wood', 180], ['3 wood', 190], ['Driver', 200]
 ];
-// City buttons: label, then the place. The first one is the default (Mint Valley). Only US cities have a ZIP.
+// Course buttons: a top course near each city, with the weather at the course. The first one is the default, John's range.
 const CITIES = [
-  ['Longview', { lat: 46.14, lon: -122.94, name: 'Longview, WA', zip: '98632' }],
-  ['Portland', { lat: 45.52, lon: -122.68, name: 'Portland, OR', zip: '97204' }],
-  ['Seattle',  { lat: 47.61, lon: -122.33, name: 'Seattle, WA', zip: '98101' }],
-  ['LA',       { lat: 34.05, lon: -118.24, name: 'Los Angeles, CA', zip: '90012' }],
-  ['Chicago',  { lat: 41.88, lon: -87.63,  name: 'Chicago, IL', zip: '60601' }],
-  ['DC',       { lat: 38.91, lon: -77.04,  name: 'Washington, DC', zip: '20001' }],
-  ['NY',       { lat: 40.71, lon: -74.01,  name: 'New York, NY', zip: '10001' }],
-  ['Tokyo',    { lat: 35.68, lon: 139.69,  name: 'Tokyo' }],
-  ['Fukuoka',  { lat: 33.59, lon: 130.40,  name: 'Fukuoka' }],
-  ['Seoul',    { lat: 37.57, lon: 126.98,  name: 'Seoul' }],
-  ['Busan',    { lat: 35.18, lon: 129.08,  name: 'Busan' }],
-  ['Taipei',    { lat: 25.03, lon: 121.57, name: 'Taipei' }],
-  ['Hong Kong', { lat: 22.32, lon: 114.17, name: 'Hong Kong' }],
-  ['Beijing',   { lat: 39.90, lon: 116.41, name: 'Beijing' }]
+  { name: 'Mint Valley', city: 'Longview', lat: 46.14, lon: -122.94, zip: '98632' },
+  { name: 'Waverley', city: 'Portland', lat: 45.449, lon: -122.653, zip: '97222' },
+  { name: 'Chambers Bay', city: 'Seattle', lat: 47.2, lon: -122.571, zip: '98467' },
+  { name: 'Riviera', city: 'LA', lat: 34.05, lon: -118.501, zip: '90272' },
+  { name: 'Chicago GC', city: 'Chicago', lat: 41.845, lon: -88.116, zip: '60189' },
+  { name: 'Congressional', city: 'DC', lat: 38.996, lon: -77.176, zip: '20817' },
+  { name: 'Bethpage', city: 'NY', lat: 40.743, lon: -73.455, zip: '11735' },
+  { name: 'Kasumigaseki', city: 'Tokyo', lat: 35.901, lon: 139.404 },
+  { name: 'Koga', city: 'Fukuoka', lat: 33.729, lon: 130.459 },
+  { name: 'Jack Nicklaus GC', city: 'Seoul', lat: 37.38, lon: 126.624 },
+  { name: 'Asiad', city: 'Busan', lat: 35.287, lon: 129.24 },
+  { name: 'Taiwan G&CC', city: 'Taipei', lat: 25.179, lon: 121.43 },
+  { name: 'Hong Kong GC', city: 'Hong Kong', lat: 22.496, lon: 114.121 },
+  { name: 'Topwin', city: 'Beijing', lat: 40.396, lon: 116.693 }
 ];
-const HOME = CITIES[0][1];
+const HOME = CITIES[0];
 const COURSE_EXTRA = 10;            // a real ball carries about 10 yards farther than Mint Valley's range balls
 // Course targets by tee, scaled from the white tees by typical course length
 // (red about 5,300 yards, white about 6,200, blue about 6,700). Black is set by a 250 driver.
@@ -373,17 +384,18 @@ function showWind(wind, from) {
   const mph = Math.round(wind), deg = shotDeg(), top = document.getElementById('windtop'), box = document.getElementById('windnow');
   const speed = `Wind ${mph} mph from ${COMPASS[Math.round(from / 45) % 8]}`, button = '<button type="button" id="windset">Set the wind for your shot</button>';
   if (mph < 1) { top.textContent = 'No wind to worry about.'; box.innerHTML = '<b>No wind to worry about.</b>'; return; }
+  // Up with the distances: yards with the wind behind you, in your face and from the side.
+  // The one lit up is the way it's blowing at the range, or on the shot that was set.
+  const [, into, help, across] = WIND[1], side = deg === null ? null : ['into', 'into', 'across', 'help', 'help', 'help', 'across', 'into'][Math.round(deg / 45) % 8];
+  const chip = (key, sign, n) => `<span class="chip${side === key ? ' on' : ''}"><i aria-hidden="true">${sign}</i>${n}</span>`;
+  top.innerHTML = `<span class="how">${deg === null ? `Wind ${mph} mph` : `${mph} mph ${FEEL[Math.round(deg / 45) % 8].replace(/, .+/, '')}`}</span>` +
+    chip('help', '↑', plus(Math.round(mph * help))) + chip('into', '↓', plus(-Math.round(mph * into))) + chip('across', '↔', Math.round(mph * across)) + '<span>yd</span>';
   if (deg === null) {
-    const [, into, help, across] = WIND[1];
-    top.innerHTML = `<span>${speed}</span><span>Set your shot</span>`;
     box.innerHTML = `<b>${speed}</b><p>Normal ball: ${yds(Math.round(mph * into))} shorter into it, ${Math.round(mph * help)} farther with it, ${Math.round(mph * across)} sideways</p>${button}`;
     return;
   }
   const { far, drift, way } = pushes(deg, WIND[1]), feel = FEEL[Math.round(deg / 45) % 8], range = picked === null;
   const long = [far && `${yds(Math.abs(far))} ${far < 0 ? 'shorter' : 'farther'}`, drift && `${yds(drift)} ${way}`].filter(Boolean).join(', ') || 'no change';
-  // The short version up with the distances. It stays out of the club numbers and the Weather %.
-  const short = [far && plus(far) + (Math.abs(far) === 1 ? ' yard' : ' yards'), drift && `${drift} ${way}`].filter(Boolean).join(', ') || 'no change';
-  top.innerHTML = `<span>${range ? 'Mint Valley wind' : 'Your shot'}: ${mph} mph ${feel.replace(/, .+/, '')}</span>${arrow(deg)}<span>${short}</span>`;
   box.innerHTML = `<b>${speed}</b>${arrow(deg)}<p>${range ? 'Mint Valley range' : 'Your shot'}: ${feel}</p><p>Normal ball: ${long}</p>${button}`;
 }
 // The popup.
@@ -403,12 +415,13 @@ function showShot() {
 }
 const shot = document.getElementById('shot');
 function openShot() { if (data) { showShot(); shot.showModal(); } }
-function setWind(deg) { picked = deg; showShot(); showWind(air.wind, air.from); }
+function setWind(deg) { picked = deg; showShot(); showDay(); }
 document.getElementById('windtop').addEventListener('click', openShot);
 document.getElementById('windnow').addEventListener('click', e => { if (e.target.id === 'windset') openShot(); });
 document.getElementById('pad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setWind(+b.dataset.deg); });
 document.getElementById('shotreset').addEventListener('click', () => setWind(null));
 document.getElementById('shotdone').addEventListener('click', () => shot.close());
+shot.addEventListener('close', () => { if (on.wind && shotDeg() === null) { on.wind = false; showDay(); } });   // closed without picking
 shot.addEventListener('click', e => { if (e.target === shot) shot.close(); });   // tapping outside closes it
 ['touchstart', 'touchmove', 'touchend'].forEach(t => shot.addEventListener(t, e => e.stopPropagation(), { passive: true }));   // no swiping to Sessions from here
 let metric = false;   // the other languages show wind in m/s
@@ -421,11 +434,12 @@ document.getElementById('wind').innerHTML = '<tr><th>Yards per 1 mph of wind</th
 function showDay() {
   const { low, high, rain, wind, from, w } = weatherAt(day), now = day === 'now';
   document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', b.dataset.day === day));
-  document.getElementById('wx').textContent = 'Weather ' + (now ? 'right now' : 'for ' + (day === today() ? 'today, 11 to 2,' : dayName(day, { weekday: 'short', month: 'short', day: 'numeric' }))) + ' in ' + place.name + ' ▾';
+  document.getElementById('wx').textContent = 'Weather ' + (now ? 'right now' : 'for ' + (day === today() ? 'today, 11 to 2,' : dayName(day, { weekday: 'short', month: 'short', day: 'numeric' }))) + (place.city ? ' at ' : ' in ') + place.name + ' ▾';
   const temps = [Math.round(low), Math.round(high)];
   document.getElementById('forecast').innerHTML = '<b></b><br>' + (now ? 'Now: ' : '11 AM to 2 PM: ') + (temps[0] === temps[1] ? temps[0] : temps.join('–')) + '°F · ' +
     (rain > RAIN_IN ? (now ? 'raining' : rain.toFixed(2) + ' in rain') : 'dry') + ' · wind ' + Math.round(wind) + ' mph from ' + COMPASS[Math.round(from / 45) % 8];
-  document.querySelector('#forecast b').textContent = place.name;
+  document.querySelector('#forecast b').innerHTML = `<span></span>${place.city ? `<small>${place.city}</small>` : ''}`;
+  document.querySelector('#forecast b span').textContent = place.name;
   showWind(wind, from);
   // Light up what counts for this place and time, then add it up.
   const lit = { device: on.device, rain: on.weather && rain > RAIN_IN };
@@ -436,19 +450,23 @@ function showDay() {
 }
 
 // The two handicaps, both on each time the page opens. The ones that are on get added up.
-const on = { weather: true, device: true };
+const on = { weather: true, device: true, wind: false };
 let weather = 0;   // what the picked day's weather takes off, in percent
 function total(w) { return (on.weather ? w : 0) + (on.device ? MARGIN : 0); }
-function less(yards, pct) { return Math.floor(yards * (1 - pct / 100) + 0.5); }
+// Yards the wind adds or takes from a normal ball, when Wind is on.
+function windYards() { return on.wind && shotDeg() !== null ? pushes(shotDeg(), WIND[1]).far : 0; }
+function less(yards, pct) { return Math.floor(yards * (1 - pct / 100) + 0.5) + windYards(); }
 
 document.getElementById('ladder').addEventListener('click', e => {
   const b = e.target.closest('.toggles [data-part]');
   if (!b) return;
   on[b.dataset.part] = !on[b.dataset.part];
+  if (on.wind && shotDeg() === null) openShot();   // no direction yet, so ask
   if (data) { buttons(); showDay(); } else show(weather);
 });
 function toggle(part, label, pct) {
-  return `<button type="button" data-part="${part}" aria-pressed="${on[part]}">${label} <span>${on[part] ? signed(pct) : 'off'}</span></button>`;
+  const amount = part === 'wind' ? plus(windYards()) + ' yd' : signed(pct);
+  return `<button type="button" data-part="${part}" aria-pressed="${on[part]}">${label} <span>${on[part] ? amount : 'off'}</span></button>`;
 }
 
 // My yards: the clubs someone typed in. Every other club is filled in around them, in the same proportions as the ladder.
@@ -512,7 +530,7 @@ document.getElementById('ladder').addEventListener('click', e => {
   if (mineOn && !Object.keys(mine).length) document.querySelector('#title input').focus();   // start with the driver
 });
 function showMine(w) {
-  document.getElementById('ladder').innerHTML = `<tr class="toggles"><td>${MINE()}</td><td>${toggle('device', 'Range device', MARGIN)}</td><td>${toggle('weather', 'Weather', w)}</td><td><button type="button" id="clear">Clear</button></td></tr>` +
+  document.getElementById('ladder').innerHTML = `<tr class="toggles"><td>${MINE()}</td><td>${toggle('device', 'Range device', MARGIN)}</td><td>${toggle('weather', 'Weather', w)}${toggle('wind', 'Wind')}</td><td><button type="button" id="clear">Clear</button></td></tr>` +
     '<tr><th>Club</th><th>Range ball</th><th>Course</th><th>My yards</th></tr>' +
     LADDER.map(([name], k) => `<tr data-club="${k}"><td class="club"><input class="name" placeholder="${name}" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Name for ${name}"></td><td class="need"></td><td class="today"></td><td><input class="yards" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="${name}, my yards"></td></tr>`).join('');
   document.querySelectorAll('#ladder .name').forEach((box, k) => { box.value = names[LADDER[k][0]] || ''; });
@@ -527,7 +545,7 @@ function show(w) {
   else if (!title.querySelector('input')) title.innerHTML = `<label>My driver <input class="yards" data-club="${LADDER.length - 1}" inputmode="numeric" maxlength="3" autocomplete="off"></label> <small>The rest fills in.</small>`;
   if (mineOn) return showMine(w);
   const pct = total(w), course = on.weather ? w : 0;   // the device margin is only for range numbers
-  let rows = `<tr class="toggles"><td>${MINE()}</td><td>${toggle('device', 'Range device', MARGIN)}</td><td colspan="${TEES.length}">${toggle('weather', 'Weather', w)}</td></tr>` +
+  let rows = `<tr class="toggles"><td>${MINE()}</td><td>${toggle('device', 'Range device', MARGIN)}</td><td colspan="${TEES.length}">${toggle('weather', 'Weather', w)}${toggle('wind', 'Wind')}</td></tr>` +
     '<tr><th>Club</th><th>Range ball</th>' +
     TEES.map((t, k) => `<th class="pick${k === tee ? ' on' : ''}" data-tee="${k}"><span class="tee" style="background:${t.color}"></span>${t.name}</th>`).join('') + '</tr>';
   for (const [name, rung, under] of LADDER) {
@@ -535,13 +553,13 @@ function show(w) {
     const tees = TEES.map(t => Math.round(white * t.scale));
     if (under) {   // a most, not a least: weather lowers it, but the device margin would only make it stricter
       const cap = Math.round(rung * TEES[tee].scale);
-      rows += `<tr><td class="club">${name}</td><td class="need">${course ? `<small>${cap}</small>` : ''}≤${less(cap, course)}</td>` +
-        tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course ? `<small>${y}</small>` : ''}≤${less(y, course)}</td>`).join('') + '</tr>';
+      rows += `<tr><td class="club">${name}</td><td class="need">${course || windYards() ? `<small>${cap}</small>` : ''}≤${less(cap, course)}</td>` +
+        tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course || windYards() ? `<small>${y}</small>` : ''}≤${less(y, course)}</td>`).join('') + '</tr>';
       continue;
     }
     const r = Math.round(rung * TEES[tee].scale);   // range rung for the picked tees
-    rows += `<tr><td class="club">${name}</td><td class="need">${pct ? `<small>${r}</small>` : ''}${less(r, pct)}${name === 'Driver' ? '<i>+</i>' : ''}</td>` +
-      tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course ? `<small>${y}</small>` : ''}${less(y, course)}${name === 'Driver' ? '+' : ''}</td>`).join('') + '</tr>';
+    rows += `<tr><td class="club">${name}</td><td class="need">${pct || windYards() ? `<small>${r}</small>` : ''}${less(r, pct)}${name === 'Driver' ? '<i>+</i>' : ''}</td>` +
+      tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course || windYards() ? `<small>${y}</small>` : ''}${less(y, course)}${name === 'Driver' ? '+' : ''}</td>`).join('') + '</tr>';
   }
   document.getElementById('ladder').innerHTML = rows;
   document.querySelectorAll('#ladder .pick').forEach(c => c.addEventListener('click', () => {
@@ -556,7 +574,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 let day = 'now';   // or a date
 let place = HOME;
-try { const saved = JSON.parse(localStorage.getItem('dbPlace')); if (saved && saved.lat) place = saved; } catch (e) {}
+try { const saved = JSON.parse(localStorage.getItem('dbPlace')); if (saved && saved.lat) place = saved.name === 'Longview, WA' ? HOME : saved; } catch (e) {}
 
 function load(where) {
   document.getElementById('err').textContent = '';
@@ -567,8 +585,9 @@ function load(where) {
     .then(j => {
       if (place.name !== where.name) picked = null;   // a new place is a new shot
       data = j; place = where; loaded = Date.now();
+      if (shotDeg() === null) on.wind = false;
       try { localStorage.setItem('dbPlace', JSON.stringify(where)); } catch (e) {}
-      document.querySelectorAll('#cities [data-city]').forEach(b => b.classList.toggle('on', CITIES[b.dataset.city][1].name === place.name));
+      document.querySelectorAll('#cities [data-city]').forEach(b => b.classList.toggle('on', CITIES[b.dataset.city].name === place.name));
       const abroad = !!document.querySelector('#abroad .on');
       document.getElementById('intl').classList.toggle('on', abroad);
       if (abroad) openIntl(true);   // reopened on a city from the list
@@ -594,9 +613,9 @@ document.getElementById('loc').addEventListener('submit', e => {
     })
     .catch(() => fail("Couldn't find ZIP code " + zip + '.'));
 });
-// Two lines of US cities, then Intl, which opens the rest.
-const cityButtons = (a, b) => CITIES.slice(a, b).map(([label], k) => `<button type="button" data-city="${a + k}">${label}</button>`).join('');
-document.getElementById('cities').innerHTML = `<div>${cityButtons(0, 4)}</div><div>${cityButtons(4, 7)}<button type="button" id="intl" aria-expanded="false">Intl ▾</button></div><div id="abroad" hidden>${cityButtons(7)}</div>`;
+// Two lines of US courses, then Intl, which opens the rest.
+const cityButtons = (a, b) => CITIES.slice(a, b).map((c, k) => `<button type="button" data-city="${a + k}">${c.name.replace('&', '&amp;')}<small>${c.city}</small></button>`).join('');
+document.getElementById('cities').innerHTML = `<div>${cityButtons(0, 4)}</div><div>${cityButtons(4, 7)}<button type="button" id="intl" aria-expanded="false">Intl ▾<small>Asia</small></button></div><div id="abroad" hidden>${cityButtons(7)}</div>`;
 function openIntl(open) {
   document.getElementById('abroad').hidden = !open;
   document.getElementById('intl').setAttribute('aria-expanded', open);
@@ -605,7 +624,7 @@ document.getElementById('cities').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.id === 'intl') return openIntl(document.getElementById('abroad').hidden);
-  load(CITIES[b.dataset.city][1]);
+  load(CITIES[b.dataset.city]);
 });
 
 
