@@ -430,7 +430,9 @@ function load(where) {
       data = j; place = where; loaded = Date.now();
       try { localStorage.setItem('dbPlace', JSON.stringify(where)); } catch (e) {}
       document.querySelectorAll('#cities [data-city]').forEach(b => b.classList.toggle('on', CITIES[b.dataset.city][1].name === place.name));
-      document.getElementById('intl').classList.toggle('on', !!document.querySelector('#abroad .on'));
+      const abroad = !!document.querySelector('#abroad .on');
+      document.getElementById('intl').classList.toggle('on', abroad);
+      if (abroad) openIntl(true);   // reopened on a city from the list
       document.getElementById('zip').value = where.zip || '';
       buttons(); showDay();
     })
@@ -464,7 +466,6 @@ document.getElementById('cities').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.id === 'intl') return openIntl(document.getElementById('abroad').hidden);
-  openIntl(false);
   load(CITIES[b.dataset.city][1]);
 });
 
