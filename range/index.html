@@ -40,8 +40,12 @@
     @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } nav a.hide-sm { display: none; } }
 
     /* Short on purpose: every club has to fit on the first screen, on a phone too. */
-    .hero { background: var(--green); color: var(--white); padding: 10px 0 12px; text-align: center; }
+    .hero { background: var(--green); color: var(--white); padding: 6px 0 10px; text-align: center; }
     .hero h1 { font-size: 20px; }
+    .top { display: flex; align-items: baseline; justify-content: center; gap: 4px 14px; flex-wrap: wrap; }
+    .toggles { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
+    .toggles button { font: inherit; font-size: 14px; font-weight: 800; padding: 4px 14px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.5); background: transparent; color: rgba(255, 255, 255, 0.8); cursor: pointer; }
+    .toggles button[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
     .num { font-size: 34px; color: var(--yellow); vertical-align: -3px; }
     .wx { color: var(--white); font-size: 14px; font-weight: 700; opacity: 0.95; }
 
@@ -73,13 +77,12 @@
     td.dim { color: var(--dim); }
     td.course { font-weight: 800; color: var(--dim); }
     td.course small, td.need small { font-size: 12px; font-weight: 700; color: var(--dim); margin-right: 6px; }
-    td.num2 { font-weight: 800; }
     .pick { cursor: pointer; }
     td.course.on { color: var(--ink); background: #FFFBE0; }
     th.on { background: #FFFBE0; color: var(--ink); }
     .tee { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; border: 1px solid #9AA9A0; vertical-align: 0; }
     #ladder th, #ladder td { padding: 0 14px; line-height: 1.3; white-space: nowrap; }
-    #ladder tr { height: clamp(31px, calc((100vh - 178px) / 14), 54px); height: clamp(31px, calc((100svh - 178px) / 14), 54px); }   /* rows grow to fill the first screen */
+    #ladder tr { height: clamp(30px, calc((100vh - 190px) / 14), 54px); height: clamp(30px, calc((100svh - 190px) / 14), 54px); }   /* rows grow to fill the first screen */
     #ladder td { font-size: clamp(16px, 2.1vh, 20px); } #ladder td.need { font-size: clamp(17px, 2.3vh, 22px); }
     @media (max-width: 560px) {
       .days { display: flex; } .days button { flex: 1 1 auto; font-size: 12px; padding: 4px 3px; } .days button small { font-size: 11px; }
@@ -117,8 +120,11 @@
   <section class="screen" id="clubs">
   <div class="hero">
     <div class="wrap">
-      <h1>Weather+ <span class="num" id="cushion">&nbsp;</span></h1>
-      <a class="wx" href="#weather" id="wx">Checking the weather…</a>
+      <div class="top"><h1>Weather+ <span class="num" id="cushion">&nbsp;</span></h1><a class="wx" href="#weather" id="wx">Checking the weather…</a></div>
+      <div class="toggles">
+        <button type="button" data-part="weather" aria-pressed="true">Weather <span></span></button>
+        <button type="button" data-part="device" aria-pressed="true">Device <span></span></button>
+      </div>
     </div>
   </div>
     <div class="wrap">
@@ -141,11 +147,11 @@
       </div>
 
       <div class="rules">
-        <p><b>Range balls:</b> Need is the rung for the tees you picked (≤80 means 80 or under). Weather+ is what actually clears that day: the small number is how much it takes off, and the big one is the carry to hit, as the app shows it, rounded to the yard.</p>
-        <p><b>On the course:</b> Red, White and Blue are carries with a real ball in that day's weather, about 10 yards more per club than range balls on a normal day. White is the average male golfer, red is usually women and newer players (about 85% of white), and blue is strong or low-handicap players (about 108%). These leave out the 2% tracker margin. Tap a tee column to light it up; Need and Weather+ follow it.</p>
+        <p><b>Range balls:</b> Need is the carry that clears each club, as the app shows it, rounded to the yard (≤80 means 80 or under). The small number is the full rung before Weather+ takes anything off. The Weather and Device buttons at the top turn each handicap on or off.</p>
+        <p><b>On the course:</b> Red, White and Blue are carries with a real ball in that day's weather, about 10 yards more per club than range balls on a normal day. White is the average male golfer, red is usually women and newer players (about 85% of white), and blue is strong or low-handicap players (about 108%). The Device handicap doesn't change these. Tap a tee column to light it up; Need follows it.</p>
         <table>
           <tr><th>Weather+ is made of</th><th>Adds</th></tr>
-          <tr><td>Shot tracker margin of error (always)</td><td>2%</td></tr>
+          <tr><td>Device: shot tracker margin of error</td><td>2%</td></tr>
           <tr><td>50°F or warmer</td><td>+0%</td></tr>
           <tr><td>40s</td><td>+1%</td></tr>
           <tr><td>30s</td><td>+2%</td></tr>
@@ -153,7 +159,7 @@
           <tr><td>Rain during the session</td><td>+1%</td></tr>
         </table>
         <h2>Why the 2%</h2>
-        <p>Weather+ always starts with 2% for any shot tracking app or device. No tracker is perfect: carry is worked out from ball speed, launch and spin, and range balls make that harder. The course columns leave the 2% out and take off the weather only.</p>
+        <p>The Device handicap is 2% for any shot tracking app or device. No tracker is perfect: carry is worked out from ball speed, launch and spin, and range balls make that harder. The course columns leave the 2% out and take off the weather only.</p>
         <p>It matters more than it sounds. Golf runs on confidence. If you hit a 6 iron 138 and the screen says you missed 140, you can't tell if the swing was short or the machine was. A margin of error is real: you can be hitting exactly what you want and still be told you're not, because of the machine, and that stress carries into the next swing. Counting anything inside the margin as a clear keeps the focus on the swing instead of the screen.</p>
         <p>Cold air is denser and a cold ball is less lively, so the ball flies shorter. Wet grass and wet balls take a little more. These are rule-of-thumb numbers, not a measurement of your swing. The coldest hour between 11 AM and 2 PM sets the band. Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
       </div>
@@ -205,7 +211,7 @@ function window11to2(date) {
   const low = Math.min(...temps), high = Math.max(...temps);
   const rain = hours.reduce((s, i) => s + h.precipitation[i], 0);
   const wind = Math.max(...hours.map(i => h.wind_speed_10m[i]));
-  return { low, high, rain, wind, p: MARGIN + weatherFor(low, rain) };
+  return { low, high, rain, wind, w: weatherFor(low, rain) };
 }
 function dates() { return data.hourly.time.map(t => t.slice(0, 10)).filter((d, i, a) => a.indexOf(d) === i); }
 
@@ -214,43 +220,59 @@ function buttons() {
   document.getElementById('days').innerHTML = dates().map((d, k) => {
     const label = k === 0 ? 'Yesterday' : k === 1 ? 'Today' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' });
     const w = window11to2(d);
-    return `<button type="button" data-day="${k}">${label}<small>${Math.round(w.low)}° · ${w.p}%</small></button>`;
+    return `<button type="button" data-day="${k}">${label}<small>${Math.round(w.low)}° · ${total(w.w)}%</small></button>`;
   }).join('');
   document.querySelectorAll('#days button').forEach(b => b.addEventListener('click', () => { day = +b.dataset.day; showDay(); }));
 }
 function showDay() {
-  const date = dates()[day], { low, high, rain, wind, p } = window11to2(date);
+  const date = dates()[day], { low, high, rain, wind, w } = window11to2(date);
   document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', +b.dataset.day === day));
   const label = day === 1 ? 'Today' : new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   document.getElementById('wx').textContent = label + ' in ' + place.name + ' ▾';
   document.getElementById('forecast').textContent = Math.round(low) + '–' + Math.round(high) + '°F · ' +
     (rain > RAIN_IN ? rain.toFixed(2) + ' in of rain' : 'dry') + ' · wind up to ' + Math.round(wind) + ' mph';
-  show(p);
+  show(w);
 }
 
-// pct is the Weather+ in percent. The course columns leave out the monitor's margin.
-function show(pct) {
+// The two handicaps, both on each time the page opens. Weather+ is the ones that are on, added up.
+const on = { weather: true, device: true };
+let weather = 0;   // what the picked day's weather takes off, in percent
+function total(w) { return (on.weather ? w : 0) + (on.device ? MARGIN : 0); }
+function less(yards, pct) { return Math.floor(yards * (1 - pct / 100) + 0.5); }
+
+document.querySelectorAll('.toggles button').forEach(b => b.addEventListener('click', () => {
+  on[b.dataset.part] = !on[b.dataset.part];
+  if (data) { buttons(); showDay(); } else show(weather);
+}));
+
+function show(w) {
+  weather = w;
+  const pct = total(w), course = on.weather ? w : 0;   // the device margin is only for range numbers
   document.getElementById('cushion').textContent = pct + '%';
-  let rows = '<tr><th>Club</th><th>Need</th><th>Weather+</th>' +
+  document.querySelectorAll('.toggles button').forEach(b => {
+    const part = b.dataset.part;
+    b.setAttribute('aria-pressed', on[part]);
+    b.querySelector('span').textContent = on[part] ? (part === 'weather' ? w : MARGIN) + '%' : 'off';
+  });
+  let rows = '<tr><th>Club</th><th>Need</th>' +
     TEES.map((t, k) => `<th class="pick${k === tee ? ' on' : ''}" data-tee="${k}"><span class="tee" style="background:${t.color}"></span>${t.name}</th>`).join('') + '</tr>';
   for (const [name, rung, under] of LADDER) {
     const white = rung + COURSE_EXTRA;
     const tees = TEES.map(t => Math.round(white * t.scale));
     if (under) {
-      rows += `<tr><td class="club">${name}</td><td class="num2">≤${rung}</td><td class="need">≤${rung}</td>` +
+      rows += `<tr><td class="club">${name}</td><td class="need">≤${rung}</td>` +
         tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">≤${y}</td>`).join('') + '</tr>';
       continue;
     }
     const r = Math.round(rung * TEES[tee].scale);   // range rung for the picked tees
-    const need = Math.floor(r * (1 - pct / 100) + 0.5);
-    rows += `<tr><td class="club">${name}</td><td class="num2">${r}</td><td class="need"><small>−${r - need}</small>${need}</td>` +
-      tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}"><small>${y}</small>${Math.floor(y * (1 - (pct - MARGIN) / 100) + 0.5)}+</td>`).join('') + '</tr>';
+    rows += `<tr><td class="club">${name}</td><td class="need">${pct ? `<small>${r}</small>` : ''}${less(r, pct)}</td>` +
+      tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course ? `<small>${y}</small>` : ''}${less(y, course)}+</td>`).join('') + '</tr>';
   }
   document.getElementById('ladder').innerHTML = rows;
   document.querySelectorAll('#ladder .pick').forEach(c => c.addEventListener('click', () => {
     tee = +c.dataset.tee;
     try { localStorage.setItem('dbTee', tee); } catch (e) {}
-    show(pct);
+    show(weather);
   }));
 }
 
@@ -276,7 +298,7 @@ function load(where) {
     })
     .catch(() => {
       if (data) return fail("Couldn't load the weather for " + where.name + '.');
-      document.getElementById('wx').textContent = "Couldn't load the weather. This is the 2% margin only.";
+      document.getElementById('wx').textContent = "No weather right now";
     });
 }
 function fail(msg) { document.getElementById('err').textContent = msg; }
@@ -303,7 +325,7 @@ document.getElementById('gps').addEventListener('click', () => {
 document.getElementById('home').addEventListener('click', () => load(HOME));
 
 
-show(MARGIN);
+show(0);
 load(place);
 </script>
 </body>
