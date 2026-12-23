@@ -110,7 +110,7 @@
     th.on { background: #FFFBE0; color: var(--ink); }
     .tee { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; border: 1px solid #9AA9A0; vertical-align: 0; }
     #ladder th, #ladder td { padding: 0 14px; line-height: 1.3; white-space: nowrap; }
-    #ladder tr { height: clamp(28px, calc((100vh - 206px) / 14), 54px); height: clamp(28px, calc((100svh - 206px) / 14), 54px); }   /* rows grow to fill the first screen */
+    #ladder tr { height: clamp(28px, calc((100vh - 228px) / 14), 54px); height: clamp(28px, calc((100svh - 228px) / 14), 54px); }   /* rows grow to fill the first screen */
     #ladder td { font-size: clamp(16px, 2.1vh, 20px); } #ladder td.need { font-size: clamp(17px, 2.3vh, 22px); }
     @media (max-width: 560px) {
       .days { display: flex; } .days button { flex: 1 1 auto; font-size: 12px; padding: 4px 3px; } .days button small { font-size: 11px; }
@@ -129,6 +129,10 @@
     .made tr.on td { background: var(--yellow); font-weight: 800; }
     .wind th:not(:first-child), .wind td:not(:first-child) { text-align: right; padding-left: 0; }
     .wind th { white-space: normal; }
+    .windtop { display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 20px; margin-top: 2px; color: var(--yellow); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .windtop .arrow { flex: none; width: 18px; height: 18px; line-height: 17px; border-radius: 50%; background: var(--yellow); color: var(--ink); font-size: 13px; font-weight: 800; text-align: center; }
+    @media (max-width: 430px) { .windtop { font-size: 12.5px; gap: 5px; } }
+    @media (max-height: 600px) and (max-width: 560px) { .windtop { display: none; } }   /* tiny phones: the clubs come first */
     .windnow { margin: 22px 0 -10px; text-align: center; line-height: 1.45; }
     .windnow b { font-size: 20px; font-weight: 800; }
     .windnow p { margin: 0; font-weight: 700; }
@@ -178,6 +182,7 @@
     <div class="wrap">
       <h1 id="title">How far should you hit each club today?</h1>
       <div class="top"><a class="wx" href="#weather" id="wx">Checking the weather…</a></div>
+      <a class="windtop" href="#windnow" id="windtop"></a>
     </div>
   </div>
     <div class="wrap">
@@ -219,7 +224,7 @@
         <p><b>Red, White, Blue and Black</b> are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.</p>
         <p><b>My yards</b> is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. Tap a club's name to change it. They're saved on this device only.</p>
         <p><b>Weather</b> changes your distance because a ball flies shorter in the cold and farther in the heat, about 2 yards for every 10 degrees from 75°F. It goes by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. Rain takes off 1%, which is a rule of thumb.</p>
-        <p><b>Wind</b> isn't in the numbers above, because only you know which way it blows on your shot. Use the wind table: find your ball height, multiply by the mph, and add or take off that many yards. The normal row is a tested rule for average golfers. The low and high rows are estimates from a ball flight model. Watch out for gusts. For Longview it's worked out for the Mint Valley range, which faces just west of north. The arrow shows which way the wind pushes the ball, with straight up being straight out from the bay.</p>
+        <p><b>Wind</b> isn't in the club numbers or the Weather %, because only you know which way it blows on your shot. Use the wind table: find your ball height, multiply by the mph, and add or take off that many yards. The normal row is a tested rule for average golfers. The low and high rows are estimates from a ball flight model. Watch out for gusts. For Longview it's worked out for the Mint Valley range, which faces just west of north. The arrow shows which way the wind pushes the ball, with straight up being straight out from the bay.</p>
         <p><b>Range device</b> takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.</p>
         <p><b>On the course?</b> Turn Range device off and use your tee color. The tee columns only change with the weather.</p>
         <p>Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
@@ -331,9 +336,10 @@ const FEEL = ['in your face', 'in your face, from the right', 'from the right', 
 const yds = n => n + (n === 1 ? ' yard' : ' yards');
 function showWind(wind, from) {
   const mph = Math.round(wind), [, into, help, across] = WIND[1], box = document.getElementById('windnow');
-  const speed = `Wind ${mph} mph from ${COMPASS[Math.round(from / 45) % 8]}`;
-  if (mph < 1) { box.innerHTML = '<b>No wind to worry about.</b>'; return; }
+  const speed = `Wind ${mph} mph from ${COMPASS[Math.round(from / 45) % 8]}`, top = document.getElementById('windtop');
+  if (mph < 1) { top.textContent = 'No wind to worry about.'; box.innerHTML = '<b>No wind to worry about.</b>'; return; }
   if (place.name !== HOME.name) {
+    top.textContent = speed;
     box.innerHTML = `<b>${speed}</b><p>Normal ball: ${yds(Math.round(mph * into))} shorter into it, ${Math.round(mph * help)} farther with it, ${Math.round(mph * across)} sideways</p>`;
     return;
   }
@@ -345,7 +351,11 @@ function showWind(wind, from) {
   if (far) parts.push(`${yds(far)} ${ahead > 0 ? 'shorter' : 'farther'}`);
   if (drift) parts.push(`${yds(drift)} ${side > 0 ? 'left' : 'right'}`);
   // The arrow shows where the wind pushes the ball, with straight up being straight out from the bay.
-  box.innerHTML = `<b>${speed}</b><span class="arrow" style="transform: rotate(${Math.round(deg + 180)}deg)" aria-hidden="true">↑</span>` +
+  const arrow = `<span class="arrow" style="transform: rotate(${Math.round(deg + 180)}deg)" aria-hidden="true">↑</span>`;
+  // The short version up with the distances. It stays out of the club numbers and the Weather %.
+  const short = [far && (ahead > 0 ? '-' : '+') + yds(far), drift && `${drift} ${side > 0 ? 'left' : 'right'}`].filter(Boolean).join(', ') || 'no change';
+  top.innerHTML = `<span>Mint Valley wind: ${mph} mph ${FEEL[Math.round(deg / 45) % 8].replace(/, .+/, '')}</span>${arrow}<span>${short}</span>`;
+  box.innerHTML = `<b>${speed}</b>${arrow}` +
     `<p>Mint Valley range: ${FEEL[Math.round(deg / 45) % 8]}</p><p>Normal ball: ${parts.join(', ') || 'no change'}</p>`;
 }
 let metric = false;   // the other languages show wind in m/s

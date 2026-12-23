@@ -69,12 +69,13 @@ const WORDS = [
   ['Yards per 1 mph of wind', '風速1mごとのヤード', '풍속 1m/s당 야드', '每1m/s风速的码数'],
   ['Into it', '向かい風', '맞바람', '逆风'], ['With it', '追い風', '뒷바람', '顺风'], ['Sideways', '横風', '옆바람', '侧风'],
   ['Low, 50 ft', '低い（15m）', '낮음 (15m)', '低（15米）'], ['Normal, 75 ft', '普通（23m）', '보통 (23m)', '普通（23米）'], ['High, 100 ft', '高い（30m）', '높음 (30m)', '高（30米）'],
-  ['in your face', '正面からの向かい風', '정면 맞바람', '正面逆风'], ['in your face, from the right', '右前からの風', '오른쪽 앞바람', '右前方来风'],
+  ['no change', '変化なし', '변화 없음', '无影响'],
+  ['in your face', '正面の向かい風', '정면 맞바람', '正面逆风'], ['in your face, from the right', '右前からの風', '오른쪽 앞바람', '右前方来风'],
   ['from the right', '右からの風', '오른쪽 옆바람', '右侧来风'], ['behind you, from the right', '右後ろからの風', '오른쪽 뒷바람', '右后方来风'],
   ['behind you', '真後ろからの追い風', '바로 뒤에서 부는 바람', '正后方顺风'], ['behind you, from the left', '左後ろからの風', '왼쪽 뒷바람', '左后方来风'],
   ['from the left', '左からの風', '왼쪽 옆바람', '左侧来风'], ['in your face, from the left', '左前からの風', '왼쪽 앞바람', '左前方来风'],
   ['No wind to worry about.', '風の影響はほとんどありません。', '바람 걱정은 없습니다.', '几乎无风。'],
-  ["isn't in the numbers above, because only you know which way it blows on your shot. Use the wind table: find your ball height, multiply by the mph, and add or take off that many yards. The normal row is a tested rule for average golfers. The low and high rows are estimates from a ball flight model. Watch out for gusts. For Longview it's worked out for the Mint Valley range, which faces just west of north. The arrow shows which way the wind pushes the ball, with straight up being straight out from the bay.", 'は上の数字に入っていません。打つ方向の風向きは本人にしかわからないからです。風の表で球の高さを選び、風速をかけて、その分のヤードを足し引きしてください。「普通」は一般ゴルファー向けの検証済みの目安、「低い」と「高い」は弾道モデルによる推定です。突風に注意してください。ロングビューでは、ミントバレー練習場（ほぼ真北、やや西向き）用に計算しています。矢印は風が球を押す方向で、真上が打席の正面です。', ': 위 숫자에는 들어 있지 않습니다. 내 샷 방향의 바람은 본인만 알 수 있기 때문입니다. 바람 표에서 공 높이를 찾아 풍속을 곱한 만큼 야드를 더하거나 빼세요. 보통은 일반 골퍼를 위한 검증된 기준이고, 낮음과 높음은 탄도 모델로 계산한 추정치입니다. 돌풍에 주의하세요. 롱뷰의 경우 민트 밸리 연습장(정북에서 약간 서쪽 방향) 기준으로 계산합니다. 화살표는 바람이 공을 미는 방향이며, 위쪽이 타석 정면입니다.', '：没有算进上面的数字，因为只有你知道击球方向的风向。在风的表里找到你的球高，乘以风速，再加上或减去相应码数。“普通”是针对一般球手的实测规则，“低”和“高”是弹道模型的估算。注意阵风。朗维尤按 Mint Valley 练习场（正北略偏西）计算。箭头表示风把球推向哪边，正上方是打位正前方。'],
+  ["isn't in the club numbers or the Weather %, because only you know which way it blows on your shot. Use the wind table: find your ball height, multiply by the mph, and add or take off that many yards. The normal row is a tested rule for average golfers. The low and high rows are estimates from a ball flight model. Watch out for gusts. For Longview it's worked out for the Mint Valley range, which faces just west of north. The arrow shows which way the wind pushes the ball, with straight up being straight out from the bay.", 'はクラブの数字にも天気の％にも入っていません。打つ方向の風向きは本人にしかわからないからです。風の表で球の高さを選び、風速をかけて、その分のヤードを足し引きしてください。「普通」は一般ゴルファー向けの検証済みの目安、「低い」と「高い」は弾道モデルによる推定です。突風に注意してください。ロングビューでは、ミントバレー練習場（ほぼ真北、やや西向き）用に計算しています。矢印は風が球を押す方向で、真上が打席の正面です。', ': 클럽 거리나 날씨 %에는 들어 있지 않습니다. 내 샷 방향의 바람은 본인만 알 수 있기 때문입니다. 바람 표에서 공 높이를 찾아 풍속을 곱한 만큼 야드를 더하거나 빼세요. 보통은 일반 골퍼를 위한 검증된 기준이고, 낮음과 높음은 탄도 모델로 계산한 추정치입니다. 돌풍에 주의하세요. 롱뷰의 경우 민트 밸리 연습장(정북에서 약간 서쪽 방향) 기준으로 계산합니다. 화살표는 바람이 공을 미는 방향이며, 위쪽이 타석 정면입니다.', '：没有算进球杆距离或天气百分比，因为只有你知道击球方向的风向。在风的表里找到你的球高，乘以风速，再加上或减去相应码数。“普通”是针对一般球手的实测规则，“低”和“高”是弹道模型的估算。注意阵风。朗维尤按 Mint Valley 练习场（正北略偏西）计算。箭头表示风把球推向哪边，正上方是打位正前方。'],
   // Cities
   ['Intl ▾', '海外 ▾', '해외 ▾', '国际 ▾'],
   ['Longview', 'ロングビュー', '롱뷰', '朗维尤'], ['Longview, WA', 'ロングビュー', '롱뷰', '朗维尤'],
@@ -177,6 +178,8 @@ const PATTERNS = [
   [/^(.+°C) rain$/, (_, t) => t + pick(' 雨', ' 비', ' 雨')],
   [/^wind (\d+) mph from (\w+)$/, (_, n, d) => pick(`${compass(d)}の風${ms(n)}m`, `${compass(d)}풍 ${ms(n)}m/s`, `${compass(d)}风${ms(n)}m/s`)],
   [/^Wind (\d+) mph from (\w+)$/, (_, n, d) => pick(`${compass(d)}の風 ${ms(n)}m`, `${compass(d)}풍 ${ms(n)}m/s`, `${compass(d)}风 ${ms(n)}m/s`)],
+  [/^Mint Valley wind: (\d+) mph (.+)$/, (_, n, s) => pick(`ミントバレー: ${ms(n)}m ${say(s)}`, `민트 밸리: ${ms(n)}m/s ${say(s)}`, `Mint Valley：${ms(n)}m/s ${say(s)}`)],
+  [/^(?:([+-]\d+) yards?)?(?:, )?(?:(\d+) (left|right))?$/, (_, y, n, way) => [y && y + pick('ヤード', '야드', '码'), n && windWord(`${n} yards ${way}`)].filter(Boolean).join(pick('、', ', ', '，'))],
   [/^Mint Valley range: (.+)$/, (_, s) => pick('ミントバレー練習場: ', '민트 밸리 연습장: ', 'Mint Valley 练习场：') + say(s)],
   [/^Normal ball: (\d+) yards? shorter into it, (\d+) farther with it, (\d+) sideways$/, (_, a, b, c) => pick(`普通の高さ: 向かい風で${a}ヤード短く、追い風で${b}ヤード長く、横風で${c}ヤード流れる`, `보통 높이: 맞바람 ${a}야드 짧게, 뒷바람 ${b}야드 길게, 옆바람 ${c}야드 밀림`, `普通球高：逆风近${a}码，顺风远${b}码，侧风偏${c}码`)],
   [/^Normal ball: (.+)$/, (_, s) => pick('普通の高さ: ', '보통 높이: ', '普通球高：') + s.split(', ').map(windWord).join(pick('、', ', ', '，'))],
@@ -199,6 +202,7 @@ function translate(text) {
 }
 function swap(node) {
   if (node.nodeType === 3) {
+    if (!node.parentElement) return;   // already replaced by something newer
     if (!/[A-Za-z°]/.test(node.data) || node.parentElement.closest('script, style, .langs')) return;
     const from = node.data.trim(), to = translate(from);
     if (to !== from) node.data = node.data.replace(from, () => to);
