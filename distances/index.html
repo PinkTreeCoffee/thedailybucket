@@ -65,7 +65,7 @@
     .loc { margin-top: 12px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
     .loc input { font: inherit; font-weight: 700; width: 110px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; color: var(--ink); text-align: center; }
     .loc button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; background: var(--yellow); color: var(--ink); }
-    .loc button#gps, .loc button#home { background: var(--green); color: var(--white); }
+    .loc button#home { background: var(--green); color: var(--white); }
 
     #clubs .wrap:last-child { padding-top: 10px; }
     #weather { padding: 24px 0 60px; }
@@ -158,7 +158,6 @@
         <form class="loc" id="loc">
           <input id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="ZIP code" aria-label="ZIP code">
           <button type="submit">Go</button>
-          <button type="button" id="gps">My location</button>
           <button type="button" id="home">Longview</button>
         </form>
         <p class="err" id="err"></p>
@@ -332,16 +331,6 @@ document.getElementById('loc').addEventListener('submit', e => {
       load({ lat: +p.latitude, lon: +p.longitude, name: p['place name'] + ', ' + p['state abbreviation'] });
     })
     .catch(() => fail("Couldn't find ZIP code " + zip + '.'));
-});
-document.getElementById('gps').addEventListener('click', () => {
-  if (!navigator.geolocation) return fail('This browser can\'t share your location. Type a ZIP code instead.');
-  fail('Tap Allow when your browser asks for your location.');   // cleared once the weather loads
-  navigator.geolocation.getCurrentPosition(
-    pos => load({ lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3), name: 'Your location' }),
-    e => fail(e.code === 1
-      ? 'Location is turned off for this site or this browser. Turn it on in your settings, or type a ZIP code.'
-      : "Your device couldn't find your location. Try again, or type a ZIP code."),
-    { maximumAge: 600000 });   // no time limit: it would run out while the browser's popup waits for an answer
 });
 document.getElementById('home').addEventListener('click', () => load(HOME));
 
