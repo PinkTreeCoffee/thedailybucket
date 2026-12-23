@@ -57,6 +57,7 @@
 
     .weather { text-align: center; }
     .weather p { margin: 8px 0 0; font-weight: 700; }
+    #forecast b { font-size: 20px; font-weight: 800; }
     .weather .err { color: #B4471F; }
     .days { display: inline-flex; justify-content: center; gap: 2px; background: var(--green); border-radius: 16px; padding: 3px; max-width: 100%; }
     .days button { font: inherit; font-size: 14px; font-weight: 800; border: 0; background: transparent; color: var(--white); padding: 4px 12px; border-radius: 13px; cursor: pointer; line-height: 1.2; white-space: nowrap; }
@@ -199,15 +200,15 @@ const LADDER = [
   ['8 iron', 120], ['7 iron', 130], ['6 iron', 140], ['5 iron', 150], ['4 iron', 160],
   ['7 hybrid', 170], ['5 wood', 180], ['3 wood', 190], ['Driver', 200]
 ];
-// City buttons: label, then the place. The first one is the default (Mint Valley).
+// City buttons: label, then the place. The first one is the default (Mint Valley). Only US cities have a ZIP.
 const CITIES = [
-  ['Longview', { lat: 46.14, lon: -122.94, name: 'Longview, WA' }],
-  ['Portland', { lat: 45.52, lon: -122.68, name: 'Portland, OR' }],
-  ['Seattle',  { lat: 47.61, lon: -122.33, name: 'Seattle, WA' }],
-  ['LA',       { lat: 34.05, lon: -118.24, name: 'Los Angeles, CA' }],
-  ['Chicago',  { lat: 41.88, lon: -87.63,  name: 'Chicago, IL' }],
-  ['DC',       { lat: 38.91, lon: -77.04,  name: 'Washington, DC' }],
-  ['NY',       { lat: 40.71, lon: -74.01,  name: 'New York, NY' }],
+  ['Longview', { lat: 46.14, lon: -122.94, name: 'Longview, WA', zip: '98632' }],
+  ['Portland', { lat: 45.52, lon: -122.68, name: 'Portland, OR', zip: '97204' }],
+  ['Seattle',  { lat: 47.61, lon: -122.33, name: 'Seattle, WA', zip: '98101' }],
+  ['LA',       { lat: 34.05, lon: -118.24, name: 'Los Angeles, CA', zip: '90012' }],
+  ['Chicago',  { lat: 41.88, lon: -87.63,  name: 'Chicago, IL', zip: '60601' }],
+  ['DC',       { lat: 38.91, lon: -77.04,  name: 'Washington, DC', zip: '20001' }],
+  ['NY',       { lat: 40.71, lon: -74.01,  name: 'New York, NY', zip: '10001' }],
   ['Tokyo',    { lat: 35.68, lon: 139.69,  name: 'Tokyo' }],
   ['Fukuoka',  { lat: 33.59, lon: 130.40,  name: 'Fukuoka' }],
   ['Seoul',    { lat: 37.57, lon: 126.98,  name: 'Seoul' }],
@@ -262,8 +263,9 @@ function showDay() {
   document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', +b.dataset.day === day));
   const label = day === 1 ? '' : new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   document.getElementById('wx').textContent = 'Adjusted for ' + (day === 1 ? 'the weather' : label) + ' in ' + place.name + ' ▾';
-  document.getElementById('forecast').textContent = Math.round(low) + '–' + Math.round(high) + '°F · ' +
+  document.getElementById('forecast').innerHTML = '<b></b><br>' + Math.round(low) + '–' + Math.round(high) + '°F · ' +
     (rain > RAIN_IN ? rain.toFixed(2) + ' in rain' : 'dry') + ' · wind ' + Math.round(wind) + ' mph';
+  document.querySelector('#forecast b').textContent = place.name;
   show(w);
 }
 
@@ -328,6 +330,7 @@ function load(where) {
       data = j; place = where;
       try { localStorage.setItem('dbPlace', JSON.stringify(where)); } catch (e) {}
       document.querySelectorAll('#cities button').forEach(b => b.classList.toggle('on', CITIES[b.dataset.city][1].name === place.name));
+      document.getElementById('zip').value = where.zip || '';
       buttons(); showDay();
     })
     .catch(() => {
@@ -345,7 +348,7 @@ document.getElementById('loc').addEventListener('submit', e => {
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(z => {
       const p = z.places[0];
-      load({ lat: +p.latitude, lon: +p.longitude, name: p['place name'] + ', ' + p['state abbreviation'] });
+      load({ lat: +p.latitude, lon: +p.longitude, name: p['place name'] + ', ' + p['state abbreviation'], zip });
     })
     .catch(() => fail("Couldn't find ZIP code " + zip + '.'));
 });
