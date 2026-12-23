@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Range | The Daily Bucket</title>
+<title>Club Distances: How Far to Hit Each Club Today | The Daily Bucket</title>
 <meta name="theme-color" content="#2C4E68">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="How far each club needs to carry in today's weather, with range balls and on the course from the red, white and blue tees.">
+<meta name="description" content="How far should you hit each club today? Carry distances for every club, wedge to driver, adjusted for your local weather.">
+<meta property="og:title" content="How far should you hit each club today?">
+<meta property="og:description" content="Carry distances for every club, wedge to driver, adjusted for your local weather.">
+<meta property="og:image" content="https://thedailybucket.com/images/og.jpg">
 <style>
     :root {
       --green: #2C4E68;
@@ -41,12 +44,12 @@
 
     /* Short on purpose: every club has to fit on the first screen, on a phone too. */
     .hero { background: var(--green); color: var(--white); padding: 6px 0 10px; text-align: center; }
-    .hero h1 { font-size: 20px; }
+    .hero h1 { font-size: clamp(17px, 4.75vw, 26px); }
     .top { display: flex; align-items: baseline; justify-content: center; gap: 4px 14px; flex-wrap: wrap; }
+    .top { margin-top: 3px; }
     .toggles { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
     .toggles button { font: inherit; font-size: 14px; font-weight: 800; padding: 4px 14px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.5); background: transparent; color: rgba(255, 255, 255, 0.8); cursor: pointer; }
     .toggles button[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
-    .num { font-size: 34px; color: var(--yellow); vertical-align: -3px; }
     .wx { color: var(--white); font-size: 14px; font-weight: 700; opacity: 0.95; }
 
     .weather { text-align: center; }
@@ -78,7 +81,7 @@
     th.on { background: #FFFBE0; color: var(--ink); }
     .tee { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; border: 1px solid #9AA9A0; vertical-align: 0; }
     #ladder th, #ladder td { padding: 0 14px; line-height: 1.3; white-space: nowrap; }
-    #ladder tr { height: clamp(30px, calc((100vh - 190px) / 14), 54px); height: clamp(30px, calc((100svh - 190px) / 14), 54px); }   /* rows grow to fill the first screen */
+    #ladder tr { height: clamp(28px, calc((100vh - 206px) / 14), 54px); height: clamp(28px, calc((100svh - 206px) / 14), 54px); }   /* rows grow to fill the first screen */
     #ladder td { font-size: clamp(16px, 2.1vh, 20px); } #ladder td.need { font-size: clamp(17px, 2.3vh, 22px); }
     @media (max-width: 560px) {
       .days { display: flex; } .days button { flex: 1 1 auto; font-size: 12px; padding: 4px 3px; } .days button small { font-size: 11px; }
@@ -99,6 +102,14 @@
     footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; width: min(1120px, 100% - 40px); }
     footer a { color: var(--yellow); text-decoration: none; font-weight: 700; }
     @media (max-width: 370px) { #ladder td.need small { display: none; } .days button { font-size: 11px; padding: 4px 1px; } .days button small { font-size: 9px; } .loc input { width: 80px; } .loc input, .loc button { padding: 8px; font-size: 12px; } }
+    @media (max-width: 700px) and (min-width: 561px) { #ladder th, #ladder td { padding: 0 10px; } }
+    @media (max-width: 370px) { #ladder th:nth-child(2) { white-space: normal; } }
+    @media (max-width: 340px) { #ladder td { font-size: 12px; } #ladder th { font-size: 9px; } }
+    /* Six columns: more room on a laptop, and only today's number on a phone. */
+    #clubs .wrap:last-child { width: min(860px, 100% - 40px); }
+    @media (max-width: 860px) { td.course small { display: none; } }
+    @media (max-width: 560px) { #clubs .wrap:last-child { width: calc(100% - 24px); } #ladder td.need small { display: none; } #ladder th:nth-child(2) { white-space: normal; line-height: 1.15; } }
+    @media (max-width: 340px) { #ladder th, #ladder td { padding: 0 2px; } #ladder td { font-size: 11.5px; } #ladder td.need { font-size: 13px; } #ladder .tee { display: none; } }
   </style>
   <link rel="stylesheet" href="/app.css">
   <script type="speculationrules">{ "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }</script>
@@ -108,7 +119,7 @@
     <div class="wrap">
       <a class="brand" href="/"><img src="/images/bucket.png" alt=""><span>The <b>Daily</b> Bucket</span></a>
       <nav>
-        <a class="here" href="/range/">The Range</a>
+        <a class="here" href="/distances/">Club Distances</a>
         <a href="/sessions/">Sessions</a>
         <a class="hide-sm" href="/#videos">Videos</a>
         <a class="hide-sm" href="/#about">About</a>
@@ -121,7 +132,8 @@
   <section class="screen" id="clubs">
   <div class="hero">
     <div class="wrap">
-      <div class="top"><h1>Weather+ <span class="num" id="cushion">&nbsp;</span></h1><a class="wx" href="#weather" id="wx">Checking the weather…</a></div>
+      <h1>How far should you hit each club today?</h1>
+      <div class="top"><a class="wx" href="#weather" id="wx">Checking the weather…</a></div>
       <div class="toggles">
         <button type="button" data-part="weather" aria-pressed="true">Weather <span></span></button>
         <button type="button" data-part="device" aria-pressed="true">Device <span></span></button>
@@ -156,10 +168,11 @@
         <tr><td>Rain</td><td>+1%</td></tr>
       </table>
       <details><summary>How it works</summary>
-        <p><b>Need</b> is the carry that clears each club with range balls. The small number is the full rung. ≤80 means 80 or under.</p>
-        <p><b>Red, White and Blue</b> are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Tap a tee to use it.</p>
+        <p><b>Range ball</b> is how far to carry each club at the driving range. The small number is the full rung. ≤80 means 80 or under.</p>
+        <p><b>Red, White, Blue and Black</b> are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.</p>
         <p><b>Weather</b> takes off for cold and rain, going by the coldest hour from 11 AM to 2 PM. These are rule-of-thumb numbers.</p>
-        <p><b>Device</b> takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes Need.</p>
+        <p><b>Device</b> takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.</p>
+        <p><b>On the course?</b> Turn Device off and use your tee color. The tee columns only take off the weather.</p>
         <p>Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
       </details>
     </div>
@@ -184,11 +197,12 @@ const LADDER = [
 const HOME = { lat: 46.14, lon: -122.94, name: 'Longview, WA' };   // default: Mint Valley
 const COURSE_EXTRA = 10;            // a real ball carries about 10 yards farther than Mint Valley's range balls
 // Course targets by tee, scaled from the white tees by typical course length
-// (red about 5,300 yards, white about 6,200, blue about 6,700).
+// (red about 5,300 yards, white about 6,200, blue about 6,700). Black is set by a 250 driver.
 const TEES = [
   { name: 'Red',   color: '#D62828', scale: 0.85 },
   { name: 'White', color: '#FFFFFF', scale: 1 },
-  { name: 'Blue',  color: '#1D4ED8', scale: 1.08 }
+  { name: 'Blue',  color: '#1D4ED8', scale: 1.08 },
+  { name: 'Black', color: '#111111', scale: 250 / 210 }   // a 250 driver, the rest stepping down with it
 ];
 const RAIN_IN = 0.01;               // more than this much rain from 11 to 2 counts as a rainy session
 
@@ -227,8 +241,8 @@ function buttons() {
 function showDay() {
   const date = dates()[day], { low, high, rain, wind, w } = window11to2(date);
   document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', +b.dataset.day === day));
-  const label = day === 1 ? 'Today' : new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  document.getElementById('wx').textContent = label + ' in ' + place.name + ' ▾';
+  const label = day === 1 ? '' : new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  document.getElementById('wx').textContent = 'Adjusted for ' + (day === 1 ? 'the weather' : label) + ' in ' + place.name + ' ▾';
   document.getElementById('forecast').textContent = Math.round(low) + '–' + Math.round(high) + '°F · ' +
     (rain > RAIN_IN ? rain.toFixed(2) + ' in rain' : 'dry') + ' · wind ' + Math.round(wind) + ' mph';
   show(w);
@@ -248,25 +262,24 @@ document.querySelectorAll('.toggles button').forEach(b => b.addEventListener('cl
 function show(w) {
   weather = w;
   const pct = total(w), course = on.weather ? w : 0;   // the device margin is only for range numbers
-  document.getElementById('cushion').textContent = pct + '%';
   document.querySelectorAll('.toggles button').forEach(b => {
     const part = b.dataset.part;
     b.setAttribute('aria-pressed', on[part]);
     b.querySelector('span').textContent = on[part] ? (part === 'weather' ? w : MARGIN) + '%' : 'off';
   });
-  let rows = '<tr><th>Club</th><th>Need</th>' +
+  let rows = '<tr><th>Club</th><th>Range ball</th>' +
     TEES.map((t, k) => `<th class="pick${k === tee ? ' on' : ''}" data-tee="${k}"><span class="tee" style="background:${t.color}"></span>${t.name}</th>`).join('') + '</tr>';
   for (const [name, rung, under] of LADDER) {
     const white = rung + COURSE_EXTRA;
     const tees = TEES.map(t => Math.round(white * t.scale));
     if (under) {
-      rows += `<tr><td class="club">${name}</td><td class="need">≤${rung}</td>` +
+      rows += `<tr><td class="club">${name}</td><td class="need">≤${Math.round(rung * TEES[tee].scale)}</td>` +
         tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">≤${y}</td>`).join('') + '</tr>';
       continue;
     }
     const r = Math.round(rung * TEES[tee].scale);   // range rung for the picked tees
     rows += `<tr><td class="club">${name}</td><td class="need">${pct ? `<small>${r}</small>` : ''}${less(r, pct)}</td>` +
-      tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course ? `<small>${y}</small>` : ''}${less(y, course)}+</td>`).join('') + '</tr>';
+      tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course ? `<small>${y}</small>` : ''}${less(y, course)}${name === 'Driver' ? '+' : ''}</td>`).join('') + '</tr>';
   }
   document.getElementById('ladder').innerHTML = rows;
   document.querySelectorAll('#ladder .pick').forEach(c => c.addEventListener('click', () => {

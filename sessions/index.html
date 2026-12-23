@@ -106,7 +106,7 @@
     <div class="wrap">
       <a class="brand" href="/"><img src="/images/bucket.png" alt=""><span>The <b>Daily</b> Bucket</span></a>
       <nav>
-        <a href="/range/">The Range</a>
+        <a href="/distances/">Club Distances</a>
         <a class="here" href="/sessions/">Sessions</a>
         <a class="hide-sm" href="/#videos">Videos</a>
         <a class="hide-sm" href="/#about">About</a>
@@ -226,8 +226,8 @@ async function main() {
   go(Math.max(0, sessions.findIndex(s => s.date === want)), 0);
   el('newer').onclick = () => go(at - 1, -1);
   el('older').onclick = () => go(at + 1, 1);
-  // The Range sits to the left of the newest session.
-  onSwipe(() => go(at + 1, 1), () => at ? go(at - 1, -1) : location.assign('/range/'));
+  // Club Distances sits to the left of the newest session.
+  onSwipe(() => go(at + 1, 1), () => at ? go(at - 1, -1) : location.assign('/distances/'));
 }
 document.getElementById('year').textContent = new Date().getFullYear();
 main().catch(() => { el('sub').textContent = "Couldn't load the sessions. Try again in a few minutes."; });
