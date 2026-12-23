@@ -26,7 +26,8 @@ const WORDS = [
   ['Driver', 'ドライバー', '드라이버', '一号木'],
   // Club Distances
   ['How far should you hit each club today?', '今日は各クラブで何ヤード打つ？', '오늘 클럽별로 얼마나 쳐야 할까요?', '今天每支球杆该打多远？'],
-  ['Type what you know. The rest fills in.', 'わかる距離を入力。残りは自動。', '아는 거리만 입력하면 나머지는 자동.', '填你知道的，其余自动补全。'],
+  ['My driver', 'ドライバー', '내 드라이버', '我的一号木'],
+  ['The rest fills in.', '残りは自動入力', '나머지는 자동 입력', '其余自动补全'],
   ['Checking the weather…', '天気を確認中…', '날씨 확인 중…', '正在查询天气…'],
   ['No weather right now', '天気を取得できません', '지금은 날씨를 불러올 수 없어요', '暂时无法获取天气'],
   ['My yards', '自分の距離', '내 거리', '我的码数'],
@@ -53,7 +54,7 @@ const WORDS = [
   ['is how far to carry each club at the driving range. Range balls fly about 10 yards shorter than a real ball, so 10 yards come off each club. The small number is before weather and device. ≤80 means 80 or under.', 'は、練習場で各クラブに必要なキャリーです。レンジ球は本物のボールより約10ヤード飛ばないので、各クラブから10ヤード引いています。小さい数字は天気と計測器の分を引く前の距離、≤80は80ヤード以下という意味です。', ': 연습장에서 클럽별로 보내야 하는 캐리입니다. 연습공은 실제 공보다 약 10야드 덜 나가므로 클럽마다 10야드를 뺍니다. 작은 숫자는 날씨와 측정기를 빼기 전 거리이고, ≤80은 80야드 이하라는 뜻입니다.', '：在练习场每支球杆需要的飞行距离。练习球比正式比赛球近约10码，所以每支球杆减去10码。小号数字是扣除天气和设备之前的距离，≤80表示80码或以下。'],
   ['Red, White, Blue and Black', '赤・白・青・黒', '레드, 화이트, 블루, 블랙', '红、白、蓝、黑'],
   ['are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.', 'は、コースボールでのキャリーで、レンジ球より約10ヤード長くなります。白は平均的な男性ゴルファー、赤はその約85%、青は約108%。黒はドライバー250ヤードの飛ばし屋向けです。ティーをタップして選びます。', ': 코스에서 실제 공으로 치는 캐리로, 연습공보다 약 10야드 더 나갑니다. 화이트는 평균 남성 골퍼, 레드는 그 약 85%, 블루는 약 108%입니다. 블랙은 드라이버 250야드 장타자용입니다. 티를 눌러 선택하세요.', '：在球场用正式比赛球的飞行距离，比练习球远约10码。白梯是普通男性球手，红梯约为其85%，蓝梯约为108%。黑梯适合一号木能打250码的长打者。点选梯台即可使用。'],
-  ["is for your own numbers. Type how far you carry a club on the course and the rest fill in around it. The more you type, the closer it gets. They're saved on this device only.", 'は、自分の飛距離用です。コースでのキャリーを入力すると、残りのクラブが自動で埋まります。入力するほど正確になります。この端末だけに保存されます。', ': 내 거리를 넣는 곳입니다. 코스에서의 캐리를 입력하면 나머지 클럽이 자동으로 채워집니다. 많이 입력할수록 정확해집니다. 이 기기에만 저장됩니다.', '：填写你自己的距离。输入你在球场上的飞行距离，其余球杆会自动补全。填得越多越准确。只保存在本设备上。'],
+  ["is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. They're saved on this device only.", 'は、自分の飛距離用です。コースでのドライバーのキャリーを入力すると、残りのクラブが自動で埋まります。距離がわかるクラブを直すと、前後のクラブも調整されます。この端末だけに保存されます。', ': 내 거리를 넣는 곳입니다. 코스에서의 드라이버 캐리를 입력하면 나머지 클럽이 자동으로 채워집니다. 잘 아는 클럽을 고치면 주변 클럽도 함께 조정됩니다. 이 기기에만 저장됩니다.', '：填写你自己的距离。输入你在球场上一号木的飞行距离，其余球杆会自动补全。修改你更清楚的球杆，相邻球杆会随之调整。只保存在本设备上。'],
   ['takes off for cold and rain, going by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. These are rule-of-thumb numbers.', 'は、寒さと雨の分を引きます。「今」は現在の天気、ほかの日は11時から14時で一番寒い時間が基準です。数字は目安です。', ': 추위와 비만큼 뺍니다. 지금은 현재 날씨, 다른 날은 오전 11시~오후 2시 중 가장 추운 시간을 기준으로 합니다. 대략적인 수치입니다.', '：按寒冷和下雨扣除。“现在”用当前天气，其他日子用上午11点到下午2点最冷的一小时。均为经验估算。'],
   ["takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.", 'は2%引きます。完璧な計測器はないので、機械の誤差で良いショットがミスにならないようにするためです。レンジ球の列だけが変わります。', ': 완벽한 측정기는 없으므로 2%를 뺍니다. 기계 때문에 좋은 샷이 미스가 되면 안 되니까요. 연습공 열에만 적용됩니다.', '：扣除2%，因为没有完美的测距设备，好球不该因为机器误差算失误。只影响练习球一列。'],
   ['On the course?', 'コースでは？', '코스에서는?', '在球场上？'],
