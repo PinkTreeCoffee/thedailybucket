@@ -73,25 +73,9 @@
     }
 
     /* Videos */
-    .videos-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 26px; }
-    .carousel-nav { display: flex; gap: 10px; }
-    .carousel-nav[hidden] { display: none; }
-    .carousel-nav button { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--green); background: transparent; color: var(--green); font-size: 20px; cursor: pointer; }
-    .carousel-nav button:hover { background: var(--green); color: var(--white); }
-    .carousel { --card: min(300px, calc((100svh - 330px) * 0.5625)); display: grid; grid-auto-flow: column; grid-auto-columns: var(--card); justify-content: safe center; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 6px 6px 24px; margin: 0 -6px; scroll-padding: 0 6px; scrollbar-width: thin; }
-    .video-card, .video-frame { position: relative; aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; background: var(--green); box-shadow: 0 10px 30px rgba(18, 33, 44, 0.15); scroll-snap-align: start; }
-    .video-card { border: 0; padding: 0; cursor: pointer; width: 100%; text-align: left; font-family: inherit; }
-    .video-card img { width: 100%; height: 100% !important; object-fit: cover; transition: transform 0.3s; }
-    .video-card:hover img { transform: scale(1.04); }
-    .video-card .play { position: absolute; top: 50%; left: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: var(--yellow); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
-    .video-card .play::after { content: ""; margin-left: 5px; border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent var(--ink); }
-    .video-card .title { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 14px 14px; color: var(--white); font-weight: 700; font-size: 15px; line-height: 1.3; background: linear-gradient(transparent, rgba(10, 22, 32, 0.88)); }
+    #videos { text-align: center; }
+    .video-frame { width: min(340px, 100%, calc((100svh - 300px) * 0.5625)); aspect-ratio: 9 / 16; margin: 22px auto; border-radius: var(--radius); overflow: hidden; background: var(--green); box-shadow: 0 10px 30px rgba(18, 33, 44, 0.15); }
     .video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
-    /* Only one video to show: everything lines up in the middle. */
-    #videos:has(.carousel > :only-child) { text-align: center; }
-    #videos:has(.carousel > :only-child) .videos-head { justify-content: center; }
-    .videos-more { margin-top: 22px; }
-    @media (max-width: 700px) { .carousel { --card: min(70vw, calc((100svh - 330px) * 0.5625)); --side: calc(50% + 6px - var(--card) / 2); padding-inline: var(--side); scroll-padding: 0; } .carousel > * { scroll-snap-align: center; } .carousel-nav { display: none; } }
 
     /* About */
     .about { background: var(--white); }
@@ -162,22 +146,13 @@
 
   <section class="screen mid" id="videos">
     <div class="wrap">
-      <div class="videos-head">
-        <div>
-          <p class="eyebrow">Videos</p>
-          <h2>Latest from the range</h2>
-        </div>
-        <div class="carousel-nav" hidden>
-          <button type="button" data-dir="-1" aria-label="Previous videos">&larr;</button>
-          <button type="button" data-dir="1" aria-label="Next videos">&rarr;</button>
-        </div>
+      <p class="eyebrow">Videos</p>
+      <h2>Latest from the range</h2>
+      <!-- YouTube's own uploads playlist, so this is always the newest video. -->
+      <div class="video-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UUsbA9yxnpoWz8hBcoe9dsBQ" title="The latest Daily Bucket video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
-      <div class="carousel" id="carousel">
-        <div class="video-frame">
-          <iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UUsbA9yxnpoWz8hBcoe9dsBQ" title="The Daily Bucket videos on YouTube" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        </div>
-      </div>
-      <p class="videos-more"><a class="btn btn-green" href="https://www.youtube.com/@Thedailybucketgolf/shorts" target="_blank" rel="noopener">See all on YouTube</a></p>
+      <p><a class="btn btn-green" href="https://www.youtube.com/@Thedailybucketgolf/shorts" target="_blank" rel="noopener">See all on YouTube</a></p>
     </div>
   </section>
 
@@ -228,64 +203,6 @@
 
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
-    // Video carousel: loads the latest uploads from /api/shorts (a Netlify function).
-    // If that fails, the single YouTube playlist player stays in place.
-    (function () {
-      var carousel = document.getElementById('carousel');
-      var nav = document.querySelector('.carousel-nav');
-      var loaded = false;
-      function play(card, id, title) {
-        var frame = document.createElement('div');
-        frame.className = 'video-frame';
-        var iframe = document.createElement('iframe');
-        iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0';
-        iframe.title = title;
-        iframe.allow = 'autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share';
-        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-        iframe.allowFullscreen = true;
-        frame.appendChild(iframe);
-        card.replaceWith(frame);
-      }
-      function build(videos) {
-        carousel.innerHTML = '';
-        videos.forEach(function (v) {
-          var card = document.createElement('button');
-          card.type = 'button';
-          card.className = 'video-card';
-          card.setAttribute('aria-label', 'Play: ' + v.title);
-          var img = document.createElement('img');
-          img.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg';
-          img.alt = '';
-          img.loading = 'lazy';
-          var icon = document.createElement('span');
-          icon.className = 'play';
-          var title = document.createElement('span');
-          title.className = 'title';
-          title.textContent = v.title;
-          card.append(img, icon, title);
-          card.addEventListener('click', function () { play(card, v.id, v.title); });
-          carousel.appendChild(card);
-        });
-        if (videos.length > 1) nav.hidden = false;
-      }
-      function load() {
-        if (loaded) return;
-        loaded = true;
-        fetch('/api/shorts')
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (data) { if (data && data.videos && data.videos.length) build(data.videos.slice(0, 15)); })
-          .catch(function () {});
-      }
-      nav.addEventListener('click', function (e) {
-        var btn = e.target.closest('button');
-        if (btn) carousel.scrollBy({ left: Number(btn.dataset.dir) * carousel.clientWidth * 0.8, behavior: 'smooth' });
-      });
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (entries, obs) {
-          if (entries[0].isIntersecting) { load(); obs.disconnect(); }
-        }, { rootMargin: '400px' }).observe(carousel);
-      } else { load(); }
-    })();
   </script>
 </body>
 </html>
