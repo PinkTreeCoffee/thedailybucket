@@ -24,7 +24,7 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--mist); line-height: 1.55; -webkit-font-smoothing: antialiased; }
-    .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+    .wrap { width: min(760px, 100% - 32px); margin: 0 auto; }
     h1, h2 { line-height: 1.1; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
     h2 { font-size: clamp(22px, 3vw, 28px); margin: 0 0 12px; }
 
@@ -77,17 +77,17 @@
     #clubs tr, #grid tr { height: clamp(30px, calc((100svh - var(--head) - 130px) / 14), 50px); }
     #clubs td, #clubs th, #grid td, #grid th { padding-top: 0; padding-bottom: 0; }
     .back { font-weight: 800; color: var(--green); }
-    @media (max-width: 560px) { .tiles { grid-template-columns: 1fr 1fr; gap: 8px; } #history th:nth-child(3), #history td:nth-child(3) { display: none; } #grid td, #grid th { padding-left: 4px; padding-right: 4px; } }
+    @media (max-width: 560px) { .tiles { grid-template-columns: 1fr 1fr; gap: 8px; } #history th:nth-child(3), #history td:nth-child(3) { display: none; } #grid td, #grid th { padding-left: 3px; padding-right: 3px; } }
+    @media (max-width: 389px) { th, td { padding-left: 4px; padding-right: 4px; font-size: 13px; } th { font-size: 9px; letter-spacing: 0; } #grid td.club { font-size: 12px; } #grid .tag { padding: 2px 4px; } #history td:nth-child(2) { font-size: 11px; } }
     .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--line); }
     .tag.cleared { color: var(--white); background: var(--green); border-color: var(--green); }
     .tag.miss { color: var(--miss); }
     @media (max-width: 560px) {
       th, td { padding: 9px 6px; font-size: 14px; } th { font-size: 10px; letter-spacing: 0.03em; } .tag { padding: 2px 6px; font-size: 10px; }
       th { white-space: normal; }
-      #ladder th:last-child, #ladder td:last-child { display: none; }   /* the misses are in Every shot */ #ladder td, #ladder th { padding: 0 8px; }
+      #ladder td, #ladder th { padding: 0 8px; }
       #shots td { font-size: 13px; }
     }
-    .scroll { overflow-x: auto; border-radius: var(--radius); }
     .video { margin: 0 auto; width: min(420px, 100%, calc((100svh - 160px) * 0.5625)); aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; background: var(--green-dark); box-shadow: 0 10px 30px rgba(18, 33, 44, 0.15); }
     .video iframe { width: 100%; height: 100%; border: 0; display: block; }
     .pending { background: var(--white); border: 2px dashed var(--line); border-radius: var(--radius); padding: 18px; color: var(--dim); font-weight: 600; }
@@ -96,6 +96,8 @@
     footer { background: var(--green-dark); color: rgba(255, 255, 255, 0.85); padding: 30px 0; font-size: 15px; }
     footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; width: min(1120px, 100% - 40px); }
     footer a { color: var(--yellow); text-decoration: none; font-weight: 700; }
+    @media (max-width: 340px) { #grid th:nth-child(6), #grid td:nth-child(6) { display: none; } .tag { letter-spacing: 0; } #history th:nth-child(5), #history td:nth-child(5) { display: none; } #clubs th, #clubs td { padding-left: 2px; padding-right: 2px; } }
+    @media (max-width: 560px) { table th:first-child, table td:first-child { padding-left: 10px !important; } table th:last-child, table td:last-child { padding-right: 10px !important; } }
   </style>
   <link rel="stylesheet" href="/app.css">
   <script type="speculationrules">{ "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }</script>
@@ -119,23 +121,27 @@
       <div class="wrap">
         <h2>Session library</h2>
         <div class="tiles" id="tiles"></div>
-        <div class="scroll"><table id="history"></table></div>
+        <table id="history"></table>
         <p class="rules" id="msg">Tap a session to open it. <a class="back" href="/sessions/">Back to the latest</a></p>
       </div>
     </section>
     <section class="screen">
       <div class="wrap">
         <h2>By club</h2>
-        <div class="scroll"><table id="clubs"></table></div>
-        <p class="rules">Best is the longest carry so far; for the sand wedge, the longest that stayed at 80 or under. Avg balls is how many it takes when the club clears.</p>
+        <table id="clubs"></table>
+        <p class="rules">Best is your longest carry. Avg balls is how many it takes to clear.</p>
       </div>
     </section>
     <section class="screen last">
       <div class="wrap">
-        <h2>Best carry, session by session</h2>
-        <div class="scroll"><table id="grid"></table></div>
-        <p class="rules">A number in a blue tag cleared that day. A dash means it wasn't hit or wasn't tracked.</p>
-        <p class="rules">A club is cleared when the carry reaches its rung or more, less the session's Weather+: 2% for any shot tracking app or device plus extra for cold or rain, all in one number (see <a href="/range/">The Range</a>). The small number is the rung and the big one is the target after Weather+. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
+        <h2>Last 5 sessions</h2>
+        <table id="grid"></table>
+        <p class="rules">Blue means it cleared that day.</p>
+        <details><summary>How it works</summary>
+          <p>A club clears when its carry reaches the number it needs that day. The sand wedge clears at 80 or under. Every other swing is a miss.</p>
+          <p>What it needs is the full rung minus Weather+, which covers cold, rain and the launch monitor's margin. See <a href="/range/">The Range</a>.</p>
+          <p>All carries are range balls.</p>
+        </details>
       </div>
     </section>
   </main>
@@ -165,10 +171,10 @@ async function main() {
     [all.length, 'sessions'],
     [sum(s => s.result.shots.length), 'balls hit'],
     [Math.max(...all.map(s => s.result.done)) + ' of ' + LADDER.length, 'most clubs cleared'],
-    [full.length ? Math.min(...full.map(s => s.result.total)) : '–', 'fewest balls to clear every club']
+    [full.length ? Math.min(...full.map(s => s.result.total)) : '–', 'fewest to clear all']
   ].map(([n, t]) => '<div><b>' + n + '</b>' + t + '</div>').join('');
 
-  el('history').innerHTML = '<tr><th>Date</th><th>Weather</th><th>Weather+</th><th>Cleared</th><th>First driver</th><th>Balls</th></tr>' + all.map(s => {
+  el('history').innerHTML = '<tr><th>Date</th><th>Weather</th><th>Weather+</th><th>Cleared</th><th>Driver</th><th>Balls</th></tr>' + all.map(s => {
     const w = s.weather, drive = s.result.shots.find(x => x.club === 'd');
     return '<tr data-date="' + s.date + '"><td><a href="/sessions/?d=' + s.date + '">' + shortDate(s.date) + '</a></td><td class="dimtxt">' +
       (w ? w.low + '–' + w.high + '°' + (w.rain > 0.01 ? ' rain' : '') : '') + '</td><td>' + (w ? w.cushion + '%' : '') + '</td><td class="ok">' + s.result.done + '</td><td>' +
@@ -185,8 +191,9 @@ async function main() {
       cleared.length + ' of ' + hit.length + '</td><td>' + (cleared.length ? (cleared.reduce((n, c) => n + c.balls, 0) / cleared.length).toFixed(1) : '–') + '</td></tr>';
   }).join('');
 
-  el('grid').innerHTML = '<tr><th>Club</th>' + all.map(s => '<th>' + shortDate(s.date) + '</th>').join('') + '</tr>' + LADDER.map(club =>
-    '<tr><td class="club">' + club.name + '</td>' + all.map(s => {
+  const last = all.slice(0, 5);   // five columns always fit on a phone
+  el('grid').innerHTML = '<tr><th>Club</th>' + last.map(s => '<th>' + shortDate(s.date) + '</th>').join('') + '</tr>' + LADDER.map(club =>
+    '<tr><td class="club">' + club.name + '</td>' + last.map(s => {
       const b = bestIn(s, club), c = s.result.clubs.find(c => c.id === club.id);
       return b === null ? '<td class="dimtxt">–</td>' : c.cleared ? '<td><span class="tag cleared">' + Math.round(b) + '</span></td>' : '<td class="dimtxt">' + Math.round(b) + '</td>';
     }).join('') + '</tr>').join('');

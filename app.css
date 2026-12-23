@@ -24,3 +24,14 @@ nav a:active, .btn:active, button:active { transform: scale(0.96); }
   html { scroll-behavior: auto; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* Text: no one-word last lines, and the long explanations stay folded up until tapped. */
+h1, h2, p { text-wrap: balance; }
+details { margin-top: 18px; }
+details p { text-wrap: pretty; font-size: 15px; margin: 10px 0 0; }
+summary { cursor: pointer; font-weight: 800; color: var(--green); }
+@media (max-width: 560px) {
+  footer { padding: 18px 0 !important; }
+  footer .wrap { flex-wrap: nowrap !important; gap: 8px !important; font-size: clamp(10px, 3.1vw, 13px); white-space: nowrap; }
+  .screen.last { min-height: calc(100svh - var(--head) - 57px); }
+}

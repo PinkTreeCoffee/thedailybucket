@@ -89,12 +89,16 @@
     }
     @media (max-width: 560px) { th, td { padding: 10px 6px; } th { font-size: 11px; letter-spacing: 0.04em; } .tee { margin-right: 3px; } }
     @media (max-width: 389px) { .wrap { width: calc(100% - 24px); } #ladder th, #ladder td { padding: 0 3px; } #ladder td { font-size: 13px; } }
-    .rules { color: var(--dim); font-size: 15px; margin-top: 14px; }
-    .rules table { margin-top: 10px; box-shadow: none; border: 1px solid var(--line); }
+
+    .made { margin-top: 22px; }
+    .made th, .made td { padding: 9px 16px; }
+    .made tr:last-child td { border-bottom: 0; }
+    @media (max-width: 560px) { .loc { flex-wrap: nowrap; gap: 6px; } .loc input { width: 92px; } .loc input, .loc button { padding: 8px 11px; font-size: 14px; white-space: nowrap; } }
 
     footer { background: var(--green-dark); color: rgba(255, 255, 255, 0.85); padding: 30px 0; font-size: 15px; }
     footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; width: min(1120px, 100% - 40px); }
     footer a { color: var(--yellow); text-decoration: none; font-weight: 700; }
+    @media (max-width: 370px) { #ladder td.need small { display: none; } .days button { font-size: 11px; padding: 4px 1px; } .days button small { font-size: 9px; } .loc input { width: 80px; } .loc input, .loc button { padding: 8px; font-size: 12px; } }
   </style>
   <link rel="stylesheet" href="/app.css">
   <script type="speculationrules">{ "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }</script>
@@ -137,29 +141,27 @@
         <form class="loc" id="loc">
           <input id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="ZIP code" aria-label="ZIP code">
           <button type="submit">Go</button>
-          <button type="button" id="gps">Use my location</button>
+          <button type="button" id="gps">My location</button>
           <button type="button" id="home">Longview</button>
         </form>
         <p class="err" id="err"></p>
       </div>
 
-      <div class="rules">
-        <p><b>Range balls:</b> Need is the carry that clears each club, as the app shows it, rounded to the yard (≤80 means 80 or under). The small number is the full rung before Weather+ takes anything off. The Weather and Device buttons at the top turn each handicap on or off.</p>
-        <p><b>On the course:</b> Red, White and Blue are carries with a real ball in that day's weather, about 10 yards more per club than range balls on a normal day. White is the average male golfer, red is usually women and newer players (about 85% of white), and blue is strong or low-handicap players (about 108%). The Device handicap doesn't change these. Tap a tee column to light it up; Need follows it.</p>
-        <table>
-          <tr><th>Weather+ is made of</th><th>Adds</th></tr>
-          <tr><td>Device: shot tracker margin of error</td><td>2%</td></tr>
-          <tr><td>50°F or warmer</td><td>+0%</td></tr>
-          <tr><td>40s</td><td>+1%</td></tr>
-          <tr><td>30s</td><td>+2%</td></tr>
-          <tr><td>Below 30°F</td><td>+3%</td></tr>
-          <tr><td>Rain during the session</td><td>+1%</td></tr>
-        </table>
-        <h2>Why the 2%</h2>
-        <p>The Device handicap is 2% for any shot tracking app or device. No tracker is perfect: carry is worked out from ball speed, launch and spin, and range balls make that harder. The course columns leave the 2% out and take off the weather only.</p>
-        <p>It matters more than it sounds. Golf runs on confidence. If you hit a 6 iron 138 and the screen says you missed 140, you can't tell if the swing was short or the machine was. A margin of error is real: you can be hitting exactly what you want and still be told you're not, because of the machine, and that stress carries into the next swing. Counting anything inside the margin as a clear keeps the focus on the swing instead of the screen.</p>
-        <p>Cold air is denser and a cold ball is less lively, so the ball flies shorter. Wet grass and wet balls take a little more. These are rule-of-thumb numbers, not a measurement of your swing. The coldest hour between 11 AM and 2 PM sets the band. Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
-      </div>
+      <table class="made">
+        <tr><th>Weather+ is made of</th><th>Takes off</th></tr>
+        <tr><td>Device margin</td><td>2%</td></tr>
+        <tr><td>40s</td><td>1%</td></tr>
+        <tr><td>30s</td><td>2%</td></tr>
+        <tr><td>Below 30°F</td><td>3%</td></tr>
+        <tr><td>Rain</td><td>+1%</td></tr>
+      </table>
+      <details><summary>How it works</summary>
+        <p><b>Need</b> is the carry that clears each club with range balls. The small number is the full rung. ≤80 means 80 or under.</p>
+        <p><b>Red, White and Blue</b> are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Tap a tee to use it.</p>
+        <p><b>Weather</b> takes off for cold and rain, going by the coldest hour from 11 AM to 2 PM. These are rule-of-thumb numbers.</p>
+        <p><b>Device</b> takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes Need.</p>
+        <p>Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
+      </details>
     </div>
   </section>
   </main>
@@ -228,7 +230,7 @@ function showDay() {
   const label = day === 1 ? 'Today' : new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   document.getElementById('wx').textContent = label + ' in ' + place.name + ' ▾';
   document.getElementById('forecast').textContent = Math.round(low) + '–' + Math.round(high) + '°F · ' +
-    (rain > RAIN_IN ? rain.toFixed(2) + ' in of rain' : 'dry') + ' · wind up to ' + Math.round(wind) + ' mph';
+    (rain > RAIN_IN ? rain.toFixed(2) + ' in rain' : 'dry') + ' · wind ' + Math.round(wind) + ' mph';
   show(w);
 }
 

@@ -24,7 +24,7 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--mist); line-height: 1.55; -webkit-font-smoothing: antialiased; }
-    .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+    .wrap { width: min(760px, 100% - 32px); margin: 0 auto; }
     h1, h2 { line-height: 1.1; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
     h2 { font-size: clamp(22px, 3vw, 28px); margin: 0 0 12px; }
 
@@ -69,18 +69,25 @@
     #ladder td, #ladder th { padding-top: 0; padding-bottom: 0; line-height: 1.35; }
     #ladder tr { height: clamp(30px, calc((100svh - var(--head) - 100px) / 14), 54px); }   /* all 13 clubs on one screen */
     .dimtxt { color: var(--dim); }
-    #ladder td:last-child { white-space: normal; text-align: left; min-width: 280px; }
-    #ladder th:last-child { text-align: left; }
-    .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--line); }
-    .tag.cleared { color: var(--white); background: var(--green); border-color: var(--green); }
-    .tag.miss { color: var(--miss); }
+    #ladder td { font-size: clamp(15px, 2.1vh, 19px); }
+    #ladder td b, #ladder .ok { font-size: 1.1em; }
+    /* Every shot: one row per club, one tag per swing */
+    .key { margin: 0 0 12px; font-size: 14px; color: var(--dim); font-weight: 600; }
+    .key .shot { margin-right: 6px; }
+    .shots { background: var(--white); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(18, 33, 44, 0.08); padding: 4px 16px; }
+    .group { display: grid; grid-template-columns: 150px 1fr; gap: 4px 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .group:last-child { border-bottom: 0; }
+    .group > div { display: flex; flex-wrap: wrap; gap: 6px; }
+    .shot { display: inline-block; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .shot small { font-size: 11px; font-weight: 600; color: var(--dim); margin-left: 3px; }
+    .shot.hit { background: var(--green); border-color: var(--green); color: var(--white); }
+    .shot.hit small { color: rgba(255, 255, 255, 0.8); }
     @media (max-width: 560px) {
-      th, td { padding: 9px 6px; font-size: 14px; } th { font-size: 10px; letter-spacing: 0.03em; } .tag { padding: 2px 6px; font-size: 10px; }
-      th { white-space: normal; }
-      #ladder th:last-child, #ladder td:last-child { display: none; }   /* the misses are in Every shot */ #ladder td, #ladder th { padding: 0 8px; }
-      #shots td { font-size: 13px; }
+      th, td { padding: 9px 10px; font-size: 14px; } th { font-size: 11px; letter-spacing: 0.05em; }
+      .group { grid-template-columns: 1fr; padding: 10px 0; }
     }
-    .scroll { overflow-x: auto; border-radius: var(--radius); }
+    @media (max-width: 560px) { #ladder th, #ladder td { padding: 0 8px; } #ladder th:first-child, #ladder td:first-child { padding-left: 14px; } #ladder th:last-child, #ladder td:last-child { padding-right: 14px; } }
+    @media (max-width: 389px) { #ladder th, #ladder td { padding: 0 5px; } #ladder td { font-size: 14px; } }
     .video { margin: 0 auto; width: min(420px, 100%, calc((100svh - 160px) * 0.5625)); aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; background: var(--green-dark); box-shadow: 0 10px 30px rgba(18, 33, 44, 0.15); }
     .video iframe { width: 100%; height: 100%; border: 0; display: block; }
     .pending { background: var(--white); border: 2px dashed var(--line); border-radius: var(--radius); padding: 18px; color: var(--dim); font-weight: 600; }
@@ -89,6 +96,7 @@
     footer { background: var(--green-dark); color: rgba(255, 255, 255, 0.85); padding: 30px 0; font-size: 15px; }
     footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; width: min(1120px, 100% - 40px); }
     footer a { color: var(--yellow); text-decoration: none; font-weight: 700; }
+    @media (max-width: 340px) { #ladder .needsm { display: none; } #ladder th { font-size: 10px; letter-spacing: 0; } }
   </style>
   <link rel="stylesheet" href="/app.css">
   <script type="speculationrules">{ "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }</script>
@@ -114,7 +122,6 @@
       <p class="sub" id="sub">&nbsp;</p>
       <div class="num" id="num">&nbsp;</div>
       <div class="lab" id="lab">Balls to clear the ladder</div>
-      <div class="note" id="note">&nbsp;</div>
       <div class="note" id="wx">&nbsp;</div>
       <div class="note" id="tee"></div>
       <div class="picker">
@@ -129,20 +136,21 @@
   <main>
     <section class="screen">
       <div class="wrap slide">
-        <h2>Highlights: the clearing shots</h2>
+        <h2>Highlights</h2>
         <div id="highlight"></div>
       </div>
     </section>
     <section class="screen">
       <div class="wrap slide">
         <h2>The ladder</h2>
-        <div class="scroll"><table id="ladder"></table></div>
+        <table id="ladder"></table>
       </div>
     </section>
     <section class="screen last">
       <div class="wrap slide">
         <h2>Every shot</h2>
-        <div class="scroll"><table id="shots"></table></div>
+        <p class="key"><span class="shot hit">Cleared</span><span class="shot">Miss</span> L and R are yards off line</p>
+        <div class="shots" id="shots"></div>
       </div>
     </section>
   </main>
@@ -159,10 +167,7 @@
 <script>
 function side(y) {
   const r = Math.round(y);
-  return r === 0 ? 'straight' : Math.abs(r) + (r < 0 ? ' left' : ' right');
-}
-function prettyDate(d) {
-  return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  return r ? '<small>' + Math.abs(r) + (r < 0 ? ' L' : ' R') + '</small>' : '';
 }
 function embed(id) {
   return '<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1&rel=0' +
@@ -170,46 +175,34 @@ function embed(id) {
 }
 
 function show(session, result) {
-  el('sub').textContent = prettyDate(session.date) + (session.place ? ' · ' + session.place : '') + ' · ' + result.shots.length + ' balls';
+  el('sub').textContent = new Date(session.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + ' · ' + result.shots.length + ' balls';
   el('num').textContent = result.done === LADDER.length ? result.total : result.done + ' of ' + LADDER.length;
   el('lab').textContent = result.done === LADDER.length ? 'Balls to clear the ladder' : 'Clubs cleared';
   const w = session.weather, cush = (w && w.cushion) || 0;
   el('wx').textContent = w
-    ? w.low + '–' + w.high + '°F · ' + (w.rain > 0.01 ? w.rain.toFixed(2) + ' in of rain' : 'dry') + (w.wind == null ? '' : ' · wind up to ' + w.wind + ' mph') +
+    ? w.low + '–' + w.high + '°F · ' + (w.rain > 0.01 ? w.rain.toFixed(2) + ' in rain' : 'dry') +
       (cush ? ' · Weather+ ' + cush + '%' : '')
     : '';
-  el('note').textContent = result.done === LADDER.length
-    ? 'A perfect bucket is ' + LADDER.length + '. ' + result.leftover + ' balls left over.'
-    : result.total + ' balls used on the ladder.';
 
   // The first driver swing stands in for the first tee shot of a round.
   const drive = result.shots.find(s => s.club === 'd');
   el('tee').textContent = drive
-    ? 'First driver swing: ' + Math.round(drive.carry) + ' yards, ' + (clears(BY_ID.d, drive.carry, cush) ? 'cleared.' : 'not cleared.')
+    ? 'First driver: ' + Math.round(drive.carry) + ' yards, ' + (clears(BY_ID.d, drive.carry, cush) ? 'cleared' : 'not cleared')
     : '';
 
   el('highlight').innerHTML = session.highlight ? embed(session.highlight) : '<div class="pending">Highlight video coming soon.</div>';
 
-  el('ladder').innerHTML = '<tr><th>Club</th><th>Need</th><th>Balls</th><th>Cleared at</th><th>Misses</th></tr>' +
-    result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? '≤' + c.rung : '<small class="needsm">' + c.rung + '</small><b>' + target(c, cush) + '</b>') + '</td><td>' +
-      (c.balls || '') + '</td><td>' + (c.cleared ? '<span class="ok">' + c.cleared.carry.toFixed(1) + '</span>' : (session.skip || []).includes(c.id) ? '<span class="dimtxt">not tracked</span>' : '<span class="no">not yet</span>') +
-      '</td><td class="dimtxt">' + c.tries.slice().sort((a, b) => a.carry - b.carry).map(t => t.carry.toFixed(1)).join(', ') + '</td></tr>').join('');
+  el('ladder').innerHTML = '<tr><th>Club</th><th>Need</th><th>Balls</th><th>Cleared</th></tr>' +
+    result.clubs.map(c => '<tr><td class="club">' + c.name + '</td><td>' + (c.under ? '<b>≤' + c.rung + '</b>' : '<small class="needsm">' + c.rung + '</small><b>' + target(c, cush) + '</b>') + '</td><td>' +
+      (c.balls || '–') + '</td><td>' + (c.cleared ? '<span class="ok">' + Math.round(c.cleared.carry) + '</span>' : (session.skip || []).includes(c.id) ? '<span class="dimtxt">no data</span>' : c.balls ? '<span class="no">not yet</span>' : '<span class="dimtxt">–</span>') + '</td></tr>').join('');
 
-  // Same order as the full bucket video: up the ladder, and within each club
-  // the other swings shortest carry first, with the clearing shot last.
-  const rank = Object.fromEntries(LADDER.map((c, i) => [c.id, i]));
-  const ordered = result.shots.slice().sort((a, b) =>
-    ((rank[a.club] ?? 99) - (rank[b.club] ?? 99)) ||
-    ((a.tag === 'cleared') - (b.tag === 'cleared')) ||
-    (a.carry - b.carry));
-  el('shots').innerHTML = '<tr><th>Shot</th><th>Club</th><th>Carry</th><th>Line</th><th>Result</th></tr>' +
-    ordered.map(s => {
-      const c = BY_ID[s.club];
-      const num = s.n;
-      const label = s.tag === 'cleared' ? 'CLEARED' : s.tag === 'miss' ? 'MISS' : '';
-      return '<tr><td>' + num + '</td><td class="club" style="text-align:right">' + (c ? c.name : s.club) + '</td><td>' + s.carry.toFixed(1) +
-        '</td><td class="dimtxt">' + side(s.side) + '</td><td>' + (label ? '<span class="tag ' + s.tag + '">' + label + '</span>' : '') + '</td></tr>';
-    }).join('');
+  // Up the ladder; within each club the misses, shortest first, then the clearing shot.
+  el('shots').innerHTML = LADDER.map(c => {
+    const swings = result.shots.filter(s => s.club === c.id)
+      .sort((a, b) => ((a.tag === 'cleared') - (b.tag === 'cleared')) || (a.carry - b.carry));
+    return swings.length ? '<div class="group"><span class="club">' + c.name + '</span><div>' + swings.map(s =>
+      '<span class="shot' + (s.tag === 'cleared' ? ' hit' : '') + '" title="Shot ' + s.n + '">' + Math.round(s.carry) + side(s.side) + '</span>').join('') + '</div></div>' : '';
+  }).join('');
 }
 
 let sessions = [], at = 0;
