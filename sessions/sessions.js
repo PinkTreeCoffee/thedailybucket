@@ -80,7 +80,8 @@ function score(rows, cushion) {
   }
   const total = clubs.reduce((sum, c) => sum + c.balls, 0);
   const done = clubs.filter(c => c.cleared).length;
-  return { shots, clubs, total, done, leftover: shots.length - total };
+  const toClear = clubs.filter(c => c.cleared).reduce((sum, c) => sum + c.balls, 0);   // only the clubs that cleared
+  return { shots, clubs, total, toClear, done, leftover: shots.length - total };
 }
 
 // Fills in a missing highlight from the channel's latest uploads, by title: "Dec 22 Highlight".

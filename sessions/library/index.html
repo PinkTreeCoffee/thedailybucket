@@ -172,14 +172,14 @@ async function main() {
     [all.length, 'sessions'],
     [sum(s => s.result.shots.length), 'balls hit'],
     [Math.round(100 * tried.filter(c => c.cleared && c.balls === 1).length / tried.length) + '%', 'cleared on first ball'],
-    [full.length ? Math.min(...full.map(s => s.result.total)) : '–', 'balls, best full bucket']
+    [full.length ? Math.min(...full.map(s => s.result.total)) : '–', 'balls to clear all 13']
   ].map(([n, t]) => '<div><b>' + n + '</b>' + t + '</div>').join('');
 
-  el('history').innerHTML = '<tr><th>Date</th><th>Weather</th><th>Weather+</th><th>Cleared</th><th>Driver</th><th>Balls</th></tr>' + all.map(s => {
+  el('history').innerHTML = '<tr><th>Date</th><th>Weather</th><th>Weather+</th><th>Cleared</th><th>Driver</th><th>Balls to clear</th></tr>' + all.map(s => {
     const w = s.weather, drive = bestIn(s, BY_ID.d);
     return '<tr data-date="' + s.date + '"><td><a href="/sessions/?d=' + s.date + '">' + shortDate(s.date) + '</a></td><td class="dimtxt">' +
       (w ? w.low + '–' + w.high + '°' + (w.rain > 0.01 ? ' rain' : '') : '') + '</td><td>' + (w ? w.cushion + '%' : '') + '</td><td class="ok">' + s.result.done + '</td><td>' +
-      (drive ? Math.round(drive) : '–') + '</td><td>' + s.result.shots.length + '</td></tr>';
+      (drive ? Math.round(drive) : '–') + '</td><td>' + s.result.toClear + '</td></tr>';
   }).join('');
   el('history').onclick = e => { const r = e.target.closest('tr[data-date]'); if (r) location.assign('/sessions/?d=' + r.dataset.date); };
 

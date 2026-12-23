@@ -175,9 +175,9 @@ function embed(id) {
 }
 
 function show(session, result) {
-  el('sub').textContent = new Date(session.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + ' · ' + result.shots.length + ' balls';
+  el('sub').textContent = new Date(session.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   el('num').textContent = result.done === LADDER.length ? result.total : result.done + ' of ' + LADDER.length;
-  el('lab').textContent = result.done === LADDER.length ? 'Balls to clear the ladder' : 'Clubs cleared';
+  el('lab').textContent = result.done === LADDER.length ? 'Balls to clear the ladder' : 'Clubs cleared in ' + result.toClear + ' balls';
   const w = session.weather, cush = (w && w.cushion) || 0;
   el('wx').textContent = w
     ? w.low + '–' + w.high + '°F · ' + (w.rain > 0.01 ? w.rain.toFixed(2) + ' in rain' : 'dry') +
