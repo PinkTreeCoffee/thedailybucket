@@ -279,7 +279,7 @@ function show(w) {
     }
     const r = Math.round(rung * TEES[tee].scale);   // range rung for the picked tees
     rows += `<tr><td class="club">${name}</td><td class="need">${pct ? `<small>${r}</small>` : ''}${less(r, pct)}</td>` +
-      tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course ? `<small>${y}</small>` : ''}${less(y, course)}+</td>`).join('') + '</tr>';
+      tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course ? `<small>${y}</small>` : ''}${less(y, course)}${name === 'Driver' ? '+' : ''}</td>`).join('') + '</tr>';
   }
   document.getElementById('ladder').innerHTML = rows;
   document.querySelectorAll('#ladder .pick').forEach(c => c.addEventListener('click', () => {
