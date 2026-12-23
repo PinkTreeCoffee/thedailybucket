@@ -288,6 +288,7 @@ const CITIES = [
   { name: 'Waverley', city: 'Portland', lat: 45.449, lon: -122.653, zip: '97222' },
   { name: 'Chambers Bay', city: 'Seattle', lat: 47.2, lon: -122.571, zip: '98467' },
   { name: 'Riviera', city: 'LA', lat: 34.05, lon: -118.501, zip: '90272' },
+  { name: 'Hesperia', city: 'High Desert', lat: 34.408, lon: -117.271, zip: '92345' },
   { name: 'Chicago GC', city: 'Chicago', lat: 41.845, lon: -88.116, zip: '60189' },
   { name: 'Congressional', city: 'DC', lat: 38.996, lon: -77.176, zip: '20817' },
   { name: 'Bethpage', city: 'NY', lat: 40.743, lon: -73.455, zip: '11735' },
@@ -615,7 +616,7 @@ document.getElementById('loc').addEventListener('submit', e => {
 });
 // Two lines of US courses, then Intl, which opens the rest.
 const cityButtons = (a, b) => CITIES.slice(a, b).map((c, k) => `<button type="button" data-city="${a + k}">${c.name.replace('&', '&amp;')}<small>${c.city}</small></button>`).join('');
-document.getElementById('cities').innerHTML = `<div>${cityButtons(0, 4)}</div><div>${cityButtons(4, 7)}<button type="button" id="intl" aria-expanded="false">Intl ▾<small>Asia</small></button></div><div id="abroad" hidden>${cityButtons(7)}</div>`;
+document.getElementById('cities').innerHTML = `<div>${cityButtons(0, 4)}</div><div>${cityButtons(4, 8)}<button type="button" id="intl" aria-expanded="false">Intl ▾<small>Asia</small></button></div><div id="abroad" hidden>${cityButtons(8)}</div>`;
 function openIntl(open) {
   document.getElementById('abroad').hidden = !open;
   document.getElementById('intl').setAttribute('aria-expanded', open);
