@@ -108,7 +108,8 @@
     /* Six columns: more room on a laptop, and only today's number on a phone. */
     #clubs .wrap:last-child { width: min(860px, 100% - 40px); }
     @media (max-width: 860px) { td.course small { display: none; } }
-    @media (max-width: 560px) { #clubs .wrap:last-child { width: calc(100% - 24px); } #ladder td.need small { display: none; } }
+    @media (max-width: 560px) { #clubs .wrap:last-child { width: calc(100% - 24px); } #ladder td.need small { display: none; } #ladder th:nth-child(2) { white-space: normal; line-height: 1.15; } }
+    @media (max-width: 340px) { #ladder th, #ladder td { padding: 0 2px; } #ladder td { font-size: 11.5px; } #ladder td.need { font-size: 13px; } #ladder .tee { display: none; } }
   </style>
   <link rel="stylesheet" href="/app.css">
   <script type="speculationrules">{ "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }</script>
