@@ -60,7 +60,7 @@
     #ladder input.set { background: #FFFBE0; border-color: var(--yellow); color: var(--ink); font-weight: 800; }
     #ladder input:focus { outline: none; border-color: var(--green); background: var(--white); }
     #ladder td.need i { font-style: normal; }
-    @media (max-width: 600px) { #ladder td.need i { display: inline-block; width: 0; font-size: 12px; } }   /* the plus hangs past the column so the numbers stay lined up */
+    @media (max-width: 560px) { #ladder td.need:has(i) { font-size: 15px; letter-spacing: -0.4px; } }   /* 200+ has to fit the column */
     #ladder td.today { font-weight: 800; }
     @media (max-width: 389px) { #ladder input { width: 48px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 10px; padding: 5px 5px; } #ladder .toggles [data-part="weather"] { font-size: 11px; padding: 6px 9px; } }
     @media (max-width: 340px) { #ladder .toggles [data-part="device"] { font-size: 9px; padding: 2px 4px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 9px; } }
