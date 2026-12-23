@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session library | The Daily Bucket</title>
+<meta name="theme-color" content="#2C4E68">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Every bucket, every club: best carries, how often each club clears, and how many balls it takes.">
+<style>
+    :root {
+      --green: #2C4E68;
+      --green-dark: #213A4E;
+      --yellow: #FDDD00;
+      --white: #FFFFFF;
+      --ink: #12212C;
+      --mist: #EEF2F4;
+      --line: #DCE4E9;
+      --dim: #5B6B77;
+      --miss: #B4541A;
+      --radius: 18px;
+      --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--mist); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+    h1, h2 { line-height: 1.1; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+    h2 { font-size: clamp(22px, 3vw, 28px); margin: 0 0 12px; }
+
+    header { position: sticky; top: 0; z-index: 10; background: var(--green); border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; width: min(1120px, 100% - 40px); }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--white); text-decoration: none; font-weight: 800; font-size: 18px; }
+    .brand img { width: 40px; height: 40px; border-radius: 50%; }
+    .brand span b { color: var(--yellow); }
+    nav { display: flex; gap: 24px; }
+    nav a { color: var(--white); text-decoration: none; font-weight: 700; opacity: 0.9; }
+    nav a:hover, nav a.here { opacity: 1; color: var(--yellow); }
+    nav a, .brand span { white-space: nowrap; }
+    @media (max-width: 900px) { nav a.hide-sm, nav a[href$="#about"] { display: none; } }
+    @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } nav a[href$="#about"], nav a.hide-sm { display: none; } }
+
+    .hero { background: var(--green); color: var(--white); padding: 24px 0 60px; text-align: center; position: relative; overflow: hidden; }
+    .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 44px; background: var(--mist); clip-path: ellipse(70% 100% at 50% 100%); }
+    .eyebrow { margin: 0 0 10px; font-weight: 800; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--yellow); }
+    .hero h1 { font-size: clamp(30px, 5vw, 46px); }
+    .hero .sub { margin: 10px 0 0; opacity: 0.9; font-weight: 600; }
+    .hero .num { font-size: clamp(96px, 22vw, 168px); font-weight: 800; line-height: 1; color: var(--yellow); margin-top: 22px; }
+    .hero .lab { font-size: 15px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 6px; }
+    .hero .note { margin-top: 8px; opacity: 0.9; }
+    .picker { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 18px; font-weight: 800; }
+    .picker span { min-width: 130px; }
+    .picker button { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--white); color: var(--green); font: inherit; font-size: 28px; line-height: 1; padding: 0 0 4px; cursor: pointer; }
+    .picker button:disabled { opacity: 0.3; cursor: default; }
+    .lib { display: inline-block; margin-top: 16px; padding: 10px 22px; border-radius: 999px; background: var(--yellow); color: var(--ink); font-weight: 800; text-decoration: none; }
+    main { overflow-x: clip; }
+
+    main .screen { padding: 18px 0 24px; }
+    table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 30px rgba(18, 33, 44, 0.08); }
+    th, td { padding: 11px 12px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    th { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-weight: 800; }
+    th:first-child, td:first-child { text-align: left; }
+    tr:last-child td { border-bottom: 0; }
+    td a { color: var(--green); font-weight: 800; }
+    .club { font-weight: 800; }
+    .ok { color: var(--green); font-weight: 800; }
+    .no { color: var(--miss); font-weight: 700; }
+    .needsm { font-size: 12px; color: var(--dim); margin-right: 6px; }
+    #ladder td, #ladder th { padding-top: 0; padding-bottom: 0; line-height: 1.35; }
+    #ladder tr { height: clamp(30px, calc((100svh - var(--head) - 100px) / 14), 54px); }   /* all 13 clubs on one screen */
+    .dimtxt { color: var(--dim); }
+    .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .tiles div { background: var(--green); color: var(--white); border-radius: var(--radius); padding: 14px 10px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.3; }
+    .tiles b { display: block; font-size: 32px; line-height: 1.1; color: var(--yellow); }
+    #history tr[data-date] { cursor: pointer; }
+    #history tr[data-date]:hover td { background: #FFFBE0; }
+    #clubs tr, #grid tr { height: clamp(30px, calc((100svh - var(--head) - 130px) / 14), 50px); }
+    #clubs td, #clubs th, #grid td, #grid th { padding-top: 0; padding-bottom: 0; }
+    .back { font-weight: 800; color: var(--green); }
+    @media (max-width: 560px) { .tiles { grid-template-columns: 1fr 1fr; gap: 8px; } #history th:nth-child(3), #history td:nth-child(3) { display: none; } #grid td, #grid th { padding-left: 4px; padding-right: 4px; } }
+    .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--line); }
+    .tag.cleared { color: var(--white); background: var(--green); border-color: var(--green); }
+    .tag.miss { color: var(--miss); }
+    @media (max-width: 560px) {
+      th, td { padding: 9px 6px; font-size: 14px; } th { font-size: 10px; letter-spacing: 0.03em; } .tag { padding: 2px 6px; font-size: 10px; }
+      th { white-space: normal; }
+      #ladder th:last-child, #ladder td:last-child { display: none; }   /* the misses are in Every shot */ #ladder td, #ladder th { padding: 0 8px; }
+      #shots td { font-size: 13px; }
+    }
+    .scroll { overflow-x: auto; border-radius: var(--radius); }
+    .video { margin: 0 auto; width: min(420px, 100%, calc((100svh - 160px) * 0.5625)); aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; background: var(--green-dark); box-shadow: 0 10px 30px rgba(18, 33, 44, 0.15); }
+    .video iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .pending { background: var(--white); border: 2px dashed var(--line); border-radius: var(--radius); padding: 18px; color: var(--dim); font-weight: 600; }
+    .rules { color: var(--dim); font-size: 15px; margin: 12px 0 0; }
+
+    footer { background: var(--green-dark); color: rgba(255, 255, 255, 0.85); padding: 30px 0; font-size: 15px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; width: min(1120px, 100% - 40px); }
+    footer a { color: var(--yellow); text-decoration: none; font-weight: 700; }
+  </style>
+  <link rel="stylesheet" href="/app.css">
+  <script type="speculationrules">{ "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }</script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/images/bucket.png" alt=""><span>The <b>Daily</b> Bucket</span></a>
+      <nav>
+        <a href="/range/">The Range</a>
+        <a class="here" href="/sessions/">Sessions</a>
+        <a class="hide-sm" href="/#videos">Videos</a>
+        <a class="hide-sm" href="/#about">About</a>
+        <a class="hide-sm" href="/#follow">Follow</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="screen">
+      <div class="wrap">
+        <h2>Session library</h2>
+        <div class="tiles" id="tiles"></div>
+        <div class="scroll"><table id="history"></table></div>
+        <p class="rules" id="msg">Tap a session to open it. <a class="back" href="/sessions/">Back to the latest</a></p>
+      </div>
+    </section>
+    <section class="screen">
+      <div class="wrap">
+        <h2>By club</h2>
+        <div class="scroll"><table id="clubs"></table></div>
+        <p class="rules">Best is the longest carry so far; for the sand wedge, the longest that stayed at 80 or under. Avg balls is how many it takes when the club clears.</p>
+      </div>
+    </section>
+    <section class="screen last">
+      <div class="wrap">
+        <h2>Best carry, session by session</h2>
+        <div class="scroll"><table id="grid"></table></div>
+        <p class="rules">A number in a blue tag cleared that day. A dash means it wasn't hit or wasn't tracked.</p>
+        <p class="rules">A club is cleared when the carry reaches its rung or more, less the session's Weather+: 2% for any shot tracking app or device plus extra for cold or rain, all in one number (see <a href="/range/">The Range</a>). The small number is the rung and the big one is the target after Weather+. The sand wedge clears at 80 or under. The cleared shot is the club's best swing that reaches the rung, and every other swing is a miss. Balls counts the swings it took to first reach the rung. Carry yards with range balls.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>&copy; <span id="year">2026</span> The Daily Bucket</span>
+      <span>More from me at <a href="https://johnerickson.life" target="_blank" rel="noopener">johnerickson.life</a></span>
+    </div>
+  </footer>
+
+<script src="/sessions/sessions.js"></script>
+<script>
+// A club's number for one session: the longest carry (for the sand wedge, the longest at 80 or under).
+function bestIn(session, club) {
+  const c = session.result.clubs.find(c => c.id === club.id);
+  if (club.under) return c.cleared ? c.cleared.carry : null;
+  const carries = session.result.shots.filter(s => s.club === club.id).map(s => s.carry);
+  return carries.length ? Math.max(...carries) : null;
+}
+
+async function main() {
+  const all = await loadSessions();
+  const sum = f => all.reduce((n, s) => n + f(s), 0);
+  const full = all.filter(s => s.result.done === LADDER.length);
+  el('tiles').innerHTML = [
+    [all.length, 'sessions'],
+    [sum(s => s.result.shots.length), 'balls hit'],
+    [Math.max(...all.map(s => s.result.done)) + ' of ' + LADDER.length, 'most clubs cleared'],
+    [full.length ? Math.min(...full.map(s => s.result.total)) : '–', 'fewest balls to clear every club']
+  ].map(([n, t]) => '<div><b>' + n + '</b>' + t + '</div>').join('');
+
+  el('history').innerHTML = '<tr><th>Date</th><th>Weather</th><th>Weather+</th><th>Cleared</th><th>First driver</th><th>Balls</th></tr>' + all.map(s => {
+    const w = s.weather, drive = s.result.shots.find(x => x.club === 'd');
+    return '<tr data-date="' + s.date + '"><td><a href="/sessions/?d=' + s.date + '">' + shortDate(s.date) + '</a></td><td class="dimtxt">' +
+      (w ? w.low + '–' + w.high + '°' + (w.rain > 0.01 ? ' rain' : '') : '') + '</td><td>' + (w ? w.cushion + '%' : '') + '</td><td class="ok">' + s.result.done + '</td><td>' +
+      (drive ? Math.round(drive.carry) : '–') + '</td><td>' + s.result.shots.length + '</td></tr>';
+  }).join('');
+  el('history').onclick = e => { const r = e.target.closest('tr[data-date]'); if (r) location.assign('/sessions/?d=' + r.dataset.date); };
+
+  el('clubs').innerHTML = '<tr><th>Club</th><th>Best</th><th>When</th><th>Cleared</th><th>Avg balls</th></tr>' + LADDER.map(club => {
+    let best = null, when = '';
+    for (const s of all) { const b = bestIn(s, club); if (b !== null && (best === null || b > best)) { best = b; when = shortDate(s.date); } }
+    const hit = all.filter(s => s.result.shots.some(x => x.club === club.id));
+    const cleared = hit.map(s => s.result.clubs.find(c => c.id === club.id)).filter(c => c.cleared);
+    return '<tr><td class="club">' + club.name + '</td><td class="ok">' + (best === null ? '–' : Math.round(best)) + '</td><td class="dimtxt">' + when + '</td><td>' +
+      cleared.length + ' of ' + hit.length + '</td><td>' + (cleared.length ? (cleared.reduce((n, c) => n + c.balls, 0) / cleared.length).toFixed(1) : '–') + '</td></tr>';
+  }).join('');
+
+  el('grid').innerHTML = '<tr><th>Club</th>' + all.map(s => '<th>' + shortDate(s.date) + '</th>').join('') + '</tr>' + LADDER.map(club =>
+    '<tr><td class="club">' + club.name + '</td>' + all.map(s => {
+      const b = bestIn(s, club), c = s.result.clubs.find(c => c.id === club.id);
+      return b === null ? '<td class="dimtxt">–</td>' : c.cleared ? '<td><span class="tag cleared">' + Math.round(b) + '</span></td>' : '<td class="dimtxt">' + Math.round(b) + '</td>';
+    }).join('') + '</tr>').join('');
+}
+document.getElementById('year').textContent = new Date().getFullYear();
+main().catch(() => { el('msg').textContent = "Couldn't load the sessions. Try again in a few minutes."; });
+</script>
+</body>
+</html>

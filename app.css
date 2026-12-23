@@ -1,0 +1,26 @@
+/* Shared by every page: each section fills the screen, one scroll lands on the next, and tabs switch instantly. */
+html, body { overscroll-behavior-x: none; }   /* a sideways swipe moves between sessions, not browser history */
+html { --head: 65px; scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-padding-top: var(--head); }
+.screen { min-height: calc(100vh - var(--head)); min-height: calc(100svh - var(--head)); scroll-snap-align: start; }
+.screen.mid { display: flex; flex-direction: column; justify-content: center; }
+.screen.last { min-height: calc(100vh - var(--head) - 90px); min-height: calc(100svh - var(--head) - 90px); }   /* leaves room for the footer */
+footer { scroll-snap-align: end; }
+
+/* The header stays put while the page under it fades. */
+@view-transition { navigation: auto; }
+header { view-transition-name: header; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.15s; }
+
+/* Buttons and tabs react the moment they are pressed. */
+a, button, select { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+nav a:active, .btn:active, button:active { transform: scale(0.96); }
+
+@media (max-width: 560px) {
+  html { --head: 53px; }
+  header .wrap { height: 52px; }
+  .brand img { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
