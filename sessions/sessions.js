@@ -94,7 +94,7 @@ async function matchVideos(sessions) {
     for (const s of missing) {
       const day = new Date(s.date + 'T12:00:00');
       const title = (day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' Highlight').toLowerCase();
-      const v = videos.find(v => v.title.toLowerCase().startsWith(title) && Math.abs(new Date(v.published) - day) < 60 * 864e5);
+      const v = videos.find(v => v.title.toLowerCase().startsWith(title) && (!v.published || Math.abs(new Date(v.published) - day) < 60 * 864e5));
       if (v) s.highlight = v.id;
     }
   } catch (e) { /* the page still works without the video */ }

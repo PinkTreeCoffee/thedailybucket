@@ -1,0 +1,210 @@
+// Languages for the whole site, picked at the bottom of every page and remembered on the device.
+// Each line is [English, Japanese, Korean, Chinese]. English that isn't in the list stays as it is.
+// To add a line, copy the English exactly as it shows on the page.
+const LANGS = [['en', 'English'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
+const WORDS = [
+  // Menu
+  ['Club Distances', 'クラブ別飛距離', '클럽별 거리', '球杆距离'],
+  ['Sessions', '練習記録', '연습 기록', '练习记录'],
+  ['Videos', '動画', '영상', '视频'],
+  ['About', '紹介', '소개', '关于'],
+  ['Follow', 'フォロー', '팔로우', '关注'],
+  // Clubs
+  ['Club', 'クラブ', '클럽', '球杆'],
+  ['Sand wedge', 'サンド', '샌드 웨지', '沙坑杆'],
+  ['Gap wedge', 'アプローチ', '갭 웨지', '间隙杆'],
+  ['Pitching wedge', 'ピッチング', '피칭 웨지', '劈起杆'],
+  ['9 iron', '9番アイアン', '9번 아이언', '9号铁'],
+  ['8 iron', '8番アイアン', '8번 아이언', '8号铁'],
+  ['7 iron', '7番アイアン', '7번 아이언', '7号铁'],
+  ['6 iron', '6番アイアン', '6번 아이언', '6号铁'],
+  ['5 iron', '5番アイアン', '5번 아이언', '5号铁'],
+  ['4 iron', '4番アイアン', '4번 아이언', '4号铁'],
+  ['7 hybrid', '7番UT', '7번 유틸', '7号铁木'],
+  ['5 wood', '5番ウッド', '5번 우드', '5号木'],
+  ['3 wood', '3番ウッド', '3번 우드', '3号木'],
+  ['Driver', 'ドライバー', '드라이버', '一号木'],
+  // Club Distances
+  ['How far should you hit each club today?', '今日は各クラブで何ヤード打つ？', '오늘 클럽별로 얼마나 쳐야 할까요?', '今天每支球杆该打多远？'],
+  ['My driver', 'ドライバー', '내 드라이버', '我的一号木'],
+  ['The rest fills in.', '残りは自動入力', '나머지는 자동 입력', '其余自动补全'],
+  ['Checking the weather…', '天気を確認中…', '날씨 확인 중…', '正在查询天气…'],
+  ['No weather right now', '天気を取得できません', '지금은 날씨를 불러올 수 없어요', '暂时无法获取天气'],
+  ['My yards', '自分の距離', '내 거리', '我的码数'],
+  ['Range device', '弾道計測器', '측정기', '测距设备'],
+  ['Weather', '天気', '날씨', '天气'],
+  ['Clear', 'リセット', '초기화', '清空'],
+  ['off', 'オフ', '끔', '关'],
+  ['Range ball', 'レンジ球', '연습공', '练习球'],
+  ['Course', 'コース', '코스', '球场'],
+  ['Red', '赤', '레드', '红'], ['White', '白', '화이트', '白'], ['Blue', '青', '블루', '蓝'], ['Black', '黒', '블랙', '黑'],
+  ['Now', '今', '지금', '现在'], ['Today', '今日', '오늘', '今天'],
+  ['ZIP code', '米国ZIP', '미국 ZIP', '美国邮编'],
+  ['Go', '検索', '검색', '查询'],
+  ['Type a 5-digit US ZIP code.', '米国の5桁のZIPコードを入力してください。', '미국 우편번호 5자리를 입력하세요.', '请输入5位美国邮编。'],
+  ['Weather+ is made of', 'Weather+の内訳', 'Weather+ 구성', 'Weather+ 的组成'],
+  ['Takes off', '引く割合', '빼는 비율', '扣除'],
+  ['50°F and up', '10°C以上', '10°C 이상', '10°C以上'],
+  ['40s', '4~10°C', '4~10°C', '4~10°C'],
+  ['30s', '-1~4°C', '-1~4°C', '-1~4°C'],
+  ['Below 30°F', '-1°C未満', '-1°C 미만', '低于-1°C'],
+  ['Rain', '雨', '비', '下雨'],
+  ['Total', '合計', '합계', '合计'],
+  ['How it works', '使い方', '사용 방법', '使用说明'],
+  ['is how far to carry each club at the driving range. Range balls fly about 10 yards shorter than a real ball, so 10 yards come off each club. The small number is before weather and device. ≤80 means 80 or under.', 'は、練習場で各クラブに必要なキャリーです。レンジ球は本物のボールより約10ヤード飛ばないので、各クラブから10ヤード引いています。小さい数字は天気と計測器の分を引く前の距離、≤80は80ヤード以下という意味です。', ': 연습장에서 클럽별로 보내야 하는 캐리입니다. 연습공은 실제 공보다 약 10야드 덜 나가므로 클럽마다 10야드를 뺍니다. 작은 숫자는 날씨와 측정기를 빼기 전 거리이고, ≤80은 80야드 이하라는 뜻입니다.', '：在练习场每支球杆需要的飞行距离。练习球比正式比赛球近约10码，所以每支球杆减去10码。小号数字是扣除天气和设备之前的距离，≤80表示80码或以下。'],
+  ['Red, White, Blue and Black', '赤・白・青・黒', '레드, 화이트, 블루, 블랙', '红、白、蓝、黑'],
+  ['are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.', 'は、コースボールでのキャリーで、レンジ球より約10ヤード長くなります。白は平均的な男性ゴルファー、赤はその約85%、青は約108%。黒はドライバー250ヤードの飛ばし屋向けです。ティーをタップして選びます。', ': 코스에서 실제 공으로 치는 캐리로, 연습공보다 약 10야드 더 나갑니다. 화이트는 평균 남성 골퍼, 레드는 그 약 85%, 블루는 약 108%입니다. 블랙은 드라이버 250야드 장타자용입니다. 티를 눌러 선택하세요.', '：在球场用正式比赛球的飞行距离，比练习球远约10码。白梯是普通男性球手，红梯约为其85%，蓝梯约为108%。黑梯适合一号木能打250码的长打者。点选梯台即可使用。'],
+  ["is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. They're saved on this device only.", 'は、自分の飛距離用です。コースでのドライバーのキャリーを入力すると、残りのクラブが自動で埋まります。距離がわかるクラブを直すと、前後のクラブも調整されます。この端末だけに保存されます。', ': 내 거리를 넣는 곳입니다. 코스에서의 드라이버 캐리를 입력하면 나머지 클럽이 자동으로 채워집니다. 잘 아는 클럽을 고치면 주변 클럽도 함께 조정됩니다. 이 기기에만 저장됩니다.', '：填写你自己的距离。输入你在球场上一号木的飞行距离，其余球杆会自动补全。修改你更清楚的球杆，相邻球杆会随之调整。只保存在本设备上。'],
+  ['takes off for cold and rain, going by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. These are rule-of-thumb numbers.', 'は、寒さと雨の分を引きます。「今」は現在の天気、ほかの日は11時から14時で一番寒い時間が基準です。数字は目安です。', ': 추위와 비만큼 뺍니다. 지금은 현재 날씨, 다른 날은 오전 11시~오후 2시 중 가장 추운 시간을 기준으로 합니다. 대략적인 수치입니다.', '：按寒冷和下雨扣除。“现在”用当前天气，其他日子用上午11点到下午2点最冷的一小时。均为经验估算。'],
+  ["takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.", 'は2%引きます。完璧な計測器はないので、機械の誤差で良いショットがミスにならないようにするためです。レンジ球の列だけが変わります。', ': 완벽한 측정기는 없으므로 2%를 뺍니다. 기계 때문에 좋은 샷이 미스가 되면 안 되니까요. 연습공 열에만 적용됩니다.', '：扣除2%，因为没有完美的测距设备，好球不该因为机器误差算失误。只影响练习球一列。'],
+  ['On the course?', 'コースでは？', '코스에서는?', '在球场上？'],
+  ['Turn Range device off and use your tee color. The tee columns only take off the weather.', '弾道計測器をオフにして、使うティーの色を見てください。ティーの列は天気の分だけ引いています。', '측정기를 끄고 사용하는 티 색을 보세요. 티 열은 날씨만큼만 뺍니다.', '关闭测距设备，看你所用梯台的颜色。梯台各列只扣除天气。'],
+  ['Weather from', '天気データ:', '날씨 데이터:', '天气数据：'],
+  // Cities
+  ['Intl ▾', '海外 ▾', '해외 ▾', '国际 ▾'],
+  ['Longview', 'ロングビュー', '롱뷰', '朗维尤'], ['Longview, WA', 'ロングビュー', '롱뷰', '朗维尤'],
+  ['Portland', 'ポートランド', '포틀랜드', '波特兰'], ['Portland, OR', 'ポートランド', '포틀랜드', '波特兰'],
+  ['Seattle', 'シアトル', '시애틀', '西雅图'], ['Seattle, WA', 'シアトル', '시애틀', '西雅图'],
+  ['LA', 'ロス', 'LA', '洛杉矶'], ['Los Angeles, CA', 'ロサンゼルス', '로스앤젤레스', '洛杉矶'],
+  ['Chicago', 'シカゴ', '시카고', '芝加哥'], ['Chicago, IL', 'シカゴ', '시카고', '芝加哥'],
+  ['DC', 'DC', '워싱턴 DC', '华盛顿'], ['Washington, DC', 'ワシントンDC', '워싱턴 DC', '华盛顿'],
+  ['NY', 'NY', '뉴욕', '纽约'], ['New York, NY', 'ニューヨーク', '뉴욕', '纽约'],
+  ['Tokyo', '東京', '도쿄', '东京'], ['Fukuoka', '福岡', '후쿠오카', '福冈'], ['Seoul', 'ソウル', '서울', '首尔'], ['Busan', '釜山', '부산', '釜山'],
+  ['Taipei', '台北', '타이베이', '台北'], ['Hong Kong', '香港', '홍콩', '香港'], ['Beijing', '北京', '베이징', '北京'],
+  // Front page
+  ['Carving my way to scratch,', 'スクラッチを目指して、', '스크래치 골퍼를 향해,', '向零差点迈进，'],
+  ['one bucket a day.', '毎日ひとカゴ。', '하루 한 바구니씩.', '每天一筐球。'],
+  ['Watch the latest', '最新動画を見る', '최신 영상 보기', '观看最新视频'],
+  ['Subscribe on YouTube', 'YouTubeで登録', '유튜브 구독', '订阅 YouTube'],
+  ['Latest from the range', '練習場の最新動画', '연습장 최신 영상', '练习场最新视频'],
+  ['See all on YouTube', 'YouTubeですべて見る', '유튜브에서 모두 보기', '在 YouTube 查看全部'],
+  ['One bucket at a time', 'ひとカゴずつ', '한 바구니씩', '一筐一筐来'],
+  ['Range sessions and backyard net practice, about five days a week. A launch monitor sits behind the ball on every swing, so every video comes with the real numbers: carry, ball speed, launch and club speed.', '練習場と自宅の庭のネットで、週に5日ほど練習しています。毎スイング、ボールの後ろに弾道計測器を置いているので、どの動画にも本物の数字が出ます。キャリー、ボール初速、打ち出し角、ヘッドスピードです。', '연습장과 뒷마당 네트에서 일주일에 5일 정도 연습합니다. 스윙마다 공 뒤에 측정기를 두기 때문에 모든 영상에 실제 수치가 나옵니다. 캐리, 볼 스피드, 발사각, 클럽 스피드입니다.', '每周大约练五天，在练习场或自家后院的球网。每次挥杆球后都放着测距设备，所以每个视频都有真实数据：飞行距离、球速、起飞角和杆头速度。'],
+  ['Hit a bucket and work through the bag, wedges up to driver.', 'ひとカゴ打つ。ウェッジからドライバーまで順番に。', '한 바구니를 치며 웨지부터 드라이버까지 차례로.', '打一筐球，从挖起杆一路打到一号木。'],
+  ['Pull the best swing with each club and put the numbers on screen.', '各クラブのベストショットを選び、数字を画面に出す。', '클럽별 최고의 스윙을 골라 화면에 수치를 넣는다.', '挑出每支球杆最好的一杆，把数据放到画面上。'],
+  ['Post it, then go hit another bucket. Repeat until scratch.', '投稿したら、またひとカゴ。スクラッチになるまで続ける。', '올리고 나서 또 한 바구니. 스크래치가 될 때까지 반복.', '发布，然后再去打一筐。直到零差点。'],
+  ['In the bag', 'クラブセッティング', '사용 클럽', '我的球包'],
+  ['Fairway woods', 'フェアウェイウッド', '페어웨이 우드', '球道木'],
+  ['3 wood, 5 wood', '3番・5番', '3번, 5번', '3号木、5号木'],
+  ['Hybrid', 'ユーティリティ', '유틸리티', '铁木杆'],
+  ['Irons', 'アイアン', '아이언', '铁杆'], ['4 to 9', '4番〜9番', '4번~9번', '4号至9号'],
+  ['Mizuno PW, 52°, 56°', 'Mizuno PW, 52°, 56°', 'Mizuno PW, 52°, 56°', 'Mizuno PW, 52°, 56°'],   // lofts, not temperatures
+  ['Wedges', 'ウェッジ', '웨지', '挖起杆'],
+  ['Follow along', 'フォローする', '함께하기', '一起关注'],
+  ['New videos every day', '毎日新しい動画', '매일 새 영상', '每天更新视频'],
+  ['Catch every session as it drops on your favorite app.', 'お好きなアプリで毎回の練習をチェック。', '좋아하는 앱에서 매번의 연습을 만나보세요.', '在你喜欢的应用上观看每次练习。'],
+  // Sessions
+  ['One bucket. Every club.', 'ひとカゴで全クラブ。', '한 바구니로 모든 클럽을.', '一筐球，打遍所有球杆。'],
+  ['Balls to clear the ladder', '全クラブクリアまでの球数', '모든 클럽 클리어까지 친 공', '全部球杆达标所用球数'],
+  ['The first time I cleared the bucket', '初めて全クラブをクリアした日', '처음으로 모든 클럽을 클리어한 날', '第一次全部达标'],
+  ['Session library', '記録一覧', '전체 기록', '全部记录'],
+  ['Highlights', 'ハイライト', '하이라이트', '精彩集锦'],
+  ['Highlight video coming soon.', 'ハイライト動画は近日公開。', '하이라이트 영상이 곧 올라옵니다.', '精彩视频即将上线。'],
+  ['The ladder', 'クラブ別の結果', '클럽별 결과', '各球杆成绩'],
+  ['Every shot', '全ショット', '모든 샷', '每一杆'],
+  ['Need', '必要', '목표', '目标'], ['Balls', '球数', '공 수', '球数'], ['Cleared', 'クリア', '클리어', '达标'], ['Miss', 'ミス', '미스', '失误'],
+  ['L and R are yards off line', 'LとRは左右のずれ（ヤード）', 'L과 R은 좌우로 벗어난 야드', 'L 和 R 是左右偏离的码数'],
+  ['no data', 'データなし', '데이터 없음', '无数据'], ['not yet', '未クリア', '아직', '未达标'],
+  ["Couldn't load the sessions. Try again in a few minutes.", '記録を読み込めませんでした。数分後にもう一度お試しください。', '기록을 불러오지 못했습니다. 몇 분 후 다시 시도하세요.', '无法加载记录，请几分钟后再试。'],
+  // Library
+  ['sessions', '回の練習', '회 연습', '次练习'], ['balls hit', '打った球', '친 공', '总球数'],
+  ['cleared on first ball', '1球目でクリア', '첫 공에 클리어', '第一球就达标'], ['balls to clear all 13', '全13本クリアの最少球数', '13개 모두 클리어한 최소 공', '13支全部达标的最少球数'],
+  ['Date', '日付', '날짜', '日期'], ['Balls to clear', 'クリアまでの球数', '클리어까지 공', '达标球数'],
+  ['Tap a session to open it.', 'タップすると詳細が開きます。', '눌러서 자세히 볼 수 있습니다.', '点按即可查看详情。'],
+  ['Back to the latest', '最新に戻る', '최신으로 돌아가기', '返回最新'],
+  ['By club', 'クラブ別', '클럽별', '按球杆'], ['Best', 'ベスト', '최고', '最佳'], ['When', '日付', '날짜', '日期'], ['Avg balls', '平均球数', '평균 공', '平均球数'],
+  ['Best is your longest carry. Avg balls is how many it takes to clear.', 'ベストは最長キャリー、平均球数はクリアまでにかかった球数です。', '최고는 가장 긴 캐리, 평균 공은 클리어까지 걸린 공의 수입니다.', '最佳是最远飞行距离，平均球数是达标所需的球数。'],
+  ['Last 5 sessions', '最近の5回', '최근 5회', '最近5次'],
+  ['Blue means it cleared that day.', '青はその日にクリアしたクラブです。', '파란색은 그날 클리어한 클럽입니다.', '蓝色表示当天达标。'],
+  ['A club clears when its carry reaches the number it needs that day. The sand wedge clears at 80 or under. Every other swing is a miss.', 'その日に必要なキャリーに届けばクリアです。サンドは80ヤード以下でクリア。それ以外はミスになります。', '그날 필요한 캐리에 도달하면 클리어입니다. 샌드 웨지는 80야드 이하면 클리어. 나머지는 모두 미스입니다.', '飞行距离达到当天目标即达标。沙坑杆80码或以下达标，其余都算失误。'],
+  ["What it needs is the full rung minus Weather+, which covers cold, rain and the launch monitor's margin. See", '必要な距離は、元の目標からWeather+（寒さ、雨、計測器の誤差）を引いた数字です。詳しくは', '목표는 원래 목표에서 Weather+(추위, 비, 측정기 오차)를 뺀 값입니다. 자세히 보기:', '目标是原目标减去 Weather+（寒冷、下雨和设备误差）。详见'],
+  ['All carries are range balls.', 'キャリーはすべてレンジ球です。', '모든 캐리는 연습공 기준입니다.', '所有距离均为练习球。']
+];
+
+let lang = 'en';
+try { lang = localStorage.getItem('dbLang') || 'en'; } catch (e) {}
+const col = Math.max(0, LANGS.findIndex(l => l[0] === lang));
+const DICT = new Map(WORDS.map(w => [w[0], w[col]]));
+const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '), DAYS = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ');
+const M = MONTHS.join('|'), D = DAYS.join('|');
+const pick = (...three) => three[col - 1];
+const month = m => MONTHS.indexOf(m) + 1;
+const weekday = d => pick('日月火水木金土', '일월화수목금토', '日一二三四五六')[DAYS.indexOf(d)];
+const dayWord = d => col === 3 ? '周' + weekday(d) : weekday(d);
+// Every other language gets metric weather: °C, mm of rain and m/s of wind. Yards stay yards.
+const mm = inches => { const v = inches * 25.4; return v < 1 ? v.toFixed(1) : Math.round(v); };
+const ms = mph => Math.round(mph * 0.447);
+const celsius = text => text.replace(/(-?\d+)(?:–(-?\d+))?°(?!C)F?/g, (_, a, b) => {
+  const c = f => Math.round((f - 32) / 1.8) + 0;
+  return (b === undefined || c(a) === c(b) ? c(a) : c(a) + '~' + c(b)) + '°C';
+});
+const say = s => DICT.get(s) || s;
+
+// Lines with a number, a date or a place in them.
+const PATTERNS = [
+  [new RegExp(`^(${D})$`), (_, d) => dayWord(d)],
+  [new RegExp(`^(${M}) (\\d+)$`), (_, m, d) => month(m) + '/' + d],
+  [new RegExp(`^(${D}), (${M}) (\\d+), (\\d+)$`), (_, w, m, d, y) => pick(`${y}年${month(m)}月${d}日（${weekday(w)}）`, `${y}년 ${month(m)}월 ${d}일 (${weekday(w)})`, `${y}年${month(m)}月${d}日 ${dayWord(w)}`)],
+  [/^(\d+) of (\d+)$/, (_, a, b) => a + ' / ' + b],
+  [/^Weather right now in (.+) ▾$/, (_, p) => pick(`${say(p)}の今の天気`, `${say(p)}의 현재 날씨`, `${say(p)}当前天气`) + ' ▾'],
+  [/^Weather for today, 11 to 2, in (.+) ▾$/, (_, p) => pick(`${say(p)}の今日11〜14時の天気`, `${say(p)}의 오늘 11~14시 날씨`, `${say(p)}今天11至14点天气`) + ' ▾'],
+  [new RegExp(`^Weather for (${D}), (${M}) (\\d+) in (.+) ▾$`), (_, w, m, d, p) => pick(`${say(p)}の${month(m)}/${d}（${weekday(w)}）の天気`, `${say(p)}의 ${month(m)}/${d}(${weekday(w)}) 날씨`, `${say(p)}${month(m)}/${d}（${dayWord(w)}）天气`) + ' ▾'],
+  [/^Now: (.+)$/, (_, t) => pick('今: ', '지금: ', '现在：') + t],
+  [/^11 AM to 2 PM: (.+)$/, (_, t) => pick('11〜14時: ', '11~14시: ', '11至14点：') + t],
+  [/^dry$/, () => pick('雨なし', '비 없음', '无雨')],
+  [/^raining$/, () => pick('雨', '비', '有雨')],
+  [/^([\d.]+) in rain$/, (_, n) => pick(`雨${mm(n)}mm`, `비 ${mm(n)}mm`, `降雨${mm(n)}mm`)],
+  [/^(.+°C) rain$/, (_, t) => t + pick(' 雨', ' 비', ' 雨')],
+  [/^wind (\d+) mph$/, (_, n) => pick(`風速${ms(n)}m`, `풍속 ${ms(n)}m/s`, `风速${ms(n)}m/s`)],
+  [/^Clubs cleared in (\d+) balls$/, (_, n) => pick(`本クリア、${n}球`, `개 클리어, 공 ${n}개`, `支达标，用了${n}球`)],
+  [/^First driver: (\d+) yards, cleared$/, (_, n) => pick(`最初のドライバー: ${n}ヤード、クリア`, `첫 드라이버: ${n}야드, 클리어`, `第一杆一号木：${n}码，达标`)],
+  [/^Couldn't load the weather for (.+)\.$/, (_, p) => pick(`${say(p)}の天気を読み込めませんでした。`, `${say(p)}의 날씨를 불러오지 못했습니다.`, `无法加载${say(p)}的天气。`)],
+  [/^Couldn't find ZIP code (\d+)\.$/, (_, z) => pick(`ZIPコード${z}が見つかりません。`, `우편번호 ${z}을(를) 찾을 수 없습니다.`, `找不到邮编${z}。`)]
+];
+function translate(text) {
+  const t = text.trim();
+  if (DICT.has(t)) return DICT.get(t);
+  if (/°(?!C)/.test(t)) return translate(celsius(t));
+  for (const [re, fn] of PATTERNS) if (re.test(t) && !(t.includes(' · ') && !/ ▾$/.test(t))) return t.replace(re, fn);
+  if (t.includes(' · ')) {
+    const lead = t.match(/^(Now|11 AM to 2 PM): (.+)$/);
+    if (lead) return translate(lead[1] + ': x').replace(/x$/, '') + translate(lead[2]);
+    return t.split(' · ').map(translate).join(' · ');
+  }
+  return t;
+}
+function swap(node) {
+  if (node.nodeType === 3) {
+    if (!/[A-Za-z°]/.test(node.data) || node.parentElement.closest('script, style, .langs')) return;
+    const from = node.data.trim(), to = translate(from);
+    if (to !== from) node.data = node.data.replace(from, () => to);
+  } else if (node.nodeType === 1) {
+    if (node.placeholder) node.placeholder = translate(node.placeholder);
+    node.childNodes.forEach(swap);
+  }
+}
+
+// The language links at the bottom of the page.
+const bar = document.createElement('span');
+bar.className = 'langs';
+bar.innerHTML = LANGS.map(([id, name], k) => `<button type="button" lang="${id}" data-lang="${id}"${k === col ? ' aria-pressed="true"' : ''}>${name}</button>`).join('');
+bar.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  try { localStorage.setItem('dbLang', b.dataset.lang); } catch (err) {}
+  location.reload();
+});
+document.querySelector('footer .wrap').append(bar);
+
+if (col) {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+  swap(document.body);
+  // Text the page writes later (weather, tables, sessions) gets translated as it lands.
+  new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? swap(m.target) : m.addedNodes.forEach(swap)))
+    .observe(document.body, { childList: true, characterData: true, subtree: true });
+}
+// Going back to a page the browser kept: show it in the language picked since.
+addEventListener('pageshow', e => {
+  if (!e.persisted) return;
+  try { if ((localStorage.getItem('dbLang') || 'en') !== lang) location.reload(); } catch (err) {}
+});

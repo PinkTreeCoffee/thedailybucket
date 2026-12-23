@@ -47,13 +47,27 @@
     .hero h1 { font-size: clamp(17px, 4.75vw, 26px); }
     .top { display: flex; align-items: baseline; justify-content: center; gap: 4px 14px; flex-wrap: wrap; }
     .top { margin-top: 3px; }
-    .toggles { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
-    .toggles button { font: inherit; font-size: 14px; font-weight: 800; padding: 4px 14px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.5); background: transparent; color: rgba(255, 255, 255, 0.8); cursor: pointer; }
+    /* The two handicap buttons sit on top of the table, Range device right over the range ball column. */
+    #ladder tr.toggles { height: 40px; }
+    #ladder tr.toggles td { font-size: 13px; padding-top: 4px; padding-bottom: 4px; }
+    #ladder tr.toggles td:last-child { text-align: center; }
+    .toggles button { font: inherit; font-size: 13px; line-height: 1.15; font-weight: 800; padding: 5px 12px; border-radius: 999px; border: 2px solid #9AA9B4; background: transparent; color: var(--dim); cursor: pointer; }
     .toggles button[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+    #title small { font-size: 0.75em; opacity: 0.9; }
+    #title input { font: inherit; font-size: max(16px, 1em); width: 3.4em; height: 1.4em; padding: 0; margin: -2px 2px; text-align: center; border: 2px solid var(--yellow); border-radius: 8px; background: var(--white); color: var(--ink); }
+    #title input:focus { outline: none; box-shadow: 0 0 0 3px rgba(253, 221, 0, 0.45); }
+    #ladder input { font: inherit; font-size: 16px; font-weight: 700; width: 64px; height: 26px; padding: 0; text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--mist); color: var(--dim); }
+    #ladder input.set { background: #FFFBE0; border-color: var(--yellow); color: var(--ink); font-weight: 800; }
+    #ladder input:focus { outline: none; border-color: var(--green); background: var(--white); }
+    #ladder td.today { font-weight: 800; }
+    @media (max-width: 389px) { #ladder input { width: 48px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 10px; padding: 5px 5px; } #ladder .toggles [data-part="weather"] { font-size: 11px; padding: 6px 9px; } }
+    @media (max-width: 340px) { #ladder .toggles [data-part="device"] { font-size: 9px; padding: 2px 4px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 9px; } }
+    html:has(#clubs input:focus) { scroll-snap-type: none; }   /* no jumping while the keyboard is up */
     .wx { color: var(--white); font-size: 14px; font-weight: 700; opacity: 0.95; }
 
     .weather { text-align: center; }
     .weather p { margin: 8px 0 0; font-weight: 700; }
+    #forecast b { font-size: 20px; font-weight: 800; }
     .weather .err { color: #B4471F; }
     .days { display: inline-flex; justify-content: center; gap: 2px; background: var(--green); border-radius: 16px; padding: 3px; max-width: 100%; }
     .days button { font: inherit; font-size: 14px; font-weight: 800; border: 0; background: transparent; color: var(--white); padding: 4px 12px; border-radius: 13px; cursor: pointer; line-height: 1.2; white-space: nowrap; }
@@ -62,7 +76,13 @@
     .loc { margin-top: 12px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
     .loc input { font: inherit; font-weight: 700; width: 110px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; color: var(--ink); text-align: center; }
     .loc button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; background: var(--yellow); color: var(--ink); }
-    .loc button#gps, .loc button#home { background: var(--green); color: var(--white); }
+    .cities { margin-top: 12px; }
+    .cities div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+    .cities div[hidden] { display: none; }
+    .cities button { font: inherit; font-size: 14px; font-weight: 800; border: 2px solid var(--green); border-radius: 999px; padding: 6px 14px; cursor: pointer; background: transparent; color: var(--green); }
+    @media (max-width: 389px) { .cities div { gap: 5px; } .cities button { font-size: 13px !important; padding: 5px 9px !important; } }
+    @media (max-width: 560px) { .cities:lang(ja) div { gap: 5px; } .cities:lang(ja) button { font-size: 12px !important; padding: 6px 8px !important; } }
+    .cities button.on { background: var(--green); color: var(--white); }
 
     #clubs .wrap:last-child { padding-top: 10px; }
     #weather { padding: 24px 0 60px; }
@@ -96,6 +116,9 @@
     .made { margin-top: 22px; }
     .made th, .made td { padding: 9px 16px; }
     .made tr:last-child td { border-bottom: 0; }
+    .made td { transition: background 0.3s; }
+    .made tr.on td { background: var(--yellow); font-weight: 800; }
+    .made .sum td { background: var(--green); color: var(--white); font-weight: 800; font-size: 18px; }
     @media (max-width: 560px) { .loc { flex-wrap: nowrap; gap: 6px; } .loc input { width: 92px; } .loc input, .loc button { padding: 8px 11px; font-size: 14px; white-space: nowrap; } }
 
     footer { background: var(--green-dark); color: rgba(255, 255, 255, 0.85); padding: 30px 0; font-size: 15px; }
@@ -109,6 +132,12 @@
     #clubs .wrap:last-child { width: min(860px, 100% - 40px); }
     @media (max-width: 860px) { td.course small { display: none; } }
     @media (max-width: 560px) { #clubs .wrap:last-child { width: calc(100% - 24px); } #ladder td.need small { display: none; } #ladder th:nth-child(2) { white-space: normal; line-height: 1.15; } }
+    /* Small screens: Range device on two lines, leaning over the empty corner so it never widens its column. */
+    @media (max-width: 860px) {
+      .toggles [data-part="device"] { font-size: 11px; padding: 2px 8px; border-radius: 12px; margin-left: -60px; }
+      .toggles [data-part="device"] span { display: block; }
+    }
+    @media (max-width: 560px) { .toggles #mine, .toggles #clear { font-size: 11px; padding: 5px 7px; margin-left: -4px; white-space: nowrap; } .toggles [data-part="device"] { font-size: 10px; padding: 2px 5px; margin-right: -3px; } #ladder tr.toggles { height: 36px; } #ladder tr.toggles td { padding-top: 2px; padding-bottom: 2px; } }
     @media (max-width: 340px) { #ladder th, #ladder td { padding: 0 2px; } #ladder td { font-size: 11.5px; } #ladder td.need { font-size: 13px; } #ladder .tee { display: none; } }
   </style>
   <link rel="stylesheet" href="/app.css">
@@ -132,12 +161,8 @@
   <section class="screen" id="clubs">
   <div class="hero">
     <div class="wrap">
-      <h1>How far should you hit each club today?</h1>
+      <h1 id="title">How far should you hit each club today?</h1>
       <div class="top"><a class="wx" href="#weather" id="wx">Checking the weather…</a></div>
-      <div class="toggles">
-        <button type="button" data-part="weather" aria-pressed="true">Weather <span></span></button>
-        <button type="button" data-part="device" aria-pressed="true">Device <span></span></button>
-      </div>
     </div>
   </div>
     <div class="wrap">
@@ -153,26 +178,28 @@
         <form class="loc" id="loc">
           <input id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="ZIP code" aria-label="ZIP code">
           <button type="submit">Go</button>
-          <button type="button" id="gps">My location</button>
-          <button type="button" id="home">Longview</button>
         </form>
+        <div class="cities" id="cities"></div>
         <p class="err" id="err"></p>
       </div>
 
       <table class="made">
         <tr><th>Weather+ is made of</th><th>Takes off</th></tr>
-        <tr><td>Device margin</td><td>2%</td></tr>
-        <tr><td>40s</td><td>1%</td></tr>
-        <tr><td>30s</td><td>2%</td></tr>
-        <tr><td>Below 30°F</td><td>3%</td></tr>
-        <tr><td>Rain</td><td>+1%</td></tr>
+        <tr data-row="device"><td>Range device</td><td>2%</td></tr>
+        <tr data-row="t0"><td>50°F and up</td><td>0%</td></tr>
+        <tr data-row="t1"><td>40s</td><td>1%</td></tr>
+        <tr data-row="t2"><td>30s</td><td>2%</td></tr>
+        <tr data-row="t3"><td>Below 30°F</td><td>3%</td></tr>
+        <tr data-row="rain"><td>Rain</td><td>+1%</td></tr>
+        <tr class="sum"><td>Total</td><td id="sum"></td></tr>
       </table>
       <details><summary>How it works</summary>
-        <p><b>Range ball</b> is how far to carry each club at the driving range. The small number is the full rung. ≤80 means 80 or under.</p>
+        <p><b>Range ball</b> is how far to carry each club at the driving range. Range balls fly about 10 yards shorter than a real ball, so 10 yards come off each club. The small number is before weather and device. ≤80 means 80 or under.</p>
         <p><b>Red, White, Blue and Black</b> are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.</p>
-        <p><b>Weather</b> takes off for cold and rain, going by the coldest hour from 11 AM to 2 PM. These are rule-of-thumb numbers.</p>
-        <p><b>Device</b> takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.</p>
-        <p><b>On the course?</b> Turn Device off and use your tee color. The tee columns only take off the weather.</p>
+        <p><b>My yards</b> is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. They're saved on this device only.</p>
+        <p><b>Weather</b> takes off for cold and rain, going by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. These are rule-of-thumb numbers.</p>
+        <p><b>Range device</b> takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.</p>
+        <p><b>On the course?</b> Turn Range device off and use your tee color. The tee columns only take off the weather.</p>
         <p>Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
       </details>
     </div>
@@ -193,7 +220,24 @@ const LADDER = [
   ['8 iron', 120], ['7 iron', 130], ['6 iron', 140], ['5 iron', 150], ['4 iron', 160],
   ['7 hybrid', 170], ['5 wood', 180], ['3 wood', 190], ['Driver', 200]
 ];
-const HOME = { lat: 46.14, lon: -122.94, name: 'Longview, WA' };   // default: Mint Valley
+// City buttons: label, then the place. The first one is the default (Mint Valley). Only US cities have a ZIP.
+const CITIES = [
+  ['Longview', { lat: 46.14, lon: -122.94, name: 'Longview, WA', zip: '98632' }],
+  ['Portland', { lat: 45.52, lon: -122.68, name: 'Portland, OR', zip: '97204' }],
+  ['Seattle',  { lat: 47.61, lon: -122.33, name: 'Seattle, WA', zip: '98101' }],
+  ['LA',       { lat: 34.05, lon: -118.24, name: 'Los Angeles, CA', zip: '90012' }],
+  ['Chicago',  { lat: 41.88, lon: -87.63,  name: 'Chicago, IL', zip: '60601' }],
+  ['DC',       { lat: 38.91, lon: -77.04,  name: 'Washington, DC', zip: '20001' }],
+  ['NY',       { lat: 40.71, lon: -74.01,  name: 'New York, NY', zip: '10001' }],
+  ['Tokyo',    { lat: 35.68, lon: 139.69,  name: 'Tokyo' }],
+  ['Fukuoka',  { lat: 33.59, lon: 130.40,  name: 'Fukuoka' }],
+  ['Seoul',    { lat: 37.57, lon: 126.98,  name: 'Seoul' }],
+  ['Busan',    { lat: 35.18, lon: 129.08,  name: 'Busan' }],
+  ['Taipei',    { lat: 25.03, lon: 121.57, name: 'Taipei' }],
+  ['Hong Kong', { lat: 22.32, lon: 114.17, name: 'Hong Kong' }],
+  ['Beijing',   { lat: 39.90, lon: 116.41, name: 'Beijing' }]
+];
+const HOME = CITIES[0][1];
 const COURSE_EXTRA = 10;            // a real ball carries about 10 yards farther than Mint Valley's range balls
 // Course targets by tee, scaled from the white tees by typical course length
 // (red about 5,300 yards, white about 6,200, blue about 6,700). Black is set by a 250 driver.
@@ -203,22 +247,29 @@ const TEES = [
   { name: 'Blue',  color: '#1D4ED8', scale: 1.08 },
   { name: 'Black', color: '#111111', scale: 250 / 210 }   // a 250 driver, the rest stepping down with it
 ];
+let tee = 1;   // which tee column is lit up; white to start, tap a column to change it
+try { const t = localStorage.getItem('dbTee'); if (t !== null && TEES[+t]) tee = +t; } catch (e) {}
 const RAIN_IN = 0.01;               // more than this much rain from 11 to 2 counts as a rainy session
 
 const MARGIN = 2;   // the monitor's margin of error, always on
 function weatherFor(low, rain) {
+  low = Math.round(low);   // go by the temperature the page shows
   let w = low >= 50 ? 0 : low >= 40 ? 1 : low >= 30 ? 2 : 3;
   if (rain > RAIN_IN) w += 1;
   return w;
 }
 
-let data = null;
-// The weather for one date between 11 AM and 2 PM.
-function window11to2(date) {
+let data = null, loaded = 0;
+// The weather right now, or for one date between 11 AM and 2 PM.
+function weatherAt(d) {
+  if (d === 'now') {
+    const c = data.current, wet = c.precipitation > 0 ? 1 : 0;   // any rain right now counts
+    return { low: c.temperature_2m, high: c.temperature_2m, rain: wet, wind: c.wind_speed_10m, w: weatherFor(c.temperature_2m, wet) };
+  }
   const h = data.hourly, hours = [];
   h.time.forEach((t, i) => {
     const hr = +t.slice(11, 13);
-    if (t.startsWith(date) && hr >= 11 && hr <= 14) hours.push(i);
+    if (t.startsWith(d) && hr >= 11 && hr <= 14) hours.push(i);
   });
   const temps = hours.map(i => h.temperature_2m[i]);
   const low = Math.min(...temps), high = Math.max(...temps);
@@ -226,24 +277,37 @@ function window11to2(date) {
   const wind = Math.max(...hours.map(i => h.wind_speed_10m[i]));
   return { low, high, rain, wind, w: weatherFor(low, rain) };
 }
-function dates() { return data.hourly.time.map(t => t.slice(0, 10)).filter((d, i, a) => a.indexOf(d) === i); }
+function today() { return data.current.time.slice(0, 10); }   // in the picked place's own time
+// Now, then today (until 2 PM) and the days after it.
+function days() {
+  const all = data.hourly.time.map(t => t.slice(0, 10)).filter((d, i, a) => a.indexOf(d) === i);
+  return ['now'].concat(all.filter(d => d > today() || (d === today() && +data.current.time.slice(11, 13) < 14)));
+}
+function dayName(d, style) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', style); }
 
-// Day buttons: yesterday, today, then the next 4 days, each with its coldest temperature and its Weather+.
+// Each button shows its coldest temperature and what comes off.
 function buttons() {
-  document.getElementById('days').innerHTML = dates().map((d, k) => {
-    const label = k === 0 ? 'Yesterday' : k === 1 ? 'Today' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' });
-    const w = window11to2(d);
-    return `<button type="button" data-day="${k}">${label}<small>${Math.round(w.low)}° · ${total(w.w)}%</small></button>`;
+  if (!days().includes(day)) day = 'now';
+  document.getElementById('days').innerHTML = days().map(d => {
+    const label = d === 'now' ? 'Now' : d === today() ? 'Today' : dayName(d, { weekday: 'short' });
+    const w = weatherAt(d);
+    return `<button type="button" data-day="${d}">${label}<small>${Math.round(w.low)}° · ${total(w.w)}%</small></button>`;
   }).join('');
-  document.querySelectorAll('#days button').forEach(b => b.addEventListener('click', () => { day = +b.dataset.day; showDay(); }));
+  document.querySelectorAll('#days button').forEach(b => b.addEventListener('click', () => { day = b.dataset.day; showDay(); }));
 }
 function showDay() {
-  const date = dates()[day], { low, high, rain, wind, w } = window11to2(date);
-  document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', +b.dataset.day === day));
-  const label = day === 1 ? '' : new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  document.getElementById('wx').textContent = 'Adjusted for ' + (day === 1 ? 'the weather' : label) + ' in ' + place.name + ' ▾';
-  document.getElementById('forecast').textContent = Math.round(low) + '–' + Math.round(high) + '°F · ' +
-    (rain > RAIN_IN ? rain.toFixed(2) + ' in rain' : 'dry') + ' · wind ' + Math.round(wind) + ' mph';
+  const { low, high, rain, wind, w } = weatherAt(day), now = day === 'now';
+  document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', b.dataset.day === day));
+  document.getElementById('wx').textContent = 'Weather ' + (now ? 'right now' : 'for ' + (day === today() ? 'today, 11 to 2,' : dayName(day, { weekday: 'short', month: 'short', day: 'numeric' }))) + ' in ' + place.name + ' ▾';
+  const temps = [Math.round(low), Math.round(high)];
+  document.getElementById('forecast').innerHTML = '<b></b><br>' + (now ? 'Now: ' : '11 AM to 2 PM: ') + (temps[0] === temps[1] ? temps[0] : temps.join('–')) + '°F · ' +
+    (rain > RAIN_IN ? (now ? 'raining' : rain.toFixed(2) + ' in rain') : 'dry') + ' · wind ' + Math.round(wind) + ' mph';
+  document.querySelector('#forecast b').textContent = place.name;
+  // Light up what counts for this place and time, then add it up.
+  const lit = { device: on.device, rain: on.weather && rain > RAIN_IN };
+  if (on.weather) lit['t' + weatherFor(low, 0)] = true;
+  document.querySelectorAll('.made [data-row]').forEach(tr => tr.classList.toggle('on', !!lit[tr.dataset.row]));
+  document.getElementById('sum').textContent = total(w) + '%';
   show(w);
 }
 
@@ -253,20 +317,82 @@ let weather = 0;   // what the picked day's weather takes off, in percent
 function total(w) { return (on.weather ? w : 0) + (on.device ? MARGIN : 0); }
 function less(yards, pct) { return Math.floor(yards * (1 - pct / 100) + 0.5); }
 
-document.querySelectorAll('.toggles button').forEach(b => b.addEventListener('click', () => {
+document.getElementById('ladder').addEventListener('click', e => {
+  const b = e.target.closest('.toggles [data-part]');
+  if (!b) return;
   on[b.dataset.part] = !on[b.dataset.part];
   if (data) { buttons(); showDay(); } else show(weather);
-}));
+});
+function toggle(part, label, pct) {
+  return `<button type="button" data-part="${part}" aria-pressed="${on[part]}">${label} <span>${on[part] ? pct + '%' : 'off'}</span></button>`;
+}
+
+// My yards: the clubs someone typed in. Every other club is filled in around them, in the same proportions as the ladder.
+let mine = {}, mineOn = false;
+try { mine = JSON.parse(localStorage.getItem('dbMine')) || {}; mineOn = localStorage.getItem('dbMineOn') === '1'; } catch (e) {}
+function saveMine() { try { localStorage.setItem('dbMine', JSON.stringify(mine)); localStorage.setItem('dbMineOn', mineOn ? '1' : '0'); } catch (e) {} }
+function myYards([name, rung]) {
+  if (mine[name]) return mine[name];
+  const base = rung + COURSE_EXTRA;
+  const set = LADDER.filter(c => mine[c[0]]).map(c => ({ b: c[1] + COURSE_EXTRA, r: mine[c[0]] / (c[1] + COURSE_EXTRA) }));
+  if (!set.length) return Math.round(base * TEES[tee].scale);   // nothing typed yet: start from the picked tee
+  const lo = set.filter(s => s.b < base).pop(), hi = set.find(s => s.b > base);
+  const ratio = lo && hi ? lo.r + (hi.r - lo.r) * (base - lo.b) / (hi.b - lo.b) : (lo || hi).r;
+  return Math.round(base * ratio);
+}
+// Fills in the numbers without touching the box being typed in.
+function fillMine() {
+  if (!mineOn) return;
+  const pct = total(weather), course = on.weather ? weather : 0;
+  document.querySelectorAll('#ladder tr[data-club]').forEach(tr => {
+    const club = LADDER[tr.dataset.club], y = myYards(club), box = tr.querySelector('input');
+    tr.querySelector('.need').textContent = less(y * club[1] / (club[1] + COURSE_EXTRA), pct);
+    tr.querySelector('.today').textContent = less(y, course);
+    box.classList.toggle('set', !!mine[club[0]]);
+    if (box !== document.activeElement) box.value = y;
+  });
+  const top = document.querySelector('#title input');   // the driver again, up top
+  if (top !== document.activeElement) top.value = myYards(LADDER[top.dataset.club]);
+}
+function typed(box, done) {
+  const name = LADDER[box.closest('[data-club]').dataset.club][0], y = parseInt(box.value, 10);
+  if (y >= 40 && y <= 400) mine[name] = y;
+  else if (done) delete mine[name];     // emptied: go back to filling it in
+  else return;                          // still typing
+  saveMine(); fillMine();
+}
+document.getElementById('clubs').addEventListener('input', e => typed(e.target, false));
+document.getElementById('clubs').addEventListener('focusout', e => { if (e.target.matches('input')) { if (e.target.value !== e.target.dataset.was) typed(e.target, true); setTimeout(fillMine); } });
+document.getElementById('clubs').addEventListener('focusin', e => { if (e.target.matches('input')) { e.target.dataset.was = e.target.value; e.target.select(); } });
+document.getElementById('clubs').addEventListener('keydown', e => {   // Enter goes to the next club
+  if (e.key !== 'Enter' || !e.target.matches('input')) return;
+  const boxes = [...document.querySelectorAll('#ladder input')], next = boxes[boxes.indexOf(e.target) + 1];
+  if (next && e.target.closest('#ladder')) next.focus(); else e.target.blur();
+});
+document.getElementById('ladder').addEventListener('click', e => {
+  if (e.target.closest('#mine')) mineOn = !mineOn;
+  else if (e.target.closest('#clear')) mine = {};
+  else return;
+  saveMine(); show(weather);
+  if (mineOn && !Object.keys(mine).length) document.querySelector('#title input').focus();   // start with the driver
+});
+function showMine(w) {
+  document.getElementById('ladder').innerHTML = `<tr class="toggles"><td>${MINE()}</td><td>${toggle('device', 'Range device', MARGIN)}</td><td>${toggle('weather', 'Weather', w)}</td><td><button type="button" id="clear">Clear</button></td></tr>` +
+    '<tr><th>Club</th><th>Range ball</th><th>Course</th><th>My yards</th></tr>' +
+    LADDER.map(([name], k) => `<tr data-club="${k}"><td class="club">${name}</td><td class="need"></td><td class="today"></td><td><input inputmode="numeric" maxlength="3" autocomplete="off" aria-label="${name}, my yards"></td></tr>`).join('');
+  fillMine();
+}
+function MINE() { return `<button type="button" id="mine" aria-pressed="${mineOn}">My yards</button>`; }
 
 function show(w) {
   weather = w;
+  const title = document.getElementById('title');
+  if (!mineOn) title.textContent = 'How far should you hit each club today?';
+  else if (!title.querySelector('input')) title.innerHTML = `<label>My driver <input data-club="${LADDER.length - 1}" inputmode="numeric" maxlength="3" autocomplete="off"></label> <small>The rest fills in.</small>`;
+  if (mineOn) return showMine(w);
   const pct = total(w), course = on.weather ? w : 0;   // the device margin is only for range numbers
-  document.querySelectorAll('.toggles button').forEach(b => {
-    const part = b.dataset.part;
-    b.setAttribute('aria-pressed', on[part]);
-    b.querySelector('span').textContent = on[part] ? (part === 'weather' ? w : MARGIN) + '%' : 'off';
-  });
-  let rows = '<tr><th>Club</th><th>Range ball</th>' +
+  let rows = `<tr class="toggles"><td>${MINE()}</td><td>${toggle('device', 'Range device', MARGIN)}</td><td colspan="${TEES.length}">${toggle('weather', 'Weather', w)}</td></tr>` +
+    '<tr><th>Club</th><th>Range ball</th>' +
     TEES.map((t, k) => `<th class="pick${k === tee ? ' on' : ''}" data-tee="${k}"><span class="tee" style="background:${t.color}"></span>${t.name}</th>`).join('') + '</tr>';
   for (const [name, rung, under] of LADDER) {
     const white = rung + COURSE_EXTRA;
@@ -290,22 +416,25 @@ function show(w) {
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-let tee = 1;   // which tee column is lit up; white to start, tap a column to change it
-try { const t = localStorage.getItem('dbTee'); if (t !== null && TEES[+t]) tee = +t; } catch (e) {}
 
-let day = 1;   // 0 is yesterday, 1 is today
+let day = 'now';   // or a date
 let place = HOME;
 try { const saved = JSON.parse(localStorage.getItem('dbPlace')); if (saved && saved.lat) place = saved; } catch (e) {}
 
 function load(where) {
   document.getElementById('err').textContent = '';
   fetch(`https://api.open-meteo.com/v1/forecast?latitude=${where.lat}&longitude=${where.lon}` +
-        '&hourly=temperature_2m,precipitation,wind_speed_10m&temperature_unit=fahrenheit' +
-        '&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&past_days=1&forecast_days=5')
+        '&current=temperature_2m,precipitation,wind_speed_10m&hourly=temperature_2m,precipitation,wind_speed_10m&temperature_unit=fahrenheit' +
+        '&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=5')
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(j => {
-      data = j; place = where;
+      data = j; place = where; loaded = Date.now();
       try { localStorage.setItem('dbPlace', JSON.stringify(where)); } catch (e) {}
+      document.querySelectorAll('#cities [data-city]').forEach(b => b.classList.toggle('on', CITIES[b.dataset.city][1].name === place.name));
+      const abroad = !!document.querySelector('#abroad .on');
+      document.getElementById('intl').classList.toggle('on', abroad);
+      if (abroad) openIntl(true);   // reopened on a city from the list
+      document.getElementById('zip').value = where.zip || '';
       buttons(); showDay();
     })
     .catch(() => {
@@ -323,24 +452,34 @@ document.getElementById('loc').addEventListener('submit', e => {
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(z => {
       const p = z.places[0];
-      load({ lat: +p.latitude, lon: +p.longitude, name: p['place name'] + ', ' + p['state abbreviation'] });
+      load({ lat: +p.latitude, lon: +p.longitude, name: p['place name'] + ', ' + p['state abbreviation'], zip });
     })
     .catch(() => fail("Couldn't find ZIP code " + zip + '.'));
 });
-document.getElementById('gps').addEventListener('click', () => {
-  if (!navigator.geolocation) return fail('This browser can\'t share your location. Type a ZIP code instead.');
-  navigator.geolocation.getCurrentPosition(
-    pos => load({ lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3), name: 'Your location' }),
-    () => fail('Location was not shared. Type a ZIP code instead.'),
-    { timeout: 10000 });
+// Two lines of US cities, then Intl, which opens the rest.
+const cityButtons = (a, b) => CITIES.slice(a, b).map(([label], k) => `<button type="button" data-city="${a + k}">${label}</button>`).join('');
+document.getElementById('cities').innerHTML = `<div>${cityButtons(0, 4)}</div><div>${cityButtons(4, 7)}<button type="button" id="intl" aria-expanded="false">Intl ▾</button></div><div id="abroad" hidden>${cityButtons(7)}</div>`;
+function openIntl(open) {
+  document.getElementById('abroad').hidden = !open;
+  document.getElementById('intl').setAttribute('aria-expanded', open);
+}
+document.getElementById('cities').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'intl') return openIntl(document.getElementById('abroad').hidden);
+  load(CITIES[b.dataset.city][1]);
 });
-document.getElementById('home').addEventListener('click', () => load(HOME));
 
 
 onSwipe(() => location.assign('/sessions/'), () => {});   // the newest session is one swipe left
 
 show(0);
 load(place);
+// Coming back to a page left open gets the current weather again.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && data && Date.now() - loaded > 600000) load(place);
+});
 </script>
+<script src="/translate.js"></script>
 </body>
 </html>
