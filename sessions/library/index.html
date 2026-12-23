@@ -167,10 +167,11 @@ async function main() {
   const all = await loadSessions();
   const sum = f => all.reduce((n, s) => n + f(s), 0);
   const full = all.filter(s => s.result.done === LADDER.length);
+  const tried = all.flatMap(s => s.result.clubs.filter(c => c.balls));   // every club hit, in every session
   el('tiles').innerHTML = [
     [all.length, 'sessions'],
     [sum(s => s.result.shots.length), 'balls hit'],
-    [full.length, full.length === 1 ? 'full bucket cleared' : 'full buckets cleared'],
+    [Math.round(100 * tried.filter(c => c.cleared && c.balls === 1).length / tried.length) + '%', 'cleared on first ball'],
     [full.length ? Math.min(...full.map(s => s.result.total)) : '–', 'balls, best full bucket']
   ].map(([n, t]) => '<div><b>' + n + '</b>' + t + '</div>').join('');
 
