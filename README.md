@@ -17,10 +17,10 @@ A session with no saved `highlight` id picks up its video from `/api/shorts` whe
 
 Each club's best swing that reaches its rung is the cleared shot; every other swing is a miss (there is no extra tag). Balls to clear counts the swings it took to first reach each rung. The shot table follows the full video's order: up the ladder, and within each club the misses shortest carry first, with the cleared shot last.
 
-The rungs are set at the top of `sessions/sessions.js` (Sessions and the library) and in `range/index.html`. Changing a rung rescores every session.
+The rungs are set at the top of `sessions/sessions.js` (Sessions and the library) and in `distances/index.html`. Changing a rung rescores every session.
 
 ## Shared pieces
 
 - `app.css`: every section fills the screen and snaps, plus the quick fade between pages.
-- `swipe.js`: swipe or arrow keys. The order is The Range, the newest session, then older sessions.
+- `swipe.js`: swipe or arrow keys. The order is Club Distances, the newest session, then older sessions.
 - `/sessions/library/`: stats across all sessions, reached from the button on Sessions (not in the top tabs).
