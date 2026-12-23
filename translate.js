@@ -88,7 +88,6 @@ const WORDS = [
   ['Colwood', 'コルウッド', '콜우드', 'Colwood'], ['Chambers Bay', 'チェンバーズベイ', '체임버스 베이', 'Chambers Bay'], ['Rustic Canyon', 'ラスティックキャニオン', '러스틱 캐니언', 'Rustic Canyon'], ['Hesperia', 'ヘスペリア', '헤스페리아', 'Hesperia'], ['High Desert', 'ハイデザート', '하이 데저트', '高地沙漠'],
   ['Cog Hill', 'コグヒル', '코그 힐', 'Cog Hill'], ['Laurel Hill', 'ローレルヒル', '로럴 힐', 'Laurel Hill'], ['Bethpage', 'ベスページ', '베스페이지', 'Bethpage'],
   ['Wakasu', '若洲', '와카스', '若洲'], ['Central Fukuoka', 'セントラル福岡', '센트럴 후쿠오카', '中央福冈'], ['Club72', 'クラブ72', '클럽72', 'Club72'], ['Stone Gate', 'ストーンゲート', '스톤게이트', 'Stone Gate'],
-  ['Taiwan G&CC', '台湾G&CC', '타이완 G&CC', '台湾G&CC'], ['Kau Sai Chau', '滘西洲', '카우사이차우', '滘西洲'], ['Honghua', '鴻華', '훙화', '鸿华'],
   ['Intl ▾', '海外 ▾', '해외 ▾', '国际 ▾'],
   ['Mint Valley', 'ミントバレー', '민트 밸리', 'Mint Valley'],
   ['Longview', 'ロングビュー', '롱뷰', '朗维尤'], ['Longview, WA', 'ロングビュー', '롱뷰', '朗维尤'],
@@ -99,7 +98,6 @@ const WORDS = [
   ['DC', 'DC', '워싱턴 DC', '华盛顿'], ['Washington, DC', 'ワシントンDC', '워싱턴 DC', '华盛顿'],
   ['NY', 'NY', '뉴욕', '纽约'], ['New York, NY', 'ニューヨーク', '뉴욕', '纽约'],
   ['Tokyo', '東京', '도쿄', '东京'], ['Fukuoka', '福岡', '후쿠오카', '福冈'], ['Seoul', 'ソウル', '서울', '首尔'], ['Busan', '釜山', '부산', '釜山'],
-  ['Taipei', '台北', '타이베이', '台北'], ['Hong Kong', '香港', '홍콩', '香港'], ['Beijing', '北京', '베이징', '北京'],
   // Front page
   ['Carving my way to scratch,', 'スクラッチを目指して、', '스크래치 골퍼를 향해,', '向零差点迈进，'],
   ['one bucket a day.', '毎日ひとカゴ。', '하루 한 바구니씩.', '每天一筐球。'],
