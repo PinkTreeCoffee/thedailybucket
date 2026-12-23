@@ -24,3 +24,4 @@ The rungs are set at the top of `sessions/sessions.js` (Sessions and the library
 - `app.css`: every section fills the screen and snaps, plus the quick fade between pages.
 - `swipe.js`: swipe or arrow keys. The order is Club Distances, the newest session, then older sessions.
 - `/sessions/library/`: stats across all sessions, reached from the button on Sessions (not in the top tabs).
+- `translate.js`: Japanese, Korean and Chinese for every page, picked in the footer. New English text shows in English until a line is added there.

@@ -35,3 +35,9 @@ summary { cursor: pointer; font-weight: 800; color: var(--green); }
   footer .wrap { flex-wrap: nowrap !important; gap: 8px !important; font-size: clamp(10px, 3.1vw, 13px); white-space: nowrap; }
   .screen.last { min-height: calc(100svh - var(--head) - 57px); }
 }
+
+/* Language links in the footer (translate.js) */
+.langs { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.langs button { font: inherit; padding: 4px 0; border: 0; background: none; color: rgba(255, 255, 255, 0.85); cursor: pointer; }
+.langs button[aria-pressed="true"] { color: #FDDD00; font-weight: 800; }
+:lang(ko) { word-break: keep-all; }
