@@ -54,7 +54,7 @@ const WORDS = [
   ['Below 30°F', '-1°C未満', '-1°C 미만', '低于-1°C'],
   ['Rain', '雨', '비', '下雨'],
   ['Elevation', '標高', '고도', '海拔'],
-  ["adds distance because the air is thinner up high, about 1.2% for every 1,000 feet above sea level, going by Titleist's rule. It's part of the Weather button. Short shots gain a little less.", '：高いほど空気が薄くなり、ボールがよく飛びます。タイトリストの目安で、海抜300mごとに約1.2%です。「天気」ボタンに含まれます。短いショットでは伸びが少し小さくなります。', ': 높을수록 공기가 옅어져 공이 더 멀리 갑니다. 타이틀리스트 기준으로 해발 300m마다 약 1.2%입니다. 날씨 버튼에 포함됩니다. 짧은 샷은 조금 덜 늘어납니다.', '越高，空气越稀薄，球飞得越远。按 Titleist 的经验值，海拔每升高300米约增加1.2%。已包含在“天气”按钮中。短距离击球增加得少一些。'],
+  ["adds distance because the air is thinner up high, about 1.2% for every 1,000 feet above sea level, going by Titleist's rule. It has its own button and starts on. Short shots gain a little less.", '：高いほど空気が薄くなり、ボールがよく飛びます。タイトリストの目安で、海抜300mごとに約1.2%です。専用のボタンがあり、最初はオンです。短いショットでは伸びが少し小さくなります。', ': 높을수록 공기가 옅어져 공이 더 멀리 갑니다. 타이틀리스트 기준으로 해발 300m마다 약 1.2%입니다. 전용 버튼이 있으며 처음에는 켜져 있습니다. 짧은 샷은 조금 덜 늘어납니다.', '越高，空气越稀薄，球飞得越远。按 Titleist 的经验值，海拔每升高300米约增加1.2%。有单独的按钮，默认打开。短距离击球增加得少一些。'],
   ['Total', '合計', '합계', '合计'],
   ['How it works', '使い方', '사용 방법', '使用说明'],
   ['is how far to carry each club at the driving range. Range balls fly about 10 yards shorter than a real ball, so 10 yards come off each club. The small number is before weather and device. ≤80 means 80 or under. The sand wedge only changes with the weather, not the range device.', 'は、練習場で各クラブに必要なキャリーです。レンジ球は本物のボールより約10ヤード飛ばないので、各クラブから10ヤード引いています。小さい数字は天気と計測器の分を引く前の距離、≤80は80ヤード以下という意味です。サンドは天気だけで変わり、弾道計測器では変わりません。', ': 연습장에서 클럽별로 보내야 하는 캐리입니다. 연습공은 실제 공보다 약 10야드 덜 나가므로 클럽마다 10야드를 뺍니다. 작은 숫자는 날씨와 측정기를 빼기 전 거리이고, ≤80은 80야드 이하라는 뜻입니다. 샌드 웨지는 측정기가 아니라 날씨에만 따라 바뀝니다.', '：在练习场每支球杆需要的飞行距离。练习球比正式比赛球近约10码，所以每支球杆减去10码。小号数字是扣除天气和设备之前的距离，≤80表示80码或以下。沙坑杆只随天气变化，不受测距设备影响。'],
@@ -64,7 +64,7 @@ const WORDS = [
   ["changes your distance because a ball flies shorter in the cold and farther in the heat, about 2 yards for every 10 degrees from 75°F. It goes by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. Rain takes off 1%, which is a rule of thumb.", 'によって飛距離が変わります。ボールは寒いと飛ばず、暑いと飛びます。24°Cを基準に、約5.5°Cごとに2ヤードほどです。「今」は現在の天気、ほかの日は11時から14時で一番寒い時間が基準です。雨は目安として1%引きます。', ': 공은 추우면 덜 나가고 더우면 더 나갑니다. 24°C를 기준으로 약 5.5°C마다 2야드 정도입니다. 지금은 현재 날씨, 다른 날은 오전 11시~오후 2시 중 가장 추운 시간을 기준으로 합니다. 비는 대략 1%를 뺍니다.', '：球在寒冷时飞得近，炎热时飞得远。以24°C为基准，每约5.5°C相差约2码。“现在”用当前天气，其他日子用上午11点到下午2点最冷的一小时。下雨按经验扣除1%。'],
   ["takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.", 'は2%引きます。完璧な計測器はないので、機械の誤差で良いショットがミスにならないようにするためです。レンジ球の列だけが変わります。', ': 완벽한 측정기는 없으므로 2%를 뺍니다. 기계 때문에 좋은 샷이 미스가 되면 안 되니까요. 연습공 열에만 적용됩니다.', '：扣除2%，因为没有完美的测距设备，好球不该因为机器误差算失误。只影响练习球一列。'],
   ['On the course?', 'コースでは？', '코스에서는?', '在球场上？'],
-  ['Turn Range device off and use your tee color. The tee columns only change with the weather.', '弾道計測器をオフにして、使うティーの色を見てください。ティーの列は天気の分だけ変わります。', '측정기를 끄고 사용하는 티 색을 보세요. 티 열은 날씨에만 따라 바뀝니다.', '关闭测距设备，看你所用梯台的颜色。梯台各列只随天气变化。'],
+  ['Turn Range device off and use your tee color. The tee columns only change with the weather, elevation and wind.', '弾道計測器をオフにして、使うティーの色を見てください。ティーの列は天気、標高、風の分だけ変わります。', '측정기를 끄고 사용하는 티 색을 보세요. 티 열은 날씨, 고도, 바람에만 따라 바뀝니다.', '关闭测距设备，看你所用梯台的颜色。梯台各列只随天气、海拔和风变化。'],
   ['Weather from', '天気データ:', '날씨 데이터:', '天气数据：'],
   // Wind
   ['Which way is the wind?', '風はどちらから？', '바람이 어디서 불어오나요?', '风从哪边来？'],
