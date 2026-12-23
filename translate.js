@@ -175,17 +175,20 @@ const windWord = s => {
 const say = s => DICT.get(s) || s;
 
 // Lines with a number, a date or a place in them.
+function metres(ft) { const h = Math.round(ft.replace(',', '') / 3.281 / 10) * 10; return pick(`標高${h}m`, `고도 ${h}m`, `海拔${h}米`); }   // elevation
 const PATTERNS = [
   [new RegExp(`^(${D})$`), (_, d) => dayWord(d)],
   [new RegExp(`^(${M}) (\\d+)$`), (_, m, d) => month(m) + '/' + d],
   [new RegExp(`^(${D}), (${M}) (\\d+), (\\d+)$`), (_, w, m, d, y) => pick(`${y}年${month(m)}月${d}日（${weekday(w)}）`, `${y}년 ${month(m)}월 ${d}일 (${weekday(w)})`, `${y}年${month(m)}月${d}日 ${dayWord(w)}`)],
   [/^(\d+) of (\d+)$/, (_, a, b) => a + ' / ' + b],
-  [/^Elevation, ([\d,]+) ft$/, (_, ft) => { const h = Math.round(ft.replace(',', '') / 3.281 / 10) * 10; return pick(`標高${h}m`, `고도 ${h}m`, `海拔${h}米`); }],
+  [/^Elevation, ([\d,]+) ft$/, (_, ft) => metres(ft)],
   [/^Weather right now (?:in|at) (.+) ▾$/, (_, p) => pick(`${say(p)}の今の天気`, `${say(p)}의 현재 날씨`, `${say(p)}当前天气`) + ' ▾'],
   [/^Weather for today, 11 to 2, (?:in|at) (.+) ▾$/, (_, p) => pick(`${say(p)}の今日11〜14時の天気`, `${say(p)}의 오늘 11~14시 날씨`, `${say(p)}今天11至14点天气`) + ' ▾'],
   [new RegExp(`^Weather for (${D}), (${M}) (\\d+) (?:in|at) (.+) ▾$`), (_, w, m, d, p) => pick(`${say(p)}の${month(m)}/${d}（${weekday(w)}）の天気`, `${say(p)}의 ${month(m)}/${d}(${weekday(w)}) 날씨`, `${say(p)}${month(m)}/${d}（${dayWord(w)}）天气`) + ' ▾'],
   [/^Now: (.+)$/, (_, t) => pick('今: ', '지금: ', '现在：') + t],
   [/^11 AM to 2 PM: (.+)$/, (_, t) => pick('11〜14時: ', '11~14시: ', '11至14点：') + t],
+  [/^([\d,]+) ft: (.+)$/, (_, ft, n) => `${metres(ft)}: ${n}`],
+  [/^Elevation: ([\d,]+) ft, (.+)$/, (_, ft, n) => `${metres(ft)}: ${n}`],
   [/^dry$/, () => pick('雨なし', '비 없음', '无雨')],
   [/^raining$/, () => pick('雨', '비', '有雨')],
   [/^([\d.]+) in rain$/, (_, n) => pick(`雨${mm(n)}mm`, `비 ${mm(n)}mm`, `降雨${mm(n)}mm`)],

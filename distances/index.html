@@ -47,6 +47,14 @@
     .hero h1 { font-size: clamp(17px, 4.75vw, 26px); }
     .top { display: flex; align-items: baseline; justify-content: center; gap: 4px 14px; flex-wrap: wrap; }
     .top { margin-top: 3px; }
+    /* One square ad on the right, with the words lined up on the left. */
+    .hero .wrap { display: grid; grid-template-columns: 1fr 100px; column-gap: 12px; align-content: center; text-align: left; }
+    .hero h1, .hero .top, .hero .windtop { grid-column: 1; justify-content: flex-start; justify-self: start; text-align: left; }
+    .hero h1 { align-self: end; line-height: 1.15; }
+    .ad { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 100px; height: 100px; border-radius: 10px; background: var(--white); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 15px; line-height: 1.2; position: relative; }
+    .ad small { position: absolute; top: 4px; left: 7px; font-size: 10px; color: var(--dim); }
+    @media (max-width: 560px) { .hero { padding: 6px 0; } .hero .wrap { width: calc(100% - 24px); } .hero .windtop { flex-wrap: wrap; } .hero .windtop .how { flex: 0 0 100%; border: 0; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; } }
+    @media (min-width: 561px) { .hero .wrap { grid-template-columns: 1fr 125px; } .ad { width: 125px; height: 125px; } }
     /* The two handicap buttons sit on top of the table, Range device right over the range ball column. */
     #ladder tr.toggles { height: 40px; }
     #ladder tr.toggles td { font-size: 13px; padding-top: 4px; padding-bottom: 4px; }
@@ -80,10 +88,13 @@
     @media (max-width: 340px) { #ladder .name { font-size: 13px; min-width: 7em; letter-spacing: -0.6px; } }
     @media (max-width: 340px) { #ladder .toggles [data-part="device"] { font-size: 9px; padding: 2px 4px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 9px; } }
     html:has(#clubs input:focus) { scroll-snap-type: none; }   /* no jumping while the keyboard is up */
+    .wx .up { white-space: nowrap; color: var(--yellow); }
+    @media (max-width: 340px) { .wx .up { display: none; } }
     .wx { color: var(--white); font-size: 14px; font-weight: 700; opacity: 0.95; }
 
     .weather { text-align: center; }
     .weather p { margin: 8px 0 0; font-weight: 700; }
+    #forecast { text-wrap: balance; }
     #forecast b { font-size: 20px; font-weight: 800; }
     .weather .err { color: #B4471F; }
     .days { display: inline-flex; justify-content: center; gap: 2px; background: var(--green); border-radius: 16px; padding: 3px; max-width: 100%; }
@@ -120,6 +131,8 @@
     .tee { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; border: 1px solid #9AA9A0; vertical-align: 0; }
     #ladder th, #ladder td { padding: 0 14px; line-height: 1.3; white-space: nowrap; }
     #ladder tr { height: clamp(28px, calc((100vh - 228px) / 14), 54px); height: clamp(28px, calc((100svh - 228px) / 14), 54px); }   /* rows grow to fill the first screen */
+    #clubs { --top: 276px; } #clubs:has(.up) { --top: 298px; } @media (min-width: 561px) { #clubs, #clubs:has(.up) { --top: 292px; } }   /* taller top with the ad */
+    #ladder tr { height: clamp(26px, calc((100svh - var(--top)) / 14), 54px); }
     #ladder td { font-size: clamp(16px, 2.1vh, 20px); } #ladder td.need { font-size: clamp(17px, 2.3vh, 22px); }
     @media (max-width: 560px) {
       .days { display: flex; } .days button { flex: 1 1 auto; font-size: 12px; padding: 4px 3px; } .days button small { font-size: 11px; }
@@ -208,6 +221,7 @@
       <h1 id="title">How far should you hit each club today?</h1>
       <div class="top"><a class="wx" href="#weather" id="wx">Checking the weather…</a></div>
       <button class="windtop" type="button" id="windtop"></button>
+      <aside class="ad" aria-label="Ad"><small>Ad</small><b>Your ad here</b></aside>
     </div>
   </div>
     <div class="wrap">
@@ -325,7 +339,7 @@ function weatherFor(low, rain) {
   return TEMPS.find(([from]) => low >= from)[1] + (rain > RAIN_IN ? 1 : 0) - lift();
 }
 // Thinner air: 0.00116 percent farther for each foot above sea level (Titleist), in whole percents. The height comes with the weather.
-function feet() { return Math.round((data.elevation || 0) * 3.281 / 100) * 100; }
+function feet() { return Math.max(0, Math.round((data.elevation || 0) * 3.281 / 10) * 10); }
 function lift() { return Math.max(0, Math.round(feet() * 0.00116)); }
 function signed(pct) { return (pct > 0 ? '-' + pct : pct < 0 ? '+' + -pct : '0') + '%'; }   // as a change in distance
 
@@ -441,15 +455,16 @@ function showDay() {
   const { low, high, rain, wind, from, w } = weatherAt(day), now = day === 'now';
   document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', b.dataset.day === day));
   document.getElementById('wx').textContent = 'Weather ' + (now ? 'right now' : 'for ' + (day === today() ? 'today, 11 to 2,' : dayName(day, { weekday: 'short', month: 'short', day: 'numeric' }))) + (place.city ? ' at ' : ' in ') + place.name + ' ▾';
+  if (lift()) document.getElementById('wx').insertAdjacentHTML('beforeend', ` <span class="up">${feet().toLocaleString('en-US')} ft: ${signed(-lift())}</span>`);   // up high, say so at the top
   const temps = [Math.round(low), Math.round(high)];
   document.getElementById('forecast').innerHTML = '<b></b><br>' + (now ? 'Now: ' : '11 AM to 2 PM: ') + (temps[0] === temps[1] ? temps[0] : temps.join('–')) + '°F · ' +
-    (rain > RAIN_IN ? (now ? 'raining' : rain.toFixed(2) + ' in rain') : 'dry') + ' · wind ' + Math.round(wind) + ' mph from ' + COMPASS[Math.round(from / 45) % 8];
+    (rain > RAIN_IN ? (now ? 'raining' : rain.toFixed(2) + ' in rain') : 'dry') + ' · wind ' + Math.round(wind) + ' mph from ' + COMPASS[Math.round(from / 45) % 8] + `<br><span class="height">Elevation: ${feet().toLocaleString('en-US')} ft, ${signed(-lift())}</span>`;
   document.querySelector('#forecast b').innerHTML = `<span></span>${place.city ? `<small>${place.city}</small>` : ''}`;
   document.querySelector('#forecast b span').textContent = place.name;
   showWind(wind, from);
   // Light up what counts for this place and time, then add it up.
   const height = document.querySelector('[data-row=height]').cells;
-  height[0].textContent = lift() ? `Elevation, ${feet().toLocaleString('en-US')} ft` : 'Elevation';
+  height[0].textContent = `Elevation, ${feet().toLocaleString('en-US')} ft`;
   height[1].textContent = signed(-lift());
   const lit = { device: on.device, rain: on.weather && rain > RAIN_IN, height: on.weather && lift() > 0 };
   if (on.weather) lit['t' + TEMPS.find(([from]) => Math.round(low) >= from)[0]] = true;
