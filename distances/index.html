@@ -273,7 +273,7 @@ function show(w) {
     const white = rung + COURSE_EXTRA;
     const tees = TEES.map(t => Math.round(white * t.scale));
     if (under) {
-      rows += `<tr><td class="club">${name}</td><td class="need">≤${rung}</td>` +
+      rows += `<tr><td class="club">${name}</td><td class="need">≤${Math.round(rung * TEES[tee].scale)}</td>` +
         tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">≤${y}</td>`).join('') + '</tr>';
       continue;
     }
