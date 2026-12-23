@@ -240,6 +240,7 @@
         <tr data-row="t30"><td>30s</td><td>-5%</td></tr>
         <tr data-row="t-Infinity"><td>Below 30°F</td><td>-7%</td></tr>
         <tr data-row="rain"><td>Rain</td><td>-1%</td></tr>
+        <tr data-row="height"><td>Elevation</td><td>0%</td></tr>
         <tr class="sum"><td>Total</td><td id="sum"></td></tr>
       </table>
       <div class="windnow" id="windnow"></div>
@@ -249,6 +250,7 @@
         <p><b>Red, White, Blue and Black</b> are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.</p>
         <p><b>My yards</b> is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. Tap a club's name to change it. They're saved on this device only.</p>
         <p><b>Weather</b> changes your distance because a ball flies shorter in the cold and farther in the heat, about 2 yards for every 10 degrees from 75°F. It goes by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. Rain takes off 1%, which is a rule of thumb.</p>
+        <p><b>Elevation</b> adds distance because the air is thinner up high, about 1.2% for every 1,000 feet above sea level, going by Titleist's rule. It's part of the Weather button. Short shots gain a little less.</p>
         <p><b>Wind</b> starts off, because it's different on every hole and shot trackers don't count it. Turn it on to add it to every club, going by a normal ball. The arrows at the top show the yards for a normal ball with the wind behind you, in your face and from the side. Tap them, face your target and tap where the wind comes from, and it tells you what it does to your shot. The normal row is a tested rule for average golfers. The low and high rows are estimates from a ball flight model. Watch out for gusts. Mint Valley is already set, because its range faces just west of north.</p>
         <p><b>Range device</b> takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.</p>
         <p><b>On the course?</b> Turn Range device off and use your tee color. The tee columns only change with the weather.</p>
@@ -320,8 +322,11 @@ const MARGIN = 2;   // the monitor's margin of error, always on
 const TEMPS = [[90, -3], [80, -1], [70, 0], [60, 1], [50, 3], [40, 4], [30, 5], [-Infinity, 7]];
 function weatherFor(low, rain) {
   low = Math.round(low);   // go by the temperature the page shows
-  return TEMPS.find(([from]) => low >= from)[1] + (rain > RAIN_IN ? 1 : 0);
+  return TEMPS.find(([from]) => low >= from)[1] + (rain > RAIN_IN ? 1 : 0) - lift();
 }
+// Thinner air: 0.00116 percent farther for each foot above sea level (Titleist), in whole percents. The height comes with the weather.
+function feet() { return Math.round((data.elevation || 0) * 3.281 / 100) * 100; }
+function lift() { return Math.max(0, Math.round(feet() * 0.00116)); }
 function signed(pct) { return (pct > 0 ? '-' + pct : pct < 0 ? '+' + -pct : '0') + '%'; }   // as a change in distance
 
 let data = null, loaded = 0;
@@ -443,7 +448,10 @@ function showDay() {
   document.querySelector('#forecast b span').textContent = place.name;
   showWind(wind, from);
   // Light up what counts for this place and time, then add it up.
-  const lit = { device: on.device, rain: on.weather && rain > RAIN_IN };
+  const height = document.querySelector('[data-row=height]').cells;
+  height[0].textContent = lift() ? `Elevation, ${feet().toLocaleString('en-US')} ft` : 'Elevation';
+  height[1].textContent = signed(-lift());
+  const lit = { device: on.device, rain: on.weather && rain > RAIN_IN, height: on.weather && lift() > 0 };
   if (on.weather) lit['t' + TEMPS.find(([from]) => Math.round(low) >= from)[0]] = true;
   document.querySelectorAll('.made [data-row]').forEach(tr => tr.classList.toggle('on', !!lit[tr.dataset.row]));
   document.getElementById('sum').textContent = signed(total(w));
