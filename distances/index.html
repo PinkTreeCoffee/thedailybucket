@@ -59,6 +59,8 @@
     #ladder input { font: inherit; font-size: 16px; font-weight: 700; width: 64px; height: 26px; padding: 0; text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--mist); color: var(--dim); }
     #ladder input.set { background: #FFFBE0; border-color: var(--yellow); color: var(--ink); font-weight: 800; }
     #ladder input:focus { outline: none; border-color: var(--green); background: var(--white); }
+    #ladder td.need i { font-style: normal; }
+    @media (max-width: 560px) { #ladder td.need:has(i) { font-size: 15px; letter-spacing: -0.4px; } }   /* 200+ has to fit the column */
     #ladder td.today { font-weight: 800; }
     @media (max-width: 389px) { #ladder input { width: 48px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 10px; padding: 5px 5px; } #ladder .toggles [data-part="weather"] { font-size: 11px; padding: 6px 9px; } }
     @media (max-width: 340px) { #ladder .toggles [data-part="device"] { font-size: 9px; padding: 2px 4px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 9px; } }
@@ -194,7 +196,7 @@
         <tr class="sum"><td>Total</td><td id="sum"></td></tr>
       </table>
       <details><summary>How it works</summary>
-        <p><b>Range ball</b> is how far to carry each club at the driving range. Range balls fly about 10 yards shorter than a real ball, so 10 yards come off each club. The small number is before weather and device. ≤80 means 80 or under.</p>
+        <p><b>Range ball</b> is how far to carry each club at the driving range. Range balls fly about 10 yards shorter than a real ball, so 10 yards come off each club. The small number is before weather and device. ≤80 means 80 or under. The sand wedge only changes with the weather, not the range device.</p>
         <p><b>Red, White, Blue and Black</b> are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.</p>
         <p><b>My yards</b> is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. They're saved on this device only.</p>
         <p><b>Weather</b> takes off for cold and rain, going by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. These are rule-of-thumb numbers.</p>
@@ -214,7 +216,7 @@
 
 <script src="/swipe.js"></script>
 <script>
-// The ladder, same rungs as the Sessions page. The sand wedge clears at 80 or under, so it has no Weather+.
+// The ladder, same rungs as the Sessions page. The sand wedge is a most (80 or under), so only the weather changes it.
 const LADDER = [
   ['Sand wedge', 80, true], ['Gap wedge', 90], ['Pitching wedge', 100], ['9 iron', 110],
   ['8 iron', 120], ['7 iron', 130], ['6 iron', 140], ['5 iron', 150], ['4 iron', 160],
@@ -397,13 +399,14 @@ function show(w) {
   for (const [name, rung, under] of LADDER) {
     const white = rung + COURSE_EXTRA;
     const tees = TEES.map(t => Math.round(white * t.scale));
-    if (under) {
-      rows += `<tr><td class="club">${name}</td><td class="need">≤${Math.round(rung * TEES[tee].scale)}</td>` +
-        tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">≤${y}</td>`).join('') + '</tr>';
+    if (under) {   // a most, not a least: weather lowers it, but the device margin would only make it stricter
+      const cap = Math.round(rung * TEES[tee].scale);
+      rows += `<tr><td class="club">${name}</td><td class="need">${course ? `<small>${cap}</small>` : ''}≤${less(cap, course)}</td>` +
+        tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course ? `<small>${y}</small>` : ''}≤${less(y, course)}</td>`).join('') + '</tr>';
       continue;
     }
     const r = Math.round(rung * TEES[tee].scale);   // range rung for the picked tees
-    rows += `<tr><td class="club">${name}</td><td class="need">${pct ? `<small>${r}</small>` : ''}${less(r, pct)}</td>` +
+    rows += `<tr><td class="club">${name}</td><td class="need">${pct ? `<small>${r}</small>` : ''}${less(r, pct)}${name === 'Driver' ? '<i>+</i>' : ''}</td>` +
       tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course ? `<small>${y}</small>` : ''}${less(y, course)}${name === 'Driver' ? '+' : ''}</td>`).join('') + '</tr>';
   }
   document.getElementById('ladder').innerHTML = rows;
