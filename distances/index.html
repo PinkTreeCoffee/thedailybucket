@@ -65,7 +65,9 @@
     .loc { margin-top: 12px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
     .loc input { font: inherit; font-weight: 700; width: 110px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; color: var(--ink); text-align: center; }
     .loc button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; background: var(--yellow); color: var(--ink); }
-    .loc button#home { background: var(--green); color: var(--white); }
+    .cities { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+    .cities button { font: inherit; font-size: 14px; font-weight: 800; border: 2px solid var(--green); border-radius: 999px; padding: 6px 14px; cursor: pointer; background: transparent; color: var(--green); }
+    .cities button.on { background: var(--green); color: var(--white); }
 
     #clubs .wrap:last-child { padding-top: 10px; }
     #weather { padding: 24px 0 60px; }
@@ -158,8 +160,8 @@
         <form class="loc" id="loc">
           <input id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="ZIP code" aria-label="ZIP code">
           <button type="submit">Go</button>
-          <button type="button" id="home">Longview</button>
         </form>
+        <div class="cities" id="cities"></div>
         <p class="err" id="err"></p>
       </div>
 
@@ -197,7 +199,21 @@ const LADDER = [
   ['8 iron', 120], ['7 iron', 130], ['6 iron', 140], ['5 iron', 150], ['4 iron', 160],
   ['7 hybrid', 170], ['5 wood', 180], ['3 wood', 190], ['Driver', 200]
 ];
-const HOME = { lat: 46.14, lon: -122.94, name: 'Longview, WA' };   // default: Mint Valley
+// City buttons: label, then the place. The first one is the default (Mint Valley).
+const CITIES = [
+  ['Longview', { lat: 46.14, lon: -122.94, name: 'Longview, WA' }],
+  ['Portland', { lat: 45.52, lon: -122.68, name: 'Portland, OR' }],
+  ['Seattle',  { lat: 47.61, lon: -122.33, name: 'Seattle, WA' }],
+  ['LA',       { lat: 34.05, lon: -118.24, name: 'Los Angeles, CA' }],
+  ['Chicago',  { lat: 41.88, lon: -87.63,  name: 'Chicago, IL' }],
+  ['DC',       { lat: 38.91, lon: -77.04,  name: 'Washington, DC' }],
+  ['NY',       { lat: 40.71, lon: -74.01,  name: 'New York, NY' }],
+  ['Tokyo',    { lat: 35.68, lon: 139.69,  name: 'Tokyo' }],
+  ['Fukuoka',  { lat: 33.59, lon: 130.40,  name: 'Fukuoka' }],
+  ['Seoul',    { lat: 37.57, lon: 126.98,  name: 'Seoul' }],
+  ['Busan',    { lat: 35.18, lon: 129.08,  name: 'Busan' }]
+];
+const HOME = CITIES[0][1];
 const COURSE_EXTRA = 10;            // a real ball carries about 10 yards farther than Mint Valley's range balls
 // Course targets by tee, scaled from the white tees by typical course length
 // (red about 5,300 yards, white about 6,200, blue about 6,700). Black is set by a 250 driver.
@@ -311,6 +327,7 @@ function load(where) {
     .then(j => {
       data = j; place = where;
       try { localStorage.setItem('dbPlace', JSON.stringify(where)); } catch (e) {}
+      document.querySelectorAll('#cities button').forEach(b => b.classList.toggle('on', CITIES[b.dataset.city][1].name === place.name));
       buttons(); showDay();
     })
     .catch(() => {
@@ -332,7 +349,11 @@ document.getElementById('loc').addEventListener('submit', e => {
     })
     .catch(() => fail("Couldn't find ZIP code " + zip + '.'));
 });
-document.getElementById('home').addEventListener('click', () => load(HOME));
+document.getElementById('cities').innerHTML = CITIES.map(([label], k) => `<button type="button" data-city="${k}">${label}</button>`).join('');
+document.getElementById('cities').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) load(CITIES[b.dataset.city][1]);
+});
 
 
 onSwipe(() => location.assign('/sessions/'), () => {});   // the newest session is one swipe left
