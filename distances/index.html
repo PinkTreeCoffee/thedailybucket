@@ -80,10 +80,13 @@
     @media (max-width: 340px) { #ladder .name { font-size: 13px; min-width: 7em; letter-spacing: -0.6px; } }
     @media (max-width: 340px) { #ladder .toggles [data-part="device"] { font-size: 9px; padding: 2px 4px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 9px; } }
     html:has(#clubs input:focus) { scroll-snap-type: none; }   /* no jumping while the keyboard is up */
+    .wx .up { white-space: nowrap; color: var(--yellow); }
+    @media (max-width: 340px) { .wx .up { display: none; } }
     .wx { color: var(--white); font-size: 14px; font-weight: 700; opacity: 0.95; }
 
     .weather { text-align: center; }
     .weather p { margin: 8px 0 0; font-weight: 700; }
+    #forecast { text-wrap: balance; }
     #forecast b { font-size: 20px; font-weight: 800; }
     .weather .err { color: #B4471F; }
     .days { display: inline-flex; justify-content: center; gap: 2px; background: var(--green); border-radius: 16px; padding: 3px; max-width: 100%; }
@@ -325,7 +328,7 @@ function weatherFor(low, rain) {
   return TEMPS.find(([from]) => low >= from)[1] + (rain > RAIN_IN ? 1 : 0) - lift();
 }
 // Thinner air: 0.00116 percent farther for each foot above sea level (Titleist), in whole percents. The height comes with the weather.
-function feet() { return Math.round((data.elevation || 0) * 3.281 / 100) * 100; }
+function feet() { return Math.max(0, Math.round((data.elevation || 0) * 3.281 / 10) * 10); }
 function lift() { return Math.max(0, Math.round(feet() * 0.00116)); }
 function signed(pct) { return (pct > 0 ? '-' + pct : pct < 0 ? '+' + -pct : '0') + '%'; }   // as a change in distance
 
@@ -441,15 +444,16 @@ function showDay() {
   const { low, high, rain, wind, from, w } = weatherAt(day), now = day === 'now';
   document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', b.dataset.day === day));
   document.getElementById('wx').textContent = 'Weather ' + (now ? 'right now' : 'for ' + (day === today() ? 'today, 11 to 2,' : dayName(day, { weekday: 'short', month: 'short', day: 'numeric' }))) + (place.city ? ' at ' : ' in ') + place.name + ' ▾';
+  if (lift()) document.getElementById('wx').insertAdjacentHTML('beforeend', ` <span class="up">${feet().toLocaleString('en-US')} ft: ${signed(-lift())}</span>`);   // up high, say so at the top
   const temps = [Math.round(low), Math.round(high)];
   document.getElementById('forecast').innerHTML = '<b></b><br>' + (now ? 'Now: ' : '11 AM to 2 PM: ') + (temps[0] === temps[1] ? temps[0] : temps.join('–')) + '°F · ' +
-    (rain > RAIN_IN ? (now ? 'raining' : rain.toFixed(2) + ' in rain') : 'dry') + ' · wind ' + Math.round(wind) + ' mph from ' + COMPASS[Math.round(from / 45) % 8];
+    (rain > RAIN_IN ? (now ? 'raining' : rain.toFixed(2) + ' in rain') : 'dry') + ' · wind ' + Math.round(wind) + ' mph from ' + COMPASS[Math.round(from / 45) % 8] + `<br><span class="height">Elevation: ${feet().toLocaleString('en-US')} ft, ${signed(-lift())}</span>`;
   document.querySelector('#forecast b').innerHTML = `<span></span>${place.city ? `<small>${place.city}</small>` : ''}`;
   document.querySelector('#forecast b span').textContent = place.name;
   showWind(wind, from);
   // Light up what counts for this place and time, then add it up.
   const height = document.querySelector('[data-row=height]').cells;
-  height[0].textContent = lift() ? `Elevation, ${feet().toLocaleString('en-US')} ft` : 'Elevation';
+  height[0].textContent = `Elevation, ${feet().toLocaleString('en-US')} ft`;
   height[1].textContent = signed(-lift());
   const lit = { device: on.device, rain: on.weather && rain > RAIN_IN, height: on.weather && lift() > 0 };
   if (on.weather) lit['t' + TEMPS.find(([from]) => Math.round(low) >= from)[0]] = true;
