@@ -42,9 +42,13 @@ const WORDS = [
   ['ZIP code', '米国ZIP', '미국 ZIP', '美国邮编'],
   ['Go', '検索', '검색', '查询'],
   ['Type a 5-digit US ZIP code.', '米国の5桁のZIPコードを入力してください。', '미국 우편번호 5자리를 입력하세요.', '请输入5位美国邮编。'],
-  ['Weather+ is made of', 'Weather+の内訳', 'Weather+ 구성', 'Weather+ 的组成'],
-  ['Takes off', '引く割合', '빼는 비율', '扣除'],
-  ['50°F and up', '10°C以上', '10°C 이상', '10°C以上'],
+  ['What changes your distance', '飛距離が変わる理由', '거리가 달라지는 이유', '影响距离的因素'],
+  ['Change', '増減', '증감', '增减'],
+  ['90°F and up', '32°C以上', '32°C 이상', '32°C以上'],
+  ['80s', '27~32°C', '27~32°C', '27~32°C'],
+  ['70s', '21~27°C', '21~27°C', '21~27°C'],
+  ['60s', '16~21°C', '16~21°C', '16~21°C'],
+  ['50s', '10~16°C', '10~16°C', '10~16°C'],
   ['40s', '4~10°C', '4~10°C', '4~10°C'],
   ['30s', '-1~4°C', '-1~4°C', '-1~4°C'],
   ['Below 30°F', '-1°C未満', '-1°C 미만', '低于-1°C'],
@@ -55,10 +59,10 @@ const WORDS = [
   ['Red, White, Blue and Black', '赤・白・青・黒', '레드, 화이트, 블루, 블랙', '红、白、蓝、黑'],
   ['are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.', 'は、コースボールでのキャリーで、レンジ球より約10ヤード長くなります。白は平均的な男性ゴルファー、赤はその約85%、青は約108%。黒はドライバー250ヤードの飛ばし屋向けです。ティーをタップして選びます。', ': 코스에서 실제 공으로 치는 캐리로, 연습공보다 약 10야드 더 나갑니다. 화이트는 평균 남성 골퍼, 레드는 그 약 85%, 블루는 약 108%입니다. 블랙은 드라이버 250야드 장타자용입니다. 티를 눌러 선택하세요.', '：在球场用正式比赛球的飞行距离，比练习球远约10码。白梯是普通男性球手，红梯约为其85%，蓝梯约为108%。黑梯适合一号木能打250码的长打者。点选梯台即可使用。'],
   ["is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. Tap a club's name to change it. They're saved on this device only.", 'は、自分の飛距離用です。コースでのドライバーのキャリーを入力すると、残りのクラブが自動で埋まります。距離がわかるクラブを直すと、前後のクラブも調整されます。クラブ名はタップして変えられます。この端末だけに保存されます。', ': 내 거리를 넣는 곳입니다. 코스에서의 드라이버 캐리를 입력하면 나머지 클럽이 자동으로 채워집니다. 잘 아는 클럽을 고치면 주변 클럽도 함께 조정됩니다. 클럽 이름은 눌러서 바꿀 수 있습니다. 이 기기에만 저장됩니다.', '：填写你自己的距离。输入你在球场上一号木的飞行距离，其余球杆会自动补全。修改你更清楚的球杆，相邻球杆会随之调整。点按球杆名称即可修改。只保存在本设备上。'],
-  ['takes off for cold and rain, going by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. These are rule-of-thumb numbers.', 'は、寒さと雨の分を引きます。「今」は現在の天気、ほかの日は11時から14時で一番寒い時間が基準です。数字は目安です。', ': 추위와 비만큼 뺍니다. 지금은 현재 날씨, 다른 날은 오전 11시~오후 2시 중 가장 추운 시간을 기준으로 합니다. 대략적인 수치입니다.', '：按寒冷和下雨扣除。“现在”用当前天气，其他日子用上午11点到下午2点最冷的一小时。均为经验估算。'],
+  ["changes your distance because a ball flies shorter in the cold and farther in the heat, about 2 yards for every 10 degrees from 75°F. It goes by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. Rain takes off 1%, which is a rule of thumb. Wind isn't counted.", 'によって飛距離が変わります。ボールは寒いと飛ばず、暑いと飛びます。24°Cを基準に、約5.5°Cごとに2ヤードほどです。「今」は現在の天気、ほかの日は11時から14時で一番寒い時間が基準です。雨は目安として1%引きます。風は計算に入れていません。', ': 공은 추우면 덜 나가고 더우면 더 나갑니다. 24°C를 기준으로 약 5.5°C마다 2야드 정도입니다. 지금은 현재 날씨, 다른 날은 오전 11시~오후 2시 중 가장 추운 시간을 기준으로 합니다. 비는 대략 1%를 뺍니다. 바람은 계산하지 않습니다.', '：球在寒冷时飞得近，炎热时飞得远。以24°C为基准，每约5.5°C相差约2码。“现在”用当前天气，其他日子用上午11点到下午2点最冷的一小时。下雨按经验扣除1%。不计算风。'],
   ["takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.", 'は2%引きます。完璧な計測器はないので、機械の誤差で良いショットがミスにならないようにするためです。レンジ球の列だけが変わります。', ': 완벽한 측정기는 없으므로 2%를 뺍니다. 기계 때문에 좋은 샷이 미스가 되면 안 되니까요. 연습공 열에만 적용됩니다.', '：扣除2%，因为没有完美的测距设备，好球不该因为机器误差算失误。只影响练习球一列。'],
   ['On the course?', 'コースでは？', '코스에서는?', '在球场上？'],
-  ['Turn Range device off and use your tee color. The tee columns only take off the weather.', '弾道計測器をオフにして、使うティーの色を見てください。ティーの列は天気の分だけ引いています。', '측정기를 끄고 사용하는 티 색을 보세요. 티 열은 날씨만큼만 뺍니다.', '关闭测距设备，看你所用梯台的颜色。梯台各列只扣除天气。'],
+  ['Turn Range device off and use your tee color. The tee columns only change with the weather.', '弾道計測器をオフにして、使うティーの色を見てください。ティーの列は天気の分だけ変わります。', '측정기를 끄고 사용하는 티 색을 보세요. 티 열은 날씨에만 따라 바뀝니다.', '关闭测距设备，看你所用梯台的颜色。梯台各列只随天气变化。'],
   ['Weather from', '天気データ:', '날씨 데이터:', '天气数据：'],
   // Cities
   ['Intl ▾', '海外 ▾', '해외 ▾', '国际 ▾'],
@@ -117,7 +121,7 @@ const WORDS = [
   ['Last 5 sessions', '最近の5回', '최근 5회', '最近5次'],
   ['Blue means it cleared that day.', '青はその日にクリアしたクラブです。', '파란색은 그날 클리어한 클럽입니다.', '蓝色表示当天达标。'],
   ['A club clears when its carry reaches the number it needs that day. The sand wedge clears at 80 or under. Every other swing is a miss.', 'その日に必要なキャリーに届けばクリアです。サンドは80ヤード以下でクリア。それ以外はミスになります。', '그날 필요한 캐리에 도달하면 클리어입니다. 샌드 웨지는 80야드 이하면 클리어. 나머지는 모두 미스입니다.', '飞行距离达到当天目标即达标。沙坑杆80码或以下达标，其余都算失误。'],
-  ["What it needs is the full rung minus Weather+, which covers cold, rain and the launch monitor's margin. See", '必要な距離は、元の目標からWeather+（寒さ、雨、計測器の誤差）を引いた数字です。詳しくは', '목표는 원래 목표에서 Weather+(추위, 비, 측정기 오차)를 뺀 값입니다. 자세히 보기:', '目标是原目标减去 Weather+（寒冷、下雨和设备误差）。详见'],
+  ["What it needs is the full rung minus Weather+, which covers cold, rain and the launch monitor's margin. Weather+ is my own scoring rule and takes off less for cold than", '必要な距離は、元の目標からWeather+（寒さ、雨、計測器の誤差）を引いた数字です。Weather+は自分用の採点ルールで、寒さの分は次のページより少なめです:', '목표는 원래 목표에서 Weather+(추위, 비, 측정기 오차)를 뺀 값입니다. Weather+는 제 채점 규칙이며, 추위로 빼는 양이 다음 페이지보다 적습니다:', '目标是原目标减去 Weather+（寒冷、下雨和设备误差）。Weather+ 是我自己的评分规则，寒冷扣除得比这一页少：'],
   ['All carries are range balls.', 'キャリーはすべてレンジ球です。', '모든 캐리는 연습공 기준입니다.', '所有距离均为练习球。']
 ];
 
