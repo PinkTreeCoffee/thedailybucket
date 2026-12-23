@@ -56,13 +56,19 @@
     #title small { font-size: 0.75em; opacity: 0.9; }
     #title input { font: inherit; font-size: max(16px, 1em); width: 3.4em; height: 1.4em; padding: 0; margin: -2px 2px; text-align: center; border: 2px solid var(--yellow); border-radius: 8px; background: var(--white); color: var(--ink); }
     #title input:focus { outline: none; box-shadow: 0 0 0 3px rgba(253, 221, 0, 0.45); }
-    #ladder input { font: inherit; font-size: 16px; font-weight: 700; width: 64px; height: 26px; padding: 0; text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--mist); color: var(--dim); }
-    #ladder input.set { background: #FFFBE0; border-color: var(--yellow); color: var(--ink); font-weight: 800; }
-    #ladder input:focus { outline: none; border-color: var(--green); background: var(--white); }
+    #ladder .name { font: inherit; font-size: 16px; font-weight: 800; width: 100%; min-width: 7.4em; height: 26px; padding: 0; border: 0; border-bottom: 2px dotted #9AA9B4; border-radius: 0; background: none; color: var(--ink); }
+    #ladder .name::placeholder { color: var(--ink); opacity: 1; }
+    #ladder .name:focus { outline: none; border-bottom: 2px solid var(--green); }
+    #ladder .name:focus::placeholder { opacity: 0.4; }
+    #ladder .yards { font: inherit; font-size: 16px; font-weight: 700; width: 64px; height: 26px; padding: 0; text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--mist); color: var(--dim); }
+    #ladder .yards.set { background: #FFFBE0; border-color: var(--yellow); color: var(--ink); font-weight: 800; }
+    #ladder .yards:focus { outline: none; border-color: var(--green); background: var(--white); }
     #ladder td.need i { font-style: normal; }
     @media (max-width: 560px) { #ladder td.need:has(i) { font-size: 15px; letter-spacing: -0.4px; } }   /* 200+ has to fit the column */
     #ladder td.today { font-weight: 800; }
-    @media (max-width: 389px) { #ladder input { width: 48px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 10px; padding: 5px 5px; } #ladder .toggles [data-part="weather"] { font-size: 11px; padding: 6px 9px; } }
+    @media (max-width: 560px) { #ladder .name { letter-spacing: -0.6px; } }
+    @media (max-width: 389px) { #ladder .yards { width: 48px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 10px; padding: 5px 5px; } #ladder .toggles [data-part="weather"] { font-size: 11px; padding: 6px 9px; } }
+    @media (max-width: 340px) { #ladder .name { font-size: 13px; } }
     @media (max-width: 340px) { #ladder .toggles [data-part="device"] { font-size: 9px; padding: 2px 4px; } #ladder .toggles #mine, #ladder .toggles #clear { font-size: 9px; } }
     html:has(#clubs input:focus) { scroll-snap-type: none; }   /* no jumping while the keyboard is up */
     .wx { color: var(--white); font-size: 14px; font-weight: 700; opacity: 0.95; }
@@ -198,7 +204,7 @@
       <details><summary>How it works</summary>
         <p><b>Range ball</b> is how far to carry each club at the driving range. Range balls fly about 10 yards shorter than a real ball, so 10 yards come off each club. The small number is before weather and device. ≤80 means 80 or under. The sand wedge only changes with the weather, not the range device.</p>
         <p><b>Red, White, Blue and Black</b> are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.</p>
-        <p><b>My yards</b> is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. They're saved on this device only.</p>
+        <p><b>My yards</b> is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. Tap a club's name to change it. They're saved on this device only.</p>
         <p><b>Weather</b> takes off for cold and rain, going by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. These are rule-of-thumb numbers.</p>
         <p><b>Range device</b> takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.</p>
         <p><b>On the course?</b> Turn Range device off and use your tee color. The tee columns only take off the weather.</p>
@@ -342,12 +348,19 @@ function myYards([name, rung]) {
   const ratio = lo && hi ? lo.r + (hi.r - lo.r) * (base - lo.b) / (hi.b - lo.b) : (lo || hi).r;
   return Math.round(base * ratio);
 }
+// Their own club names. An empty box goes back to the usual name.
+let names = {};
+try { names = JSON.parse(localStorage.getItem('dbNames')) || {}; } catch (e) {}
+function nameClub(box) {
+  names[LADDER[box.closest('tr').dataset.club][0]] = box.value.trim();
+  try { localStorage.setItem('dbNames', JSON.stringify(names)); } catch (e) {}
+}
 // Fills in the numbers without touching the box being typed in.
 function fillMine() {
   if (!mineOn) return;
   const pct = total(weather), course = on.weather ? weather : 0;
   document.querySelectorAll('#ladder tr[data-club]').forEach(tr => {
-    const club = LADDER[tr.dataset.club], y = myYards(club), box = tr.querySelector('input');
+    const club = LADDER[tr.dataset.club], y = myYards(club), box = tr.querySelector('.yards');
     tr.querySelector('.need').textContent = less(y * club[1] / (club[1] + COURSE_EXTRA), pct);
     tr.querySelector('.today').textContent = less(y, course);
     box.classList.toggle('set', !!mine[club[0]]);
@@ -363,12 +376,16 @@ function typed(box, done) {
   else return;                          // still typing
   saveMine(); fillMine();
 }
-document.getElementById('clubs').addEventListener('input', e => typed(e.target, false));
-document.getElementById('clubs').addEventListener('focusout', e => { if (e.target.matches('input')) { if (e.target.value !== e.target.dataset.was) typed(e.target, true); setTimeout(fillMine); } });
-document.getElementById('clubs').addEventListener('focusin', e => { if (e.target.matches('input')) { e.target.dataset.was = e.target.value; e.target.select(); } });
+document.getElementById('clubs').addEventListener('input', e => {
+  if (e.target.matches('.yards')) typed(e.target, false);
+  else if (e.target.matches('.name')) nameClub(e.target);
+});
+document.getElementById('clubs').addEventListener('focusout', e => { if (e.target.matches('.yards')) { if (e.target.value !== e.target.dataset.was) typed(e.target, true); setTimeout(fillMine); } });
+document.getElementById('clubs').addEventListener('focusin', e => { if (e.target.matches('.yards')) { e.target.dataset.was = e.target.value; e.target.select(); } });
 document.getElementById('clubs').addEventListener('keydown', e => {   // Enter goes to the next club
   if (e.key !== 'Enter' || !e.target.matches('input')) return;
-  const boxes = [...document.querySelectorAll('#ladder input')], next = boxes[boxes.indexOf(e.target) + 1];
+  if (e.target.matches('.name')) return e.target.blur();
+  const boxes = [...document.querySelectorAll('#ladder .yards')], next = boxes[boxes.indexOf(e.target) + 1];
   if (next && e.target.closest('#ladder')) next.focus(); else e.target.blur();
 });
 document.getElementById('ladder').addEventListener('click', e => {
@@ -381,7 +398,8 @@ document.getElementById('ladder').addEventListener('click', e => {
 function showMine(w) {
   document.getElementById('ladder').innerHTML = `<tr class="toggles"><td>${MINE()}</td><td>${toggle('device', 'Range device', MARGIN)}</td><td>${toggle('weather', 'Weather', w)}</td><td><button type="button" id="clear">Clear</button></td></tr>` +
     '<tr><th>Club</th><th>Range ball</th><th>Course</th><th>My yards</th></tr>' +
-    LADDER.map(([name], k) => `<tr data-club="${k}"><td class="club">${name}</td><td class="need"></td><td class="today"></td><td><input inputmode="numeric" maxlength="3" autocomplete="off" aria-label="${name}, my yards"></td></tr>`).join('');
+    LADDER.map(([name], k) => `<tr data-club="${k}"><td class="club"><input class="name" placeholder="${name}" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Name for ${name}"></td><td class="need"></td><td class="today"></td><td><input class="yards" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="${name}, my yards"></td></tr>`).join('');
+  document.querySelectorAll('#ladder .name').forEach((box, k) => { box.value = names[LADDER[k][0]] || ''; });
   fillMine();
 }
 function MINE() { return `<button type="button" id="mine" aria-pressed="${mineOn}">My yards</button>`; }
@@ -390,7 +408,7 @@ function show(w) {
   weather = w;
   const title = document.getElementById('title');
   if (!mineOn) title.textContent = 'How far should you hit each club today?';
-  else if (!title.querySelector('input')) title.innerHTML = `<label>My driver <input data-club="${LADDER.length - 1}" inputmode="numeric" maxlength="3" autocomplete="off"></label> <small>The rest fills in.</small>`;
+  else if (!title.querySelector('input')) title.innerHTML = `<label>My driver <input class="yards" data-club="${LADDER.length - 1}" inputmode="numeric" maxlength="3" autocomplete="off"></label> <small>The rest fills in.</small>`;
   if (mineOn) return showMine(w);
   const pct = total(w), course = on.weather ? w : 0;   // the device margin is only for range numbers
   let rows = `<tr class="toggles"><td>${MINE()}</td><td>${toggle('device', 'Range device', MARGIN)}</td><td colspan="${TEES.length}">${toggle('weather', 'Weather', w)}</td></tr>` +
