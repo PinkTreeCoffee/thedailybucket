@@ -11,11 +11,9 @@ One page site for The Daily Bucket golf channel.
 
 `/sessions/` shows each range bucket scored against the ladder (balls to clear every club).
 
-To add a bucket:
+The data is in its own repo, PinkTreeCoffee/thedailybucket-data, and the page reads it from there each time it opens. Adding a bucket needs no change or Netlify build here; that repo's README has the steps.
 
-1. Export the session from Rapsodo R-Cloud and save the CSV as `sessions/data/YYYY-MM-DD.csv`.
-2. Add an entry to `sessions/data/sessions.json` with the `date` and `file`.
-3. After the videos are posted, put the YouTube ids in `highlight` and `full`, and the start second of each shot in `times` (one number per shot, listed by shot number: shot 1 first, whatever order the shots appear in the video). Each shot then links to its swing in the full video.
+A session with no saved `highlight` id picks up its video from `/api/shorts` when the YouTube title starts with the session date, like "Dec 22 Highlight".
 
 Each club's best swing that reaches its rung is the cleared shot; every other swing is a miss (there is no extra tag). Balls to clear counts the swings it took to first reach each rung. The shot table follows the full video's order: up the ladder, and within each club the misses shortest carry first, with the cleared shot last.
 

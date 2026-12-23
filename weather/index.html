@@ -39,38 +39,45 @@
     @media (max-width: 900px) { nav a.hide-sm, nav a[href$="#about"] { display: none; } }
     @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } nav a.hide-sm { display: none; } }
 
-    .hero { background: var(--green); color: var(--white); padding: 40px 0 70px; text-align: center; position: relative; overflow: hidden; }
-    .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 44px; background: var(--mist); clip-path: ellipse(70% 100% at 50% 100%); }
-    .eyebrow { margin: 0 0 10px; font-weight: 800; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--yellow); }
-    .hero h1 { font-size: clamp(28px, 5vw, 42px); }
-    .days { margin-top: 18px; display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; background: rgba(255, 255, 255, 0.15); border-radius: 22px; padding: 4px; }
-    .days button { font: inherit; font-weight: 800; border: 0; background: transparent; color: var(--white); padding: 6px 12px; border-radius: 18px; cursor: pointer; line-height: 1.2; }
+    /* Short on purpose: every club has to fit on the first screen, on a phone too. */
+    .hero { background: var(--green); color: var(--white); padding: 10px 0 12px; text-align: center; }
+    .eyebrow { margin: 0; font-weight: 800; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yellow); }
+    .days { margin-top: 8px; display: inline-flex; justify-content: center; gap: 2px; background: rgba(255, 255, 255, 0.15); border-radius: 16px; padding: 3px; max-width: 100%; }
+    .days button { font: inherit; font-size: 14px; font-weight: 800; border: 0; background: transparent; color: var(--white); padding: 4px 12px; border-radius: 13px; cursor: pointer; line-height: 1.2; white-space: nowrap; }
     .days button small { display: block; font-size: 12px; font-weight: 700; opacity: 0.85; }
     .days button.on { background: var(--white); color: var(--green); }
-    .loc { margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .loc input { font: inherit; font-weight: 700; width: 110px; border: 0; border-radius: 999px; padding: 8px 14px; color: var(--ink); text-align: center; }
+    .hero h1 { font-size: 20px; margin-top: 6px; }
+    .num { font-size: 34px; color: var(--yellow); vertical-align: -3px; }
+    .wx { margin-top: 2px; font-size: 14px; font-weight: 700; opacity: 0.95; }
+    #when:not(:empty)::after { content: " · "; }
+    .loc { margin-top: 18px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .loc input { font: inherit; font-weight: 700; width: 110px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; color: var(--ink); text-align: center; }
     .loc button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; background: var(--yellow); color: var(--ink); }
-    .loc button#gps, .loc button#home { background: rgba(255, 255, 255, 0.15); color: var(--white); }
-    .num { font-size: clamp(88px, 22vw, 150px); font-weight: 800; line-height: 1; color: var(--yellow); margin-top: 20px; }
-    .lab { font-size: 15px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 6px; }
-    .wx { margin-top: 12px; font-weight: 700; opacity: 0.95; }
+    .loc button#gps, .loc button#home { background: var(--green); color: var(--white); }
 
-    main { padding-bottom: 80px; }
+    main { padding: 10px 0 80px; }
     table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 30px rgba(18, 33, 44, 0.08); }
     th, td { padding: 11px 14px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
     th { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-weight: 800; }
     th:first-child, td:first-child { text-align: left; }
     tr:last-child td { border-bottom: 0; }
     td.club { font-weight: 800; }
-    td.need { font-weight: 800; color: var(--green); font-size: 18px; }
+    td.need { font-weight: 800; color: var(--green); font-size: 17px; }
     td.dim { color: var(--dim); }
     td.course { font-weight: 800; color: var(--dim); }
-    td.course small, td.need small { display: block; font-size: 12px; font-weight: 700; color: var(--dim); line-height: 1.1; }
+    td.course small, td.need small { font-size: 12px; font-weight: 700; color: var(--dim); margin-right: 6px; }
     td.num2 { font-weight: 800; }
     .pick { cursor: pointer; }
     td.course.on { color: var(--ink); background: #FFFBE0; }
     th.on { background: #FFFBE0; color: var(--ink); }
     .tee { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; border: 1px solid #9AA9A0; vertical-align: 0; }
+    #ladder th, #ladder td { padding: 4px 14px; line-height: 1.5; white-space: nowrap; }
+    @media (max-width: 560px) {
+      header .wrap { height: 52px; } .brand img { width: 34px; height: 34px; }
+      .days button { font-size: 12px; padding: 4px 6px; } .days button small { font-size: 11px; }
+      #ladder th, #ladder td { padding: 3px 6px; } #ladder td { font-size: 15px; }
+      td.course small, td.need small { margin-right: 4px; }
+    }
     @media (max-width: 560px) { th, td { padding: 10px 6px; } th { font-size: 11px; letter-spacing: 0.04em; } .tee { margin-right: 3px; } }
     .rules { color: var(--dim); font-size: 15px; margin-top: 14px; }
     .rules table { margin-top: 10px; box-shadow: none; border: 1px solid var(--line); }
@@ -98,29 +105,26 @@
 
   <section class="hero">
     <div class="wrap">
-      <p class="eyebrow">Golf Weather · <span id="place">Longview, WA</span> · 11 AM to 2 PM</p>
-      <h1 id="when">&nbsp;</h1>
+      <p class="eyebrow">Golf Weather · <span id="place">Longview, WA</span></p>
       <div class="days" id="days"></div>
-      <form class="loc" id="loc">
-        <input id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="ZIP code" aria-label="ZIP code">
-        <button type="submit">Go</button>
-        <button type="button" id="gps">Use my location</button>
-        <button type="button" id="home">Longview</button>
-      </form>
-      <div class="num" id="cushion">&nbsp;</div>
-      <div class="lab">Weather adjustment</div>
-      <div class="wx" id="wx">Checking the weather…</div>
+      <h1><span class="num" id="cushion">&nbsp;</span> Weather adjustment</h1>
+      <div class="wx"><span id="when"></span><span id="wx">Checking the weather…</span></div>
     </div>
   </section>
 
   <main>
     <div class="wrap">
       <div id="err"></div>
-      <h2 id="clears">How far it goes today</h2>
       <table id="ladder"></table>
+      <form class="loc" id="loc">
+        <input id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="ZIP code" aria-label="ZIP code">
+        <button type="submit">Go</button>
+        <button type="button" id="gps">Use my location</button>
+        <button type="button" id="home">Longview</button>
+      </form>
 
       <div class="rules">
-        <p>Typical carry with a real ball for a player at each set of tees: white is the average male golfer, red is usually women and newer players, and blue is strong or low-handicap players. The small number is a normal day; the big number under it is about what it carries in this weather. Tap a tee column to light it up.</p>
+        <p>Typical carry with a real ball for a player at each set of tees: white is the average male golfer, red is usually women and newer players, and blue is strong or low-handicap players. The small number is a normal day; the big number next to it is about what it carries in this weather. Tap a tee column to light it up.</p>
         <table>
           <tr><th>Weather adjustment</th><th>Takes off</th></tr>
           <tr><td>50°F or warmer</td><td>0%</td></tr>
@@ -198,12 +202,12 @@ function buttons() {
 function show(day) {
   document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', +b.dataset.day === day));
   const date = dates()[day];
+  try { sessionStorage.setItem('dbDate', date); } catch (e) {}   // the Range page shows the same day
   const { low, high, rain, wind, p, w } = window11to2(date);
 
   const d = new Date(date + 'T12:00:00');
-  document.getElementById('when').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  document.getElementById('when').textContent = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   document.getElementById('cushion').textContent = (MODE === 'range' ? p : w) + '%';
-  document.getElementById('clears').textContent = day === 0 ? 'How far it went yesterday' : day === 1 ? 'How far it goes today' : 'How far it goes that day';
   document.getElementById('wx').textContent =
     Math.round(low) + '–' + Math.round(high) + '°F · ' +
     (rain > RAIN_IN ? rain.toFixed(2) + ' in of rain' : 'dry') +
@@ -218,8 +222,8 @@ function show(day) {
       const white = rung + COURSE_EXTRA;
       const tees = TEES.map(t => Math.round(white * t.scale));
       if (under) {
-        rows += `<tr><td class="club">${name}</td><td class="num2">${rung} or under</td><td class="need">${rung} or under</td>` +
-          tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${y} or under</td>`).join('') + '</tr>';
+        rows += `<tr><td class="club">${name}</td><td class="num2">≤${rung}</td><td class="need">≤${rung}</td>` +
+          tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">≤${y}</td>`).join('') + '</tr>';
         continue;
       }
       const r = Math.round(rung * TEES[tee].scale);   // range rung for the picked tees

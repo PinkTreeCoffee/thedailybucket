@@ -67,6 +67,13 @@
     .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--line); }
     .tag.cleared { color: var(--white); background: var(--green); border-color: var(--green); }
     .tag.miss { color: var(--miss); }
+    @media (max-width: 560px) {
+      th, td { padding: 9px 6px; font-size: 14px; } th { font-size: 10px; letter-spacing: 0.03em; } .tag { padding: 2px 6px; font-size: 10px; }
+      th { white-space: normal; }
+      #ladder th:last-child, #ladder td:last-child { display: none; }   /* the misses are in Every shot */ #ladder td, #ladder th { padding: 9px 8px; }
+      #shots td { font-size: 13px; }
+      #history td, #history th { padding: 9px 5px; font-size: 13px; } #history th { font-size: 10px; }
+    }
     .scroll { overflow-x: auto; border-radius: var(--radius); }
     .video { width: min(320px, 100%); aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; background: var(--green-dark); box-shadow: 0 10px 30px rgba(18, 33, 44, 0.15); }
     .video iframe { width: 100%; height: 100%; border: 0; display: block; }
@@ -99,9 +106,10 @@
       <h1>One bucket. Every club.</h1>
       <p class="sub" id="sub">&nbsp;</p>
       <div class="num" id="num">&nbsp;</div>
-      <div class="lab">Balls to clear the ladder</div>
+      <div class="lab" id="lab">Balls to clear the ladder</div>
       <div class="note" id="note">&nbsp;</div>
       <div class="note" id="wx">&nbsp;</div>
+      <div class="note" id="tee"></div>
       <select id="pick" aria-label="Choose a session"></select>
     </div>
   </section>
@@ -131,6 +139,9 @@
   </footer>
 
 <script>
+// Session data lives in its own repo, so a new session needs no site build.
+const DATA = 'https://raw.githubusercontent.com/PinkTreeCoffee/thedailybucket-data/main/';
+
 // The ladder. Change a rung here and every session is rescored.
 const LADDER = [
   { id: 'sw', name: 'Sand wedge',     rung: 80,  under: true },
@@ -228,14 +239,21 @@ function el(id) { return document.getElementById(id); }
 function show(session, result) {
   el('sub').textContent = prettyDate(session.date) + (session.place ? ' · ' + session.place : '') + ' · ' + result.shots.length + ' balls';
   el('num').textContent = result.done === LADDER.length ? result.total : result.done + ' of ' + LADDER.length;
+  el('lab').textContent = result.done === LADDER.length ? 'Balls to clear the ladder' : 'Clubs cleared';
   const w = session.weather, cush = (w && w.cushion) || 0;
   el('wx').textContent = w
-    ? w.low + '–' + w.high + '°F · ' + (w.rain > 0.01 ? w.rain.toFixed(2) + ' in of rain' : 'dry') + ' · wind up to ' + w.wind + ' mph' +
+    ? w.low + '–' + w.high + '°F · ' + (w.rain > 0.01 ? w.rain.toFixed(2) + ' in of rain' : 'dry') + (w.wind == null ? '' : ' · wind up to ' + w.wind + ' mph') +
       (cush ? ' · Weather+ ' + cush + '%' : '')
     : '';
   el('note').textContent = result.done === LADDER.length
     ? 'A perfect bucket is ' + LADDER.length + '. ' + result.leftover + ' balls left over.'
-    : 'Clubs cleared. ' + result.total + ' balls used on the ladder.';
+    : result.total + ' balls used on the ladder.';
+
+  // The first driver swing stands in for the first tee shot of a round.
+  const drive = result.shots.find(s => s.club === 'd');
+  el('tee').textContent = drive
+    ? 'First driver swing: ' + Math.round(drive.carry) + ' yards, ' + (clears(BY_ID.d, drive.carry, cush) ? 'cleared.' : 'not cleared.')
+    : '';
 
   el('highlight').innerHTML = session.highlight ? embed(session.highlight) : '<div class="pending">Highlight video coming soon.</div>';
 
@@ -261,13 +279,31 @@ function show(session, result) {
     }).join('');
 }
 
+// Fills in a missing highlight from the channel's latest uploads, by title: "Dec 22 Highlight".
+// A video id saved in sessions.json always wins.
+async function matchVideos(sessions) {
+  const missing = sessions.filter(s => !s.highlight);
+  if (!missing.length) return;
+  try {
+    const videos = (await (await fetch('/api/shorts')).json()).videos || [];
+    for (const s of missing) {
+      const day = new Date(s.date + 'T12:00:00');
+      const title = (day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' Highlight').toLowerCase();
+      const v = videos.find(v => v.title.toLowerCase().startsWith(title) && Math.abs(new Date(v.published) - day) < 60 * 864e5);
+      if (v) s.highlight = v.id;
+    }
+  } catch (e) { /* the page still works without the video */ }
+}
+
 async function main() {
-  const sessions = await (await fetch('data/sessions.json')).json();
+  const sessions = await (await fetch(DATA + 'sessions.json')).json();
   sessions.sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
-  const results = [];
-  for (const s of sessions) {
-    results.push(score(parseCsv(await (await fetch('data/' + s.file)).text()).filter(r => !(s.bad || []).includes(Number(r['Shot #']))), (s.weather && s.weather.cushion) || 0));
-  }
+  const [files] = await Promise.all([
+    Promise.all(sessions.map(async s => (await fetch(DATA + s.file)).text())),
+    matchVideos(sessions)
+  ]);
+  const results = sessions.map((s, i) =>
+    score(parseCsv(files[i]).filter(r => !(s.bad || []).includes(Number(r['Shot #']))), (s.weather && s.weather.cushion) || 0));
   el('pick').innerHTML = sessions.map((s, i) => '<option value="' + i + '">' + (s.label || s.date) + '</option>').join('');
   el('pick').onchange = e => show(sessions[e.target.value], results[e.target.value]);
   el('history').innerHTML = '<tr><th>Date</th><th>Weather</th><th>Balls to clear</th><th>Clubs cleared</th><th>Bucket</th></tr>' +
@@ -276,7 +312,7 @@ async function main() {
   show(sessions[0], results[0]);
 }
 document.getElementById('year').textContent = new Date().getFullYear();
-main();
+main().catch(() => { el('sub').textContent = "Couldn't load the sessions. Try again in a few minutes."; });
 </script>
 </body>
 </html>
