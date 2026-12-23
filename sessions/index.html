@@ -99,7 +99,7 @@
       <h1>One bucket. Every club.</h1>
       <p class="sub" id="sub">&nbsp;</p>
       <div class="num" id="num">&nbsp;</div>
-      <div class="lab">Balls to clear the ladder</div>
+      <div class="lab" id="lab">Balls to clear the ladder</div>
       <div class="note" id="note">&nbsp;</div>
       <div class="note" id="wx">&nbsp;</div>
       <div class="note" id="tee"></div>
@@ -232,6 +232,7 @@ function el(id) { return document.getElementById(id); }
 function show(session, result) {
   el('sub').textContent = prettyDate(session.date) + (session.place ? ' · ' + session.place : '') + ' · ' + result.shots.length + ' balls';
   el('num').textContent = result.done === LADDER.length ? result.total : result.done + ' of ' + LADDER.length;
+  el('lab').textContent = result.done === LADDER.length ? 'Balls to clear the ladder' : 'Clubs cleared';
   const w = session.weather, cush = (w && w.cushion) || 0;
   el('wx').textContent = w
     ? w.low + '–' + w.high + '°F · ' + (w.rain > 0.01 ? w.rain.toFixed(2) + ' in of rain' : 'dry') + (w.wind == null ? '' : ' · wind up to ' + w.wind + ' mph') +
@@ -239,7 +240,7 @@ function show(session, result) {
     : '';
   el('note').textContent = result.done === LADDER.length
     ? 'A perfect bucket is ' + LADDER.length + '. ' + result.leftover + ' balls left over.'
-    : 'Clubs cleared. ' + result.total + ' balls used on the ladder.';
+    : result.total + ' balls used on the ladder.';
 
   // The first driver swing stands in for the first tee shot of a round.
   const drive = result.shots.find(s => s.club === 'd');
