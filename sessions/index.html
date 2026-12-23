@@ -102,6 +102,7 @@
       <div class="lab">Balls to clear the ladder</div>
       <div class="note" id="note">&nbsp;</div>
       <div class="note" id="wx">&nbsp;</div>
+      <div class="note" id="tee"></div>
       <select id="pick" aria-label="Choose a session"></select>
     </div>
   </section>
@@ -131,6 +132,9 @@
   </footer>
 
 <script>
+// Session data lives in its own repo, so a new session needs no site build.
+const DATA = 'https://raw.githubusercontent.com/PinkTreeCoffee/thedailybucket-data/main/';
+
 // The ladder. Change a rung here and every session is rescored.
 const LADDER = [
   { id: 'sw', name: 'Sand wedge',     rung: 80,  under: true },
@@ -230,12 +234,18 @@ function show(session, result) {
   el('num').textContent = result.done === LADDER.length ? result.total : result.done + ' of ' + LADDER.length;
   const w = session.weather, cush = (w && w.cushion) || 0;
   el('wx').textContent = w
-    ? w.low + '–' + w.high + '°F · ' + (w.rain > 0.01 ? w.rain.toFixed(2) + ' in of rain' : 'dry') + ' · wind up to ' + w.wind + ' mph' +
+    ? w.low + '–' + w.high + '°F · ' + (w.rain > 0.01 ? w.rain.toFixed(2) + ' in of rain' : 'dry') + (w.wind == null ? '' : ' · wind up to ' + w.wind + ' mph') +
       (cush ? ' · Weather+ ' + cush + '%' : '')
     : '';
   el('note').textContent = result.done === LADDER.length
     ? 'A perfect bucket is ' + LADDER.length + '. ' + result.leftover + ' balls left over.'
     : 'Clubs cleared. ' + result.total + ' balls used on the ladder.';
+
+  // The first driver swing stands in for the first tee shot of a round.
+  const drive = result.shots.find(s => s.club === 'd');
+  el('tee').textContent = drive
+    ? 'First driver swing: ' + Math.round(drive.carry) + ' yards, ' + (clears(BY_ID.d, drive.carry, cush) ? 'cleared.' : 'not cleared.')
+    : '';
 
   el('highlight').innerHTML = session.highlight ? embed(session.highlight) : '<div class="pending">Highlight video coming soon.</div>';
 
@@ -261,13 +271,31 @@ function show(session, result) {
     }).join('');
 }
 
+// Fills in a missing highlight from the channel's latest uploads, by title: "Dec 22 Highlight".
+// A video id saved in sessions.json always wins.
+async function matchVideos(sessions) {
+  const missing = sessions.filter(s => !s.highlight);
+  if (!missing.length) return;
+  try {
+    const videos = (await (await fetch('/api/shorts')).json()).videos || [];
+    for (const s of missing) {
+      const day = new Date(s.date + 'T12:00:00');
+      const title = (day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' Highlight').toLowerCase();
+      const v = videos.find(v => v.title.toLowerCase().startsWith(title) && Math.abs(new Date(v.published) - day) < 60 * 864e5);
+      if (v) s.highlight = v.id;
+    }
+  } catch (e) { /* the page still works without the video */ }
+}
+
 async function main() {
-  const sessions = await (await fetch('data/sessions.json')).json();
+  const sessions = await (await fetch(DATA + 'sessions.json')).json();
   sessions.sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
-  const results = [];
-  for (const s of sessions) {
-    results.push(score(parseCsv(await (await fetch('data/' + s.file)).text()).filter(r => !(s.bad || []).includes(Number(r['Shot #']))), (s.weather && s.weather.cushion) || 0));
-  }
+  const [files] = await Promise.all([
+    Promise.all(sessions.map(async s => (await fetch(DATA + s.file)).text())),
+    matchVideos(sessions)
+  ]);
+  const results = sessions.map((s, i) =>
+    score(parseCsv(files[i]).filter(r => !(s.bad || []).includes(Number(r['Shot #']))), (s.weather && s.weather.cushion) || 0));
   el('pick').innerHTML = sessions.map((s, i) => '<option value="' + i + '">' + (s.label || s.date) + '</option>').join('');
   el('pick').onchange = e => show(sessions[e.target.value], results[e.target.value]);
   el('history').innerHTML = '<tr><th>Date</th><th>Weather</th><th>Balls to clear</th><th>Clubs cleared</th><th>Bucket</th></tr>' +
@@ -276,7 +304,7 @@ async function main() {
   show(sessions[0], results[0]);
 }
 document.getElementById('year').textContent = new Date().getFullYear();
-main();
+main().catch(() => { el('sub').textContent = "Couldn't load the sessions. Try again in a few minutes."; });
 </script>
 </body>
 </html>
