@@ -67,6 +67,13 @@
     .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--line); }
     .tag.cleared { color: var(--white); background: var(--green); border-color: var(--green); }
     .tag.miss { color: var(--miss); }
+    @media (max-width: 560px) {
+      th, td { padding: 9px 6px; font-size: 14px; } th { font-size: 10px; letter-spacing: 0.03em; } .tag { padding: 2px 6px; font-size: 10px; }
+      th { white-space: normal; }
+      #ladder th:last-child, #ladder td:last-child { display: none; }   /* the misses are in Every shot */ #ladder td, #ladder th { padding: 9px 8px; }
+      #shots td { font-size: 13px; }
+      #history td, #history th { padding: 9px 5px; font-size: 13px; } #history th { font-size: 10px; }
+    }
     .scroll { overflow-x: auto; border-radius: var(--radius); }
     .video { width: min(320px, 100%); aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; background: var(--green-dark); box-shadow: 0 10px 30px rgba(18, 33, 44, 0.15); }
     .video iframe { width: 100%; height: 100%; border: 0; display: block; }

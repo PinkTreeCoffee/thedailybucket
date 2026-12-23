@@ -39,42 +39,39 @@
     @media (max-width: 900px) { nav a.hide-sm, nav a[href$="#about"] { display: none; } }
     @media (max-width: 560px) { nav { gap: 14px; font-size: 15px; } .brand span { display: none; } nav a.hide-sm { display: none; } }
 
-    .hero { background: var(--green); color: var(--white); padding: 40px 0 70px; text-align: center; position: relative; overflow: hidden; }
-    .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 44px; background: var(--mist); clip-path: ellipse(70% 100% at 50% 100%); }
-    .eyebrow { margin: 0 0 10px; font-weight: 800; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--yellow); }
-    .hero h1 { font-size: clamp(28px, 5vw, 42px); }
-    .days { margin-top: 18px; display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; background: rgba(255, 255, 255, 0.15); border-radius: 22px; padding: 4px; }
-    .days button { font: inherit; font-weight: 800; border: 0; background: transparent; color: var(--white); padding: 6px 12px; border-radius: 18px; cursor: pointer; line-height: 1.2; }
-    .days button small { display: block; font-size: 12px; font-weight: 700; opacity: 0.85; }
-    .days button.on { background: var(--white); color: var(--green); }
-    .loc { margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .loc input { font: inherit; font-weight: 700; width: 110px; border: 0; border-radius: 999px; padding: 8px 14px; color: var(--ink); text-align: center; }
-    .loc button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; background: var(--yellow); color: var(--ink); }
-    .loc button#gps, .loc button#home { background: rgba(255, 255, 255, 0.15); color: var(--white); }
-    .num { font-size: clamp(88px, 22vw, 150px); font-weight: 800; line-height: 1; color: var(--yellow); margin-top: 20px; }
-    .lab { font-size: 15px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 6px; }
-    .wx { margin-top: 12px; font-weight: 700; opacity: 0.95; }
+    /* Short on purpose: every club has to fit on the first screen, on a phone too. */
+    .hero { background: var(--green); color: var(--white); padding: 10px 0 12px; text-align: center; }
+    .hero h1 { font-size: 20px; }
+    .num { font-size: 34px; color: var(--yellow); vertical-align: -3px; }
+    .wx { color: var(--white); font-size: 14px; font-weight: 700; opacity: 0.95; }
 
-    main { padding-bottom: 80px; }
+    main { padding: 10px 0 80px; }
     table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 30px rgba(18, 33, 44, 0.08); }
     th, td { padding: 11px 14px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
     th { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-weight: 800; }
     th:first-child, td:first-child { text-align: left; }
     tr:last-child td { border-bottom: 0; }
     td.club { font-weight: 800; }
-    td.need { font-weight: 800; color: var(--green); font-size: 18px; }
+    td.need { font-weight: 800; color: var(--green); font-size: 17px; }
     td.dim { color: var(--dim); }
     td.course { font-weight: 800; color: var(--dim); }
-    td.course small, td.need small { display: block; font-size: 12px; font-weight: 700; color: var(--dim); line-height: 1.1; }
+    td.course small, td.need small { font-size: 12px; font-weight: 700; color: var(--dim); margin-right: 6px; }
     td.num2 { font-weight: 800; }
     .pick { cursor: pointer; }
     td.course.on { color: var(--ink); background: #FFFBE0; }
     th.on { background: #FFFBE0; color: var(--ink); }
     .tee { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; border: 1px solid #9AA9A0; vertical-align: 0; }
+    #ladder th, #ladder td { padding: 4px 14px; line-height: 1.5; white-space: nowrap; }
+    @media (max-width: 560px) {
+      header .wrap { height: 52px; } .brand img { width: 34px; height: 34px; }
+      #ladder th, #ladder td { padding: 5px 4px; } #ladder td { font-size: 14px; } #ladder td.need { font-size: 16px; } #ladder th { font-size: 10px; letter-spacing: 0; } #ladder .tee { width: 8px; height: 8px; margin-right: 2px; }
+      #ladder th:first-child, #ladder td:first-child { padding-left: 10px; } #ladder th:last-child, #ladder td:last-child { padding-right: 10px; }
+      td.course small, td.need small { margin-right: 4px; }
+    }
     @media (max-width: 560px) { th, td { padding: 10px 6px; } th { font-size: 11px; letter-spacing: 0.04em; } .tee { margin-right: 3px; } }
+    @media (max-width: 389px) { .wrap { width: calc(100% - 24px); } #ladder th, #ladder td { padding: 4px 3px; } #ladder td { font-size: 13px; } }
     .rules { color: var(--dim); font-size: 15px; margin-top: 14px; }
     .rules table { margin-top: 10px; box-shadow: none; border: 1px solid var(--line); }
-    .err { background: #FFF4E5; border-radius: var(--radius); padding: 14px 18px; margin-top: 20px; }
 
     footer { background: var(--green-dark); color: rgba(255, 255, 255, 0.85); padding: 30px 0; font-size: 15px; }
     footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; width: min(1120px, 100% - 40px); }
@@ -98,29 +95,17 @@
 
   <section class="hero">
     <div class="wrap">
-      <p class="eyebrow">The Range · <span id="place">Longview, WA</span> · 11 AM to 2 PM</p>
-      <h1 id="when">&nbsp;</h1>
-      <div class="days" id="days"></div>
-      <form class="loc" id="loc">
-        <input id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="ZIP code" aria-label="ZIP code">
-        <button type="submit">Go</button>
-        <button type="button" id="gps">Use my location</button>
-        <button type="button" id="home">Longview</button>
-      </form>
-      <div class="num" id="cushion">&nbsp;</div>
-      <div class="lab">Weather+</div>
-      <div class="wx" id="wx">Checking the weather…</div>
+      <h1>Weather+ <span class="num" id="cushion">&nbsp;</span></h1>
+      <a class="wx" href="/weather/" id="wx">Checking the weather…</a>
     </div>
   </section>
 
   <main>
     <div class="wrap">
-      <div id="err"></div>
-      <h2 id="clears">What clears today</h2>
       <table id="ladder"></table>
 
       <div class="rules">
-        <p>Need is the range ball rung for the tees you picked. Weather+ is what actually clears today: the small number is how much Weather+ takes off, and the big one is the carry to hit, as the app shows it, rounded to the yard. Course balls: about 10 yards more per club with a real ball, so the driver's 200 rung is 210+ from the white tees (the average male golfer). Red tees (usually women) are about 85% of that and blue tees (strong or low-handicap players) about 108%, going by how long a course plays from each tee. Tap a tee column to light it up; Need and Weather+ follow the tees you pick. Weather+ is a 2% margin for any shot tracking app or device plus what cold air and wet balls take off the carry, all in one number.</p>
+        <p>Need is the range ball rung for the tees you picked (≤80 means 80 or under). Weather+ is what actually clears today: the small number is how much Weather+ takes off, and the big one is the carry to hit, as the app shows it, rounded to the yard. Course balls: about 10 yards more per club with a real ball, so the driver's 200 rung is 210+ from the white tees (the average male golfer). Red tees (usually women) are about 85% of that and blue tees (strong or low-handicap players) about 108%, going by how long a course plays from each tee. Tap a tee column to light it up; Need and Weather+ follow the tees you pick. Weather+ is a 2% margin for any shot tracking app or device plus what cold air and wet balls take off the carry, all in one number.</p>
         <table>
           <tr><th>Weather+ is made of</th><th>Adds</th></tr>
           <tr><td>Shot tracker margin of error (always)</td><td>2%</td></tr>
@@ -133,7 +118,7 @@
         <h2>Why the 2%</h2>
         <p>Weather+ always starts with 2% for any shot tracking app or device. No tracker is perfect: carry is worked out from ball speed, launch and spin, and range balls make that harder. That is why the public <a href="/weather/">Weather</a> page leaves the 2% out and shows the weather only.</p>
         <p>It matters more than it sounds. Golf runs on confidence. If you hit a 6 iron 138 and the screen says you missed 140, you can't tell if the swing was short or the machine was. A margin of error is real: you can be hitting exactly what you want and still be told you're not, because of the machine, and that stress carries into the next swing. Counting anything inside the margin as a clear keeps the focus on the swing instead of the screen.</p>
-        <p>The coldest hour between 11 AM and 2 PM sets the band. Longview, WA is the default; type a ZIP code or use your location to check somewhere else. Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
+        <p>The coldest hour between 11 AM and 2 PM sets the band. The place and day come from the <a href="/weather/">Weather</a> page: pick them there and this page follows. Longview, WA today is the default. Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
       </div>
     </div>
   </main>
@@ -147,7 +132,6 @@
 
 <script>
 // The ladder, same rungs as the Sessions page. The sand wedge clears at 80 or under, so it has no Weather+.
-const MODE = 'range';   // 'range' for John's range sessions (Weather+, with the 2% monitor margin), 'weather' for anyone
 const LADDER = [
   ['Sand wedge', 80, true], ['Gap wedge', 90], ['Pitching wedge', 100], ['9 iron', 110],
   ['8 iron', 120], ['7 iron', 130], ['6 iron', 140], ['5 iron', 150], ['4 iron', 160],
@@ -188,116 +172,55 @@ function window11to2(date) {
 }
 function dates() { return data.hourly.time.map(t => t.slice(0, 10)).filter((d, i, a) => a.indexOf(d) === i); }
 
-// Day buttons: yesterday, today, then the next 4 days, each with its coldest temperature and its Weather+.
-function buttons() {
-  const ds = dates();
-  document.getElementById('days').innerHTML = ds.map((d, k) => {
-    const label = k === 0 ? 'Yesterday' : k === 1 ? 'Today' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' });
-    const w = window11to2(d);
-    return `<button type="button" data-day="${k}">${label}<small>${Math.round(w.low)}° · ${MODE === 'range' ? w.p : w.w}%</small></button>`;
-  }).join('');
-  document.querySelectorAll('#days button').forEach(b => b.addEventListener('click', () => { day = +b.dataset.day; show(day); }));
-}
-
-function show(day) {
-  document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', +b.dataset.day === day));
-  const date = dates()[day];
-  const { low, high, rain, wind, p, w } = window11to2(date);
-
-  const d = new Date(date + 'T12:00:00');
-  document.getElementById('when').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  document.getElementById('cushion').textContent = (MODE === 'range' ? p : w) + '%';
-  document.getElementById('clears').textContent = day === 0 ? 'What cleared yesterday' : day === 1 ? 'What clears today' : 'What clears that day';
-  document.getElementById('wx').textContent =
-    Math.round(low) + '–' + Math.round(high) + '°F · ' +
-    (rain > RAIN_IN ? rain.toFixed(2) + ' in of rain' : 'dry') +
-    ' · wind up to ' + Math.round(wind) + ' mph';
-
-  const pct = MODE === 'range' ? p : w;
-  let rows;
-  if (MODE === 'range') {
-    rows = '<tr><th>Club</th><th>Need</th><th>Weather+</th>' +
-      TEES.map((t, k) => `<th class="pick${k === tee ? ' on' : ''}" data-tee="${k}"><span class="tee" style="background:${t.color}"></span>${t.name}</th>`).join('') + '</tr>';
-    for (const [name, rung, under] of LADDER) {
-      const white = rung + COURSE_EXTRA;
-      const tees = TEES.map(t => Math.round(white * t.scale));
-      if (under) {
-        rows += `<tr><td class="club">${name}</td><td class="num2">${rung} or under</td><td class="need">${rung} or under</td>` +
-          tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${y} or under</td>`).join('') + '</tr>';
-        continue;
-      }
-      const r = Math.round(rung * TEES[tee].scale);   // range rung for the picked tees
-      const need = Math.floor(r * (1 - pct / 100) + 0.5);
-      rows += `<tr><td class="club">${name}</td><td class="num2">${r}</td><td class="need"><small>−${r - need}</small>${need}</td>` +
-        tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${y}+</td>`).join('') + '</tr>';
+// The place and day come from the Weather page. pct is the Weather+ in percent.
+function show(pct) {
+  document.getElementById('cushion').textContent = pct + '%';
+  let rows = '<tr><th>Club</th><th>Need</th><th>Weather+</th>' +
+    TEES.map((t, k) => `<th class="pick${k === tee ? ' on' : ''}" data-tee="${k}"><span class="tee" style="background:${t.color}"></span>${t.name}</th>`).join('') + '</tr>';
+  for (const [name, rung, under] of LADDER) {
+    const white = rung + COURSE_EXTRA;
+    const tees = TEES.map(t => Math.round(white * t.scale));
+    if (under) {
+      rows += `<tr><td class="club">${name}</td><td class="num2">≤${rung}</td><td class="need">≤${rung}</td>` +
+        tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">≤${y}</td>`).join('') + '</tr>';
+      continue;
     }
-  } else {
-    rows = '<tr><th>Club</th>' +
-      TEES.map((t, k) => `<th class="pick${k === tee ? ' on' : ''}" data-tee="${k}"><span class="tee" style="background:${t.color}"></span>${t.name}</th>`).join('') + '</tr>';
-    for (const [name, rung] of LADDER) {
-      const white = rung + COURSE_EXTRA;
-      rows += `<tr><td class="club">${name}</td>` + TEES.map((t, k) => {
-        const normal = Math.round(white * t.scale);
-        const today = Math.floor(normal * (1 - pct / 100) + 0.5);
-        return `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}"><small>${normal}</small>${today}</td>`;
-      }).join('') + '</tr>';
-    }
+    const r = Math.round(rung * TEES[tee].scale);   // range rung for the picked tees
+    const need = Math.floor(r * (1 - pct / 100) + 0.5);
+    rows += `<tr><td class="club">${name}</td><td class="num2">${r}</td><td class="need"><small>−${r - need}</small>${need}</td>` +
+      tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${y}+</td>`).join('') + '</tr>';
   }
   document.getElementById('ladder').innerHTML = rows;
   document.querySelectorAll('#ladder .pick').forEach(c => c.addEventListener('click', () => {
     tee = +c.dataset.tee;
     try { localStorage.setItem('dbTee', tee); } catch (e) {}
-    show(day);
+    show(pct);
   }));
 }
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-let day = 1;   // 0 is yesterday, 1 is today
 let tee = 1;   // which tee column is lit up; white to start, tap a column to change it
 try { const t = localStorage.getItem('dbTee'); if (t !== null && TEES[+t]) tee = +t; } catch (e) {}
 
-function load(where) {
-  document.getElementById('place').textContent = where.name;
-  document.getElementById('wx').textContent = 'Checking the weather…';
-  document.getElementById('err').innerHTML = '';
-  try { localStorage.setItem('dbPlace', JSON.stringify(where)); } catch (e) {}
-  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${where.lat}&longitude=${where.lon}` +
-        '&hourly=temperature_2m,precipitation,wind_speed_10m&temperature_unit=fahrenheit' +
-        '&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&past_days=1&forecast_days=5')
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(j => { data = j; buttons(); show(day); })
-    .catch(() => fail("Couldn't load the forecast. Use the Weather+ table below with your own weather check."));
-}
-function fail(msg) {
-  document.getElementById('wx').textContent = 'Weather unavailable';
-  document.getElementById('err').innerHTML = '<p class="err">' + msg + '</p>';
-}
+let where = HOME;
+try { const saved = JSON.parse(localStorage.getItem('dbPlace')); if (saved && saved.lat) where = saved; } catch (e) {}
+let picked = null;   // the date picked on the Weather page in this tab, if any
+try { picked = sessionStorage.getItem('dbDate'); } catch (e) {}
 
-document.getElementById('loc').addEventListener('submit', e => {
-  e.preventDefault();
-  const zip = document.getElementById('zip').value.trim();
-  if (!/^\d{5}$/.test(zip)) return fail('Type a 5-digit US ZIP code.');
-  fetch('https://api.zippopotam.us/us/' + zip)
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(z => {
-      const p = z.places[0];
-      load({ lat: +p.latitude, lon: +p.longitude, name: p['place name'] + ', ' + p['state abbreviation'] });
-    })
-    .catch(() => fail("Couldn't find ZIP code " + zip + '.'));
-});
-document.getElementById('gps').addEventListener('click', () => {
-  if (!navigator.geolocation) return fail('This browser can\'t share your location. Type a ZIP code instead.');
-  navigator.geolocation.getCurrentPosition(
-    pos => load({ lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3), name: 'Your location' }),
-    () => fail('Location was not shared. Type a ZIP code instead.'),
-    { timeout: 10000 });
-});
-document.getElementById('home').addEventListener('click', () => load(HOME));
-
-let start = HOME;
-try { const saved = JSON.parse(localStorage.getItem('dbPlace')); if (saved && saved.lat) start = saved; } catch (e) {}
-load(start);
+show(MARGIN);
+fetch(`https://api.open-meteo.com/v1/forecast?latitude=${where.lat}&longitude=${where.lon}` +
+      '&hourly=temperature_2m,precipitation,wind_speed_10m&temperature_unit=fahrenheit' +
+      '&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&past_days=1&forecast_days=5')
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(j => {
+    data = j;
+    const ds = dates(), date = ds.includes(picked) ? picked : ds[1];   // ds[0] is yesterday, ds[1] is today
+    const label = date === ds[1] ? 'Today' : new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    document.getElementById('wx').textContent = label + ' in ' + where.name;
+    show(window11to2(date).p);
+  })
+  .catch(() => { document.getElementById('wx').textContent = "Couldn't load the weather. This is the 2% margin only."; });
 </script>
 </body>
 </html>
