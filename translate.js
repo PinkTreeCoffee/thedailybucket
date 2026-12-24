@@ -64,7 +64,7 @@ const WORDS = [
   ["changes your distance because a ball flies shorter in the cold and farther in the heat, about 2 yards for every 10 degrees from 75°F. It goes by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. Rain takes off 1%, which is a rule of thumb.", 'によって飛距離が変わります。ボールは寒いと飛ばず、暑いと飛びます。24°Cを基準に、約5.5°Cごとに2ヤードほどです。「今」は現在の天気、ほかの日は11時から14時で一番寒い時間が基準です。雨は目安として1%引きます。', ': 공은 추우면 덜 나가고 더우면 더 나갑니다. 24°C를 기준으로 약 5.5°C마다 2야드 정도입니다. 지금은 현재 날씨, 다른 날은 오전 11시~오후 2시 중 가장 추운 시간을 기준으로 합니다. 비는 대략 1%를 뺍니다.', '：球在寒冷时飞得近，炎热时飞得远。以24°C为基准，每约5.5°C相差约2码。“现在”用当前天气，其他日子用上午11点到下午2点最冷的一小时。下雨按经验扣除1%。'],
   ["takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.", 'は2%引きます。完璧な計測器はないので、機械の誤差で良いショットがミスにならないようにするためです。レンジ球の列だけが変わります。', ': 완벽한 측정기는 없으므로 2%를 뺍니다. 기계 때문에 좋은 샷이 미스가 되면 안 되니까요. 연습공 열에만 적용됩니다.', '：扣除2%，因为没有完美的测距设备，好球不该因为机器误差算失误。只影响练习球一列。'],
   ['On the course?', 'コースでは？', '코스에서는?', '在球场上？'],
-  ['Turn Range device off and use your tee color. The tee columns only change with the weather, elevation and wind.', '弾道計測器をオフにして、使うティーの色を見てください。ティーの列は天気、標高、風の分だけ変わります。', '측정기를 끄고 사용하는 티 색을 보세요. 티 열은 날씨, 고도, 바람에만 따라 바뀝니다.', '关闭测距设备，看你所用梯台的颜色。梯台各列只随天气、海拔和风变化。'],
+  ['Just use your tee color. The tee columns only change with the weather, elevation and wind.', '使うティーの色を見るだけです。ティーの列は天気、標高、風の分だけ変わります。', '사용하는 티 색만 보면 됩니다. 티 열은 날씨, 고도, 바람에만 따라 바뀝니다.', '只看你所用梯台的颜色即可。梯台各列只随天气、海拔和风变化。'],
   ['Weather from', '天気データ:', '날씨 데이터:', '天气数据：'],
   // Wind
   ['Which way is the wind?', '風はどちらから？', '바람이 어디서 불어오나요?', '风从哪边来？'],
