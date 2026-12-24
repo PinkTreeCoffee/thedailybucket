@@ -13,6 +13,7 @@ header { view-transition-name: header; }
 
 /* Buttons and tabs react the moment they are pressed. */
 a, button, select { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.yards-icon { display: inline-block; width: 26px; height: 26px; border-radius: 7px; vertical-align: -8px; margin-right: 7px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55); }   /* the Yards app icon, on its tab */
 nav a:active, .btn:active, button:active { transform: scale(0.96); }
 
 @media (max-width: 560px) {

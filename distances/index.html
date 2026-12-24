@@ -197,7 +197,7 @@
     <div class="wrap">
       <a class="brand" href="/"><img src="/images/bucket.png" alt=""><span>The <b>Daily</b> Bucket</span></a>
       <nav>
-        <a class="here" href="/distances/">Club Distances</a>
+        <a class="here" href="/distances/"><img class="yards-icon" src="/images/yards.png" alt="" width="26" height="26">Yards</a>
         <a href="/sessions/">Sessions</a>
         <a class="hide-sm" href="/#videos">Videos</a>
         <a class="hide-sm" href="/#about">About</a>
@@ -251,8 +251,8 @@
       <div class="windnow" id="windnow"></div>
       <table class="made wind" id="wind"></table>
       <details><summary>How it works</summary>
-        <p><b>Range ball</b> is how far to carry each club at the driving range. Range balls fly about 10 yards shorter than a real ball, so 10 yards come off each club. The small number is before weather and device. ≤80 means 80 or under. The sand wedge only changes with the weather, not the range device.</p>
-        <p><b>Red, White, Blue and Black</b> are course carries with a real ball, about 10 yards more than range balls. White is the average male golfer, red is about 85% of that, and blue about 108%. Black is for long hitters with a 250 driver. Tap a tee to use it.</p>
+        <p><b>Range ball</b> is how far to carry each club at the driving range. Range balls fly shorter than a real ball. White takes 10 yards off each club. Red, Blue and Black take off more with longer clubs: about 5% with a wedge, 7% with a 7 iron and 10% with a driver. The small number is before weather and device. ≤ on the sand wedge means that far or less. The sand wedge only changes with the weather, not the range device.</p>
+        <p><b>Red, White, Blue and Black</b> are how far each kind of golfer carries each club on the course with a real ball, on a solid hit. White is a simple chart with 10 yards between clubs and a 210 driver. Red is the average woman, Blue is about a 5 to 14 handicap, and Black is a scratch golfer. Those three are Shot Scope and TrackMan averages. Tap the one closest to you, or use My yards for your own.</p>
         <p><b>My yards</b> is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. Tap a club's name to change it. They're saved on this device only.</p>
         <p><b>Weather</b> changes your distance because a ball flies shorter in the cold and farther in the heat, about 2 yards for every 10 degrees from 75°F. It goes by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. Rain takes off 1%, which is a rule of thumb.</p>
         <p><b>Elevation</b> adds distance because the air is thinner up high, about 1.2% for every 1,000 feet above sea level, going by Titleist's rule. It has its own button and starts on. Short shots gain a little less.</p>
@@ -306,14 +306,17 @@ const CITIES = [
 ];
 const HOME = CITIES[0];
 const COURSE_EXTRA = 10;            // a real ball carries about 10 yards farther than Mint Valley's range balls
-// Course targets by tee, scaled from the white tees by typical course length
-// (red about 5,300 yards, white about 6,200, blue about 6,700). Black is set by a 250 driver.
+// Course carries for each club, sand wedge to driver. White is John's own numbers, from the ladder.
+// Red, Blue and Black are Shot Scope and TrackMan averages, the same lists as the Yards app (Yards.swift).
 const TEES = [
-  { name: 'Red',   color: '#D62828', scale: 0.85 },
-  { name: 'White', color: '#FFFFFF', scale: 1 },
-  { name: 'Blue',  color: '#1D4ED8', scale: 1.08 },
-  { name: 'Black', color: '#111111', scale: 250 / 210 }   // a 250 driver, the rest stepping down with it
+  { name: 'Red',   color: '#D62828', yards: [68, 78, 89, 99, 110, 120, 128, 135, 141, 146, 156, 166, 180] },
+  { name: 'White', color: '#FFFFFF', yards: LADDER.map(c => c[1] + COURSE_EXTRA) },
+  { name: 'Blue',  color: '#1D4ED8', yards: [92, 106, 120, 132, 143, 153, 162, 171, 179, 187, 200, 213, 235] },
+  { name: 'Black', color: '#111111', yards: [100, 115, 130, 142, 154, 165, 175, 185, 194, 203, 218, 232, 255] }
 ];
+// Range ball yards. White takes 10 yards off every club. The others take off a percent that grows with the club.
+const RANGE_LOSS = [5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 10];
+function rangeYards(t, i) { return t === 1 ? LADDER[i][1] : Math.round(TEES[t].yards[i] * (1 - RANGE_LOSS[i] / 100)); }
 let tee = 1;   // which tee column is lit up; white to start, tap a column to change it
 try { const t = localStorage.getItem('dbTee'); if (t !== null && TEES[+t]) tee = +t; } catch (e) {}
 const RAIN_IN = 0.01;               // more than this much rain from 11 to 2 counts as a rainy session
@@ -490,7 +493,7 @@ function myYards([name, rung]) {
   if (mine[name]) return mine[name];
   const base = rung + COURSE_EXTRA;
   const set = LADDER.filter(c => mine[c[0]]).map(c => ({ b: c[1] + COURSE_EXTRA, r: mine[c[0]] / (c[1] + COURSE_EXTRA) }));
-  if (!set.length) return Math.round(base * TEES[tee].scale);   // nothing typed yet: start from the picked tee
+  if (!set.length) return TEES[tee].yards[LADDER.findIndex(c => c[0] === name)];   // nothing typed yet: start from the picked tee
   const lo = set.filter(s => s.b < base).pop(), hi = set.find(s => s.b > base);
   const ratio = lo && hi ? lo.r + (hi.r - lo.r) * (base - lo.b) / (hi.b - lo.b) : (lo || hi).r;
   return Math.round(base * ratio);
@@ -561,16 +564,13 @@ function show(w) {
   let rows = `<tr class="toggles"><td>${MINE()}</td><td>${toggle('device', 'Range device', MARGIN)}</td><td colspan="${TEES.length}">${toggle('weather', 'Weather', w)}${toggle('height', 'Elevation', data ? -lift() : 0)}${toggle('wind', 'Wind')}</td></tr>` +
     '<tr><th>Club</th><th>Range ball</th>' +
     TEES.map((t, k) => `<th class="pick${k === tee ? ' on' : ''}" data-tee="${k}"><span class="tee" style="background:${t.color}"></span>${t.name}</th>`).join('') + '</tr>';
-  for (const [name, rung, under] of LADDER) {
-    const white = rung + COURSE_EXTRA;
-    const tees = TEES.map(t => Math.round(white * t.scale));
+  for (const [i, [name, , under]] of LADDER.entries()) {
+    const tees = TEES.map(t => t.yards[i]), r = rangeYards(tee, i);   // range yards for the picked tees
     if (under) {   // a most, not a least: weather lowers it, but the device margin would only make it stricter
-      const cap = Math.round(rung * TEES[tee].scale);
-      rows += `<tr><td class="club">${name}</td><td class="need">${course || windYards() ? `<small>${cap}</small>` : ''}≤${less(cap, course)}</td>` +
+      rows += `<tr><td class="club">${name}</td><td class="need">${course || windYards() ? `<small>${r}</small>` : ''}≤${less(r, course)}</td>` +
         tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course || windYards() ? `<small>${y}</small>` : ''}≤${less(y, course)}</td>`).join('') + '</tr>';
       continue;
     }
-    const r = Math.round(rung * TEES[tee].scale);   // range rung for the picked tees
     rows += `<tr><td class="club">${name}</td><td class="need">${pct || windYards() ? `<small>${r}</small>` : ''}${less(r, pct)}${name === 'Driver' ? '<i>+</i>' : ''}</td>` +
       tees.map((y, k) => `<td class="course pick${k === tee ? ' on' : ''}" data-tee="${k}">${course || windYards() ? `<small>${y}</small>` : ''}${less(y, course)}${name === 'Driver' ? '+' : ''}</td>`).join('') + '</tr>';
   }
