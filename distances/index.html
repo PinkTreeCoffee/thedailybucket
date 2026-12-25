@@ -256,9 +256,9 @@
         <p><b>My yards</b> is for your own numbers. Type how far you carry your driver on the course and the rest fill in. Fix any club you know better and the ones around it adjust. Tap a club's name to change it. They're saved on this device only.</p>
         <p><b>Weather</b> changes your distance because a ball flies shorter in the cold and farther in the heat, about 2 yards for every 10 degrees from 75°F. It goes by the weather right now, or the coldest hour from 11 AM to 2 PM on the other days. Rain takes off 1%, which is a rule of thumb.</p>
         <p><b>Elevation</b> adds distance because the air is thinner up high, about 1.2% for every 1,000 feet above sea level, going by Titleist's rule. It has its own button and starts on. Short shots gain a little less.</p>
-        <p><b>Wind</b> starts off, because it's different on every hole and shot trackers don't count it. Turn it on to add it to every club, going by a normal ball. The arrows at the top show the yards for a normal ball with the wind behind you, in your face and from the side. Tap them, face your target and tap where the wind comes from, and it tells you what it does to your shot. The normal row is a tested rule for average golfers. The low and high rows are estimates from a ball flight model. Watch out for gusts. Mint Valley is already set, because its range faces just west of north.</p>
+        <p><b>Wind</b> starts off, because it's different on every hole and shot trackers don't count it. Turn it on to add it to every club, going by a normal ball. The arrows at the top show the yards for a normal ball with the wind behind you, in your face and from the side. Tap them, face your target and tap where the wind comes from, and it tells you what it does to your shot. The normal row is a tested rule for average golfers. The low and high rows are estimates from a ball flight model. Watch out for gusts.</p>
         <p><b>Range device</b> takes off 2% because no shot tracker is perfect. A good swing shouldn't count as a miss because of the machine. It only changes the range ball column.</p>
-        <p><b>On the course?</b> Turn Range device off and use your tee color. The tee columns only change with the weather, elevation and wind.</p>
+        <p><b>On the course?</b> Just use your tee color. The tee columns only change with the weather, elevation and wind.</p>
         <p>Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
       </details>
     </div>
@@ -272,7 +272,7 @@
     <div class="pad" id="pad"></div>
     <p id="shotfeel"></p>
     <table class="made wind" id="shotout"></table>
-    <div class="shotend"><button type="button" id="shotreset">Mint Valley range</button><button type="button" id="shotdone">Done</button></div>
+    <div class="shotend"><button type="button" id="shotdone">Done</button></div>
   </dialog>
 
   <footer>
@@ -375,14 +375,11 @@ function buttons() {
 // Normal is Andrew Rice's rule for average golfers. Low, high and the drift come from a ball flight model checked against it.
 const WIND = [['Low, 50 ft', 0.6, 0.3, 0.9], ['Normal, 75 ft', 1, 0.5, 1.1], ['High, 100 ft', 1.4, 0.8, 1.3]];
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-// Mint Valley's bays face about 353 degrees, just west of north (from the building on the map).
-const RANGE_AIM = 353;
 const FEEL = ['in your face', 'in your face, from the right', 'from the right', 'behind you, from the right', 'behind you', 'behind you, from the left', 'from the left', 'in your face, from the left'];
 // The wind for the shot, as degrees around the golfer: 0 is in your face, 90 is from your right.
-// Longview knows the range. Anywhere else, or on another hole, it's whatever gets tapped in the popup.
+// It's whatever gets tapped in the popup, or null until then. Every hole is different, so nothing is set ahead of time.
 let picked = null, air = { wind: 0, from: 0 };
 const yds = n => n + (n === 1 ? ' yard' : ' yards');
-function shotDeg() { return picked !== null ? picked : place.name === HOME.name ? (air.from - RANGE_AIM + 360) % 360 : null; }
 function pushes(deg, [, into, help, across]) {
   const ahead = air.wind * Math.cos(deg * Math.PI / 180), side = air.wind * Math.sin(deg * Math.PI / 180);
   const far = Math.round(ahead > 0 ? -ahead * into : -ahead * help) || 0, drift = Math.round(Math.abs(side) * across);
@@ -392,11 +389,11 @@ const arrow = deg => `<span class="arrow" style="transform: rotate(${Math.round(
 const plus = n => (n > 0 ? '+' : '') + n;
 function showWind(wind, from) {
   air = { wind, from };
-  const mph = Math.round(wind), deg = shotDeg(), top = document.getElementById('windtop'), box = document.getElementById('windnow');
+  const mph = Math.round(wind), deg = picked, top = document.getElementById('windtop'), box = document.getElementById('windnow');
   const speed = `Wind ${mph} mph from ${COMPASS[Math.round(from / 45) % 8]}`, button = '<button type="button" id="windset">Set the wind for your shot</button>';
   if (mph < 1) { top.textContent = 'No wind to worry about.'; box.innerHTML = '<b>No wind to worry about.</b>'; return; }
   // Up with the distances: yards with the wind behind you, in your face and from the side.
-  // The one lit up is the way it's blowing at the range, or on the shot that was set.
+  // The one lit up is the way it's blowing on the shot that was set.
   const [, into, help, across] = WIND[1], side = deg === null ? null : ['into', 'into', 'across', 'help', 'help', 'help', 'across', 'into'][Math.round(deg / 45) % 8];
   const chip = (key, sign, n) => `<span class="chip${side === key ? ' on' : ''}"><i aria-hidden="true">${sign}</i>${n}</span>`;
   top.innerHTML = `<span class="how">${deg === null ? `Wind ${mph} mph` : `${mph} mph ${FEEL[Math.round(deg / 45) % 8].replace(/, .+/, '')}`}</span>` +
@@ -405,15 +402,15 @@ function showWind(wind, from) {
     box.innerHTML = `<b>${speed}</b><p>Normal ball: ${yds(Math.round(mph * into))} shorter into it, ${Math.round(mph * help)} farther with it, ${Math.round(mph * across)} sideways</p>${button}`;
     return;
   }
-  const { far, drift, way } = pushes(deg, WIND[1]), feel = FEEL[Math.round(deg / 45) % 8], range = picked === null;
+  const { far, drift, way } = pushes(deg, WIND[1]), feel = FEEL[Math.round(deg / 45) % 8];
   const long = [far && `${yds(Math.abs(far))} ${far < 0 ? 'shorter' : 'farther'}`, drift && `${yds(drift)} ${way}`].filter(Boolean).join(', ') || 'no change';
-  box.innerHTML = `<b>${speed}</b>${arrow(deg)}<p>${range ? 'Mint Valley range' : 'Your shot'}: ${feel}</p><p>Normal ball: ${long}</p>${button}`;
+  box.innerHTML = `<b>${speed}</b>${arrow(deg)}<p>Your shot: ${feel}</p><p>Normal ball: ${long}</p>${button}`;
 }
 // The popup.
 document.getElementById('pad').innerHTML = [315, 0, 45, 270, null, 90, 225, 180, 135].map(d => d === null ? '<span class="you">You</span>'
   : `<button type="button" data-deg="${d}" aria-label="${FEEL[d / 45]}">${arrow(d)}</button>`).join('');
 function showShot() {
-  const deg = shotDeg(), near = deg === null ? null : Math.round(deg / 45) % 8;
+  const deg = picked, near = deg === null ? null : Math.round(deg / 45) % 8;
   document.getElementById('shotmph').textContent = `Wind ${Math.round(air.wind)} mph`;
   document.querySelectorAll('#pad button').forEach(b => b.classList.toggle('on', near !== null && b.dataset.deg / 45 === near));
   document.getElementById('shotfeel').textContent = near === null ? 'Tap an arrow' : FEEL[near];
@@ -422,7 +419,6 @@ function showShot() {
     const { far, drift, way } = pushes(deg, row);
     return `<tr><td>${row[0]}</td><td>${plus(far)}</td><td>${drift ? `${drift} ${way}` : 0}</td></tr>`;
   }).join('');
-  document.getElementById('shotreset').hidden = place.name !== HOME.name;
 }
 const shot = document.getElementById('shot');
 function openShot() { if (data) { showShot(); shot.showModal(); } }
@@ -430,9 +426,8 @@ function setWind(deg) { picked = deg; showShot(); showDay(); }
 document.getElementById('windtop').addEventListener('click', openShot);
 document.getElementById('windnow').addEventListener('click', e => { if (e.target.id === 'windset') openShot(); });
 document.getElementById('pad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setWind(+b.dataset.deg); });
-document.getElementById('shotreset').addEventListener('click', () => setWind(null));
 document.getElementById('shotdone').addEventListener('click', () => shot.close());
-shot.addEventListener('close', () => { if (on.wind && shotDeg() === null) { on.wind = false; showDay(); } });   // closed without picking
+shot.addEventListener('close', () => { if (on.wind && picked === null) { on.wind = false; showDay(); } });   // closed without picking
 shot.addEventListener('click', e => { if (e.target === shot) shot.close(); });   // tapping outside closes it
 ['touchstart', 'touchmove', 'touchend'].forEach(t => shot.addEventListener(t, e => e.stopPropagation(), { passive: true }));   // no swiping to Sessions from here
 let metric = false;   // the other languages show wind in m/s
@@ -470,14 +465,14 @@ let weather = 0;   // what the picked day's weather takes off, in percent
 function onCourse(w) { return (on.weather ? w : 0) - (on.height && data ? lift() : 0); }   // the range device only counts at the range
 function total(w) { return onCourse(w) + (on.device ? MARGIN : 0); }
 // Yards the wind adds or takes from a normal ball, when Wind is on.
-function windYards() { return on.wind && shotDeg() !== null ? pushes(shotDeg(), WIND[1]).far : 0; }
+function windYards() { return on.wind && picked !== null ? pushes(picked, WIND[1]).far : 0; }
 function less(yards, pct) { return Math.floor(yards * (1 - pct / 100) + 0.5) + windYards(); }
 
 document.getElementById('ladder').addEventListener('click', e => {
   const b = e.target.closest('.toggles [data-part]');
   if (!b) return;
   on[b.dataset.part] = !on[b.dataset.part];
-  if (on.wind && shotDeg() === null) openShot();   // no direction yet, so ask
+  if (b.dataset.part === 'wind' && on.wind) { picked = null; openShot(); }   // ask every time it's turned on
   if (data) { buttons(); showDay(); } else show(weather);
 });
 function toggle(part, label, pct) {
@@ -598,7 +593,7 @@ function load(where) {
     .then(j => {
       if (place.name !== where.name) picked = null;   // a new place is a new shot
       data = j; place = where; loaded = Date.now();
-      if (shotDeg() === null) on.wind = false;
+      if (picked === null) on.wind = false;
       try { localStorage.setItem('dbPlace', JSON.stringify(where)); } catch (e) {}
       document.querySelectorAll('#cities [data-city]').forEach(b => b.classList.toggle('on', CITIES[b.dataset.city].name === place.name));
       const abroad = !!document.querySelector('#abroad .on');
